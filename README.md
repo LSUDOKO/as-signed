@@ -155,7 +155,7 @@ If the comparison fails, the app shows both sides and claims nothing. More in [d
 | --- | --- | --- |
 | Blind test, first try: changed voicings it raised | **36, 39, 38 of 40** in three runs | 40 sentence pairs written by a separate AI that never saw our code, rules or earlier sentences |
 | Blind test, first try: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same sentences, rephrased the way interpreters do |
-| The same 40 pairs, after we fixed what they showed us | **39, 39, 38 of 40** raised, **0, 1, 1** by mistake | No longer a blind test, so read the first two rows for what to expect |
+| The same 40 pairs, after we fixed what they showed us | **38, 38, 39 of 40** raised, **0, 0, 0** by mistake | No longer a blind test, so read the first two rows for what to expect |
 | Short avatar clips where IRIS 5 changed or dropped a detail | **14 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations** on 7 screens | Run by hand with axe-core. A machine finds only some problems |
 

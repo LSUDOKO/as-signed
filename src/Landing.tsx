@@ -138,7 +138,7 @@ export function Landing() {
           <table className="facts">
             <tbody>
               <tr><th scope="row">Blind test, first try: changed voicings it raised</th><td>36 of 40</td><td>On text pairs from a separate AI that never saw our rules. The next two runs raised 39 and 38. One it missed: “unless it means moving” voiced as “even if I have to relocate”.</td></tr>
-              <tr><th scope="row">Blind test, first try: faithful voicings it raised by mistake</th><td>4 of 40</td><td>One was “quarter to two” for 1:45. We fixed what the test showed. On the same pairs it now raises 38 or more of the 40 changes and 1 faithful lines, but that is no longer a blind test.</td></tr>
+              <tr><th scope="row">Blind test, first try: faithful voicings it raised by mistake</th><td>4 of 40</td><td>One was “quarter to two” for 1:45. We fixed what the test showed. On the same pairs it now raises 38 or more of the 40 changes and at most 0 faithful lines, but that is no longer a blind test.</td></tr>
               <tr><th scope="row">Short avatar clips where IRIS 5 changed or dropped a detail</th><td>14 of 24</td><td>It read “two years” for twelve and “Wednesday” for Friday. An avatar is not a person, so this does not tell you how well it reads people. It is why you decide, not the app.</td></tr>
             </tbody>
           </table>
