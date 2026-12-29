@@ -1,44 +1,44 @@
 [
- {
-  "file": "eval/heldout.json",
-  "date": "2026-12-29",
-  "pairs": 28,
-  "caught": 27,
-  "ofChanged": 28,
-  "falseAlarms": 0,
-  "ofFaithful": 28,
-  "noAnswer": 0,
-  "missedIds": [
-   "t03"
-  ],
-  "falseAlarmIds": []
- },
- {
-  "file": "eval/heldout.json",
-  "date": "2026-12-29",
-  "pairs": 28,
-  "caught": 27,
-  "ofChanged": 28,
-  "falseAlarms": 0,
-  "ofFaithful": 28,
-  "noAnswer": 0,
-  "missedIds": [
-   "t02"
-  ],
-  "falseAlarmIds": []
- },
- {
-  "file": "eval/heldout.json",
-  "date": "2026-12-29",
-  "pairs": 28,
-  "caught": 27,
-  "ofChanged": 28,
-  "falseAlarms": 0,
-  "ofFaithful": 28,
-  "noAnswer": 0,
-  "missedIds": [
-   "s13"
-  ],
-  "falseAlarmIds": []
- }
+  {
+    "file": "eval/heldout.json",
+    "date": "2026-12-29",
+    "pairs": 28,
+    "caught": 27,
+    "ofChanged": 28,
+    "falseAlarms": 0,
+    "ofFaithful": 28,
+    "noAnswer": 0,
+    "missedIds": [
+      "s13"
+    ],
+    "falseAlarmIds": []
+  },
+  {
+    "file": "eval/heldout.json",
+    "date": "2026-12-29",
+    "pairs": 28,
+    "caught": 27,
+    "ofChanged": 28,
+    "falseAlarms": 0,
+    "ofFaithful": 28,
+    "noAnswer": 0,
+    "missedIds": [
+      "s13"
+    ],
+    "falseAlarmIds": []
+  },
+  {
+    "file": "eval/heldout.json",
+    "date": "2026-12-29",
+    "pairs": 28,
+    "caught": 27,
+    "ofChanged": 28,
+    "falseAlarms": 0,
+    "ofFaithful": 28,
+    "noAnswer": 0,
+    "missedIds": [
+      "s13"
+    ],
+    "falseAlarmIds": []
+  }
 ]

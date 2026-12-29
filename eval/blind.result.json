@@ -1,0 +1,49 @@
+[
+  {
+    "file": "eval/blind.json",
+    "date": "2026-12-29",
+    "pairs": 40,
+    "caught": 39,
+    "ofChanged": 40,
+    "falseAlarms": 0,
+    "ofFaithful": 40,
+    "noAnswer": 0,
+    "missedIds": [
+      "b18"
+    ],
+    "falseAlarmIds": []
+  },
+  {
+    "file": "eval/blind.json",
+    "date": "2026-12-29",
+    "pairs": 40,
+    "caught": 39,
+    "ofChanged": 40,
+    "falseAlarms": 1,
+    "ofFaithful": 40,
+    "noAnswer": 0,
+    "missedIds": [
+      "b18"
+    ],
+    "falseAlarmIds": [
+      "b06"
+    ]
+  },
+  {
+    "file": "eval/blind.json",
+    "date": "2026-12-29",
+    "pairs": 40,
+    "caught": 38,
+    "ofChanged": 40,
+    "falseAlarms": 1,
+    "ofFaithful": 40,
+    "noAnswer": 0,
+    "missedIds": [
+      "b02",
+      "b18"
+    ],
+    "falseAlarmIds": [
+      "b06"
+    ]
+  }
+]
