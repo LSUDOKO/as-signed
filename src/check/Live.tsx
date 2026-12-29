@@ -1,0 +1,119 @@
+import { useEffect, useRef, useState } from "react";
+import type { Line, Seg } from "../../shared/types";
+import { compareSides } from "../api";
+import { Icon, Mark } from "../ui";
+import { mediaProblem } from "./Capture";
+import { WHY } from "./Lines";
+import { recording } from "./webm";
+import { openLive, settled } from "./live";
+import { Points } from "./Result";
+
+const ENDED: Record<string, string> = {
+  hung_up: "The live session reached its 5 minute limit.",
+  quota_exceeded: "The Sign-Speak credit for this demo is used up.",
+  waiting_timeout: "The queue is too long right now. Please try later, or record instead.",
+  network: "The connection was lost.",
+};
+
+/** Eyes stay on the interpreter. The edge of the screen changes only when a line needs a check. */
+export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (recording: Blob) => void; onExit: () => void }) {
+  const view = useRef<HTMLVideoElement>(null);
+  const [phase, setPhase] = useState<"start" | "queue" | "on" | "off">("start");
+  const [note, setNote] = useState("Opening the camera");
+  const [signing, setSigning] = useState(false);
+  const [partial, setPartial] = useState({ signed: "", voiced: "" });
+  const [voiced, setVoiced] = useState<Seg[]>([]);
+  const [alert, setAlert] = useState<Line | null>(null);
+  const all = useRef({ signed: [] as Seg[], voiced: [] as Seg[] });
+  const shown = useRef(new Set<string>());
+  const stop = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    let gone = false;
+    let hang = () => {};
+    let stream: MediaStream | undefined;
+    let recorder: MediaRecorder | undefined;
+    const parts: Blob[] = [];
+    let checking = false;
+    let began = 0;
+
+    const check = async () => {
+      const ready = settled(all.current.signed, all.current.voiced, Date.now() / 1000).filter((s) => !shown.current.has(s.id)).slice(-6);
+      if (checking || !ready.length) return;
+      checking = true;
+      const r = await compareSides(ready, all.current.voiced.slice(-12)).catch(() => null);
+      checking = false;
+      if (gone || !r?.ok) return;
+      ready.forEach((s) => shown.current.add(s.id));
+      const off = r.lines.find((l) => l.kind !== "same");
+      if (off) { setAlert(off); navigator.vibrate?.([200, 100, 200]); }
+    };
+    const timer = setInterval(check, 2000);
+
+    void (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: "user" }, audio: true });
+      } catch (e) { setPhase("off"); return setNote(mediaProblem(e)); }
+      if (gone) return stream.getTracks().forEach((t) => t.stop());
+      if (view.current) view.current.srcObject = stream;
+      setNote("Connecting to Sign-Speak");
+      recorder = new MediaRecorder(stream, { videoBitsPerSecond: 1_200_000 });
+      recorder.ondataavailable = (e) => parts.push(e.data);
+      stop.current = () => {
+        hang();
+        if (!recorder || recorder.state === "inactive") return onExit();
+        recorder.onstop = async () => onEnd(await recording(parts, recorder!.mimeType, Date.now() - began));
+        recorder.stop();
+      };
+      try {
+        hang = await openLive(stream, (e) => {
+          if (gone) return;
+          if (e.type === "queue") { setPhase("queue"); setNote(e.position ? `You are number ${e.position} in the queue` : "Waiting for a free place"); }
+          if (e.type === "on") { setPhase("on"); recorder!.start(1000); began = Date.now(); }
+          if (e.type === "signing") setSigning(e.on);
+          if (e.type === "partial") setPartial((p) => ({ ...p, [e.side]: e.text }));
+          if (e.type === "final") {
+            all.current[e.side].push(...e.segs);
+            setPartial((p) => ({ ...p, [e.side]: e.segs.map((s) => s.text).join(" ") || p[e.side] }));
+            if (e.side === "voiced") setVoiced([...all.current.voiced]);
+          }
+          if (e.type === "end" && e.reason !== "closed") { setPhase("off"); setNote(ENDED[e.reason] ?? "The live session ended."); }
+        });
+        if (gone) hang();
+      } catch (e) { setPhase("off"); setNote(e instanceof Error ? e.message : "Live mode did not start."); }
+    })();
+    return () => { gone = true; clearInterval(timer); hang(); stream?.getTracks().forEach((t) => t.stop()); };
+  }, []);
+
+  return (
+    <div className={`live ${alert ? "alert" : ""}`}>
+      <div className="edge" />
+      <div className="now">
+        {phase !== "on" ? (
+          <><Mark busy={phase !== "off"} style={{ width: 110 }} /><h1 role="status">{note}</h1></>
+        ) : alert ? (
+          <>
+            <p role="alert" style={{ fontSize: "1.5rem" }}>{WHY[alert.kind as keyof typeof WHY]}</p>
+            <p className="big c-signed">{alert.signedKey || alert.signed}</p>
+            <p className="big c-voiced" style={{ fontSize: "clamp(2rem, 6vw, 5rem)" }}>{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>
+            <button className="btn warm" onClick={() => setAlert(null)}><Icon name="check" /> I saw it</button>
+          </>
+        ) : (
+          <>
+            <Mark style={{ width: 90 }} />
+            <h1 className="big" style={{ fontSize: "clamp(2.4rem, 7vw, 6rem)" }}>{signing ? "Reading your signing" : "Watching and listening"}</h1>
+            <div className="caps">
+              <p><small className="c-signed">Signed</small><br />{partial.signed}</p>
+              <p><small className="c-voiced">Voiced</small><br />{partial.voiced}</p>
+            </div>
+            <div className="caps"><Points points={points} voiced={voiced} live /></div>
+          </>
+        )}
+      </div>
+      <div className="foot">
+        <video ref={view} autoPlay muted playsInline aria-label="Your camera" />
+        <button className="btn main" onClick={() => stop.current()}>{all.current.signed.length || phase === "on" ? "End and review" : "Close"}</button>
+      </div>
+    </div>
+  );
+}
