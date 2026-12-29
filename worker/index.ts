@@ -116,10 +116,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     return Response.json(await compare(segs(b.signed, "Signed text"), segs(b.voiced, "Voiced text"), chatWith(env)));
   }
 
-  // An avatar signs a piece of English.
+  // An avatar signs a piece of English. A solid background makes the video about forty times smaller.
   if (at === "POST /api/sign") {
     await take("sign");
-    const j: Job = await (await api(key, "POST", "/sign/generations", { model: "slg.3.md", input: { text: text((await body()).text, 400, "Text") }, avatar: "v2-subject-2" })).json();
+    const j: Job = await (await api(key, "POST", "/sign/generations", { model: "slg.3.md", input: { text: text((await body()).text, 400, "Text") }, avatar: "v2-subject-2", background: "solid", background_color: "#0D1122" })).json();
     return Response.json({ id: j.id }, { status: 202 });
   }
   if (at === "GET /api/sign") {
