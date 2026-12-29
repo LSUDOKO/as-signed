@@ -1,3 +1,13 @@
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(<h1>As Signed</h1>);
+const Landing = lazy(() => import("./Landing").then((m) => ({ default: m.Landing })));
+const Check = lazy(() => import("./check/Check").then((m) => ({ default: m.Check })));
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <a className="skip" href="#main">Skip to the content</a>
+    <Suspense fallback={null}>{location.pathname.startsWith("/check") ? <Check /> : <Landing />}</Suspense>
+  </StrictMode>,
+);
