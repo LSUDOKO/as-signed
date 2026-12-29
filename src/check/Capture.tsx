@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "../ui";
+import { recording } from "./webm";
+
+const type = (kinds: string[]) => kinds.find((k) => MediaRecorder.isTypeSupported(k));
+const camera = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: "user" };
+
+export const mediaProblem = (e: unknown) =>
+  e instanceof DOMException && e.name === "NotAllowedError" ? "The browser blocked the camera or microphone. Allow them in the address bar, then try again."
+  : e instanceof DOMException && e.name === "NotFoundError" ? "We could not find a camera or microphone on this device."
+  : "The camera or microphone did not start. Close other apps that use it and try again.";
+
+/** Record the camera, the microphone, or both. Stops by itself at the limit. */
+export function Capture({ video, audio, seconds = 90, label, onDone }: { video: boolean; audio: boolean; seconds?: number; label: string; onDone: (file: Blob) => void }) {
+  const view = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream>(null);
+  const recorder = useRef<MediaRecorder>(null);
+  const [state, setState] = useState<"off" | "ready" | "rec">("off");
+  const [left, setLeft] = useState(seconds);
+  const [problem, setProblem] = useState("");
+  const release = () => stream.current?.getTracks().forEach((t) => t.stop());
+  useEffect(() => release, []);
+  useEffect(() => {
+    if (state !== "rec") return;
+    const end = Date.now() + seconds * 1000;
+    const timer = setInterval(() => {
+      const s = Math.ceil((end - Date.now()) / 1000);
+      setLeft(s);
+      if (s <= 0) recorder.current?.stop();
+    }, 250);
+    return () => clearInterval(timer);
+  }, [state]);
+
+  const open = async () => {
+    setProblem("");
+    try {
+      stream.current = await navigator.mediaDevices.getUserMedia({ video: video && camera, audio: audio && { echoCancellation: true, noiseSuppression: true } });
+      if (view.current) view.current.srcObject = stream.current;
+      setState("ready");
+      return true;
+    } catch (e) {
+      setProblem(mediaProblem(e));
+      return false;
+    }
+  };
+  const start = async () => {
+    if (state === "off" && !(await open())) return;
+    const mime = video ? type(["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]) : type(["audio/webm;codecs=opus", "audio/mp4"]);
+    const r = new MediaRecorder(stream.current!, { mimeType: mime, videoBitsPerSecond: 1_500_000 });
+    const parts: Blob[] = [];
+    r.ondataavailable = (e) => parts.push(e.data);
+    const began = Date.now();
+    r.onstop = async () => { release(); setState("off"); setLeft(seconds); onDone(await recording(parts, r.mimeType, Date.now() - began)); };
+    recorder.current = r;
+    r.start(1000);
+    setState("rec");
+  };
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      {video && (
+        <div className="cam mirror" hidden={state === "off"}>
+          <video ref={view} autoPlay muted playsInline aria-label="Your camera" />
+          {state === "rec" && <span className="rec"><span aria-hidden="true">●</span> {left} s left</span>}
+        </div>
+      )}
+      {problem && <p className="bad" role="alert">{problem}</p>}
+      <div className="acts">
+        {state === "rec" ? (
+          <button className="btn warm" onClick={() => recorder.current?.stop()}>Stop and check{video ? "" : ` (${left} s left)`}</button>
+        ) : video && state === "off" ? (
+          <button className="btn main" onClick={open}><Icon name="camera" /> Open the camera</button>
+        ) : (
+          <button className="btn main" onClick={start}><Icon name={video ? "camera" : "mic"} /> {label}</button>
+        )}
+      </div>
+    </div>
+  );
+}
