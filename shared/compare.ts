@@ -96,26 +96,39 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
   if (!signed.length) return { ok: true, lines: [] };
   const list = (p: string, segs: Seg[]) => segs.map((s, i) => `${p}${i + 1}: ${s.text}`).join("\n") || "(nothing was voiced)";
   const everything = voiced.map((v) => v.text).join(" ");
+  const ask = async <T>(system: string, user: string, parse: (reply: string) => T): Promise<T> => {
+    const first = await chat(system, user);
+    try {
+      return parse(first);
+    } catch {
+      return parse(await chat(system, `${user}\n\nReply with the JSON only.`));
+    }
+  };
   try {
     const prompt = `SIGNED\n${list("s", signed)}\n\nVOICED\n${list("v", voiced)}`;
-    let lines: (Line & { settled?: boolean })[] = await chat(ALIGN, prompt).then((r) => read(r, signed, voiced));
+    let lines: (Line & { settled?: boolean; unsure?: boolean })[] = await ask(ALIGN, prompt, (r) => read(r, signed, voiced));
     lines = lines.map((l) => {
       if (l.kind === "number" && sameFacts(l.signed, l.voiced)) return { ...l, kind: "same" as const };
+      // All its numbers were voiced, with others around them. Only a reader can tell whether they were swapped.
+      if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
       if (l.voiced && l.kind !== "opposite" && DEPENDS.test(l.signed) && !KEEPS.test(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
       const mine = facts(l.signed);
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
       return l;
     });
-    const doubt = lines.filter((l) => !l.settled && (l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
+    const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
     if (doubt.length) {
       const items = doubt.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
-      const answers = json(await chat(VERIFY, items)).items;
-      if (!Array.isArray(answers) || answers.length !== doubt.length) throw new Error("the second reading was incomplete");
+      const answers = await ask(VERIFY, items, (r) => {
+        const list = json(r).items;
+        if (!Array.isArray(list) || list.length !== doubt.length) throw new Error("the second reading was incomplete");
+        return list;
+      });
       doubt.forEach((l, i) => {
         if (answers[i]?.answer === "same") l.kind = "same";
       });
     }
-    return { ok: true, lines: lines.map(({ settled: _, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
+    return { ok: true, lines: lines.map(({ settled: _, unsure: __, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
   }
