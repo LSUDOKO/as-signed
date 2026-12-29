@@ -15,7 +15,7 @@ export const sarvam = (key: string, patience = 3000): Chat => async (system, use
         { role: "user", content: user },
       ],
     }),
-    signal: AbortSignal.timeout(25_000),
+    signal: AbortSignal.timeout(40_000),
   });
   let res = await ask();
   // The account allows 60 requests a minute, so a busy moment is worth a short wait.

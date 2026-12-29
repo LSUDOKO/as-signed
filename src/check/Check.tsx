@@ -42,7 +42,7 @@ export function Check() {
     const signed = r.signed!, voiced = r.voiced!;
     return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments) };
   };
-  const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes 20 to 60 seconds");
+  const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes about a minute, or two for a long one");
   const interpret = (id: string) => {
     setView({ at: "busy", label: "Opening the sample" });
     getSample(id).then((sample) => setView({ at: "interpret", sample }), (e: Error) => { setProblem(e.message); setView({ at: "start" }); });

@@ -27,6 +27,8 @@ const KEEPS = /\b(if|until|till|unless|as long as|except|once|before|after|when|
 
 /** "Even if" and "whether or not" hold the word "if" and drop the condition. */
 const keeps = (voiced: string) => KEEPS.test(voiced.replace(/\b(even if|whether or not|regardless|no matter)\b/gi, ""));
+/** ASL points at people, so "he" and "she" are the interpreter's guess and never a different person. */
+const nobody = (text: string) => text.toLowerCase().replace(/\b(he|she|they|him|them|his|her|hers|their)\b/g, "they").replace(/[^a-z0-9]+/g, " ").trim();
 /** "After" and "before" often only tell the time, so a reader decides whether losing one matters. */
 const ORDER = /\b(after|before)\b/i;
 
@@ -56,6 +58,9 @@ const inside = (text: string, key: unknown) => {
   const at = typeof key === "string" && key.trim() ? text.toLowerCase().indexOf(key.trim().toLowerCase()) : -1;
   return at < 0 ? "" : text.slice(at, at + (key as string).trim().length);
 };
+
+/** A long conversation is read in groups, because one reply cannot hold it all. */
+const groups = <T>(all: T[], size = 12): T[][] => Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.slice(i * size, (i + 1) * size));
 
 /** One item per sentence. The model tends to judge two sentences in one line as a single statement. */
 const sentences = (segs: Seg[]) => segs.flatMap((s) => s.text.split(/(?<=[.!?])\s+/).filter(Boolean).map((text) => ({ ...s, text })));
@@ -119,9 +124,10 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     }
   };
   try {
-    const prompt = `SIGNED\n${list("s", said)}\n\nVOICED\n${list("v", voiced)}`;
-    let lines: (Line & { settled?: boolean; unsure?: boolean })[] = await ask(ALIGN, prompt, (r) => read(r, said, voiced));
+    const align = (part: Seg[]) => ask(ALIGN, `SIGNED\n${list("s", part)}\n\nVOICED\n${list("v", voiced)}`, (r) => read(r, part, voiced));
+    let lines: (Line & { settled?: boolean; unsure?: boolean })[] = (await Promise.all(groups(said).map(align))).flat();
     lines = lines.map((l) => {
+      if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
       if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && DEPENDS.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
@@ -131,19 +137,19 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
       return l;
     });
     const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || l.kind === "thing" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
-    if (doubt.length) {
-      const items = doubt.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
+    await Promise.all(groups(doubt).map(async (part) => {
+      const items = part.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
       // The model may answer an item in several parts, or skip one. Only a clear "same" takes a line down.
       const answers = await ask(VERIFY, items, (r) => {
         const list = json(r).items;
         if (!Array.isArray(list)) throw new Error("the second reading was incomplete");
         return list as { n: number; answer: string }[];
       });
-      doubt.forEach((l, i) => {
+      part.forEach((l, i) => {
         const own = answers.filter((a) => a.n === i + 1);
         if (own.length && own.every((a) => a.answer === "same")) l.kind = "same";
       });
-    }
+    }));
     return { ok: true, lines: lines.map(({ settled: _, unsure: __, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
