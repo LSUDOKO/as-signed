@@ -3,12 +3,14 @@ import type { Kind, Line } from "../../shared/types";
 import { sendCorrection, speak, toAsl } from "../api";
 import { Icon, Join } from "../ui";
 
-export const WHY: Record<Exclude<Kind, "same">, string> = {
+const WHY: Record<Exclude<Kind, "same">, string> = {
   number: "A number, day or time is different",
   opposite: "These may say opposite things",
   condition: "A condition may be missing",
+  thing: "A name, person or thing is different",
   missing: "This may not have been said",
 };
+export const why = (l: Line) => (l.kind === "missing" && l.voiced ? "This may have been said differently" : l.kind === "same" ? "" : WHY[l.kind]);
 
 const Marked = ({ text, mark }: { text: string; mark: string }) => {
   const at = mark ? text.indexOf(mark) : -1;
@@ -51,7 +53,7 @@ export function CheckLine({ line, canPlay, onPlay, onFix, onCard }: Props) {
   };
   return (
     <li className="line check glass">
-      <h2><Icon name="alert" /> {WHY[line.kind as Exclude<Kind, "same">]}</h2>
+      <h2><Icon name="alert" /> {why(line)}</h2>
       <Pair line={line} />
       <div className="acts">
         {canPlay && <button className="btn" onClick={onPlay}><Icon name="play" /> Watch what I signed</button>}

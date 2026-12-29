@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Compared, Line, Seg } from "../../shared/types";
 import { compareSides, pointSegs, type Session } from "../api";
 import { Icon, InAsl } from "../ui";
-import { CheckLine, Pair, RoomCard, WHY } from "./Lines";
+import { CheckLine, Pair, RoomCard, why } from "./Lines";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 function record(session: Session, lines: Line[]): string {
   const head = [`As Signed record`, session.title, new Date().toLocaleString(), "", "Both columns were written by software and can be wrong. The video is the original.", ""];
-  const body = lines.map((l) => `${l.kind === "same" ? "=" : "CHECK"}  ${l.kind === "same" ? "" : WHY[l.kind] + "\n"}Signed: ${l.signed}\nVoiced: ${l.voiced || "(nothing matched)"}\n`);
+  const body = lines.map((l) => `${l.kind === "same" ? "=" : "CHECK"}  ${l.kind === "same" ? "" : why(l) + "\n"}Signed: ${l.signed}\nVoiced: ${l.voiced || "(nothing matched)"}\n`);
   return [...head, ...body].join("\n");
 }
 

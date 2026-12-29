@@ -40,7 +40,7 @@ export function Check() {
   const check = async (file: Blob, sc: Scene, avatar = false, url = ""): Promise<Session> => {
     const r = await read(file, "both", SCENES[sc].hint);
     const signed = r.signed!, voiced = r.voiced!;
-    return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments) };
+    return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments).catch(() => ({ ok: false as const, reason: "offline" })) };
   };
   const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes 20 to 60 seconds");
   const interpret = (id: string) => {
@@ -132,7 +132,7 @@ function Setup({ scene, setScene, agreed, setAgreed }: { scene: Scene; setScene:
         <select value={scene} onChange={(e) => setScene(e.target.value as Scene)}>{Object.entries(SCENES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}</select>
       </label>
       <label className="tick"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">The recording goes to Sign-Speak to be read, then we delete the upload. Sign-Speak keeps the text result for 30 days.</span></span>
+        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">The recording goes to Sign-Speak to be read, then we delete the upload. Sign-Speak keeps the text result for 30 days. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
       </label>
       <InAsl clip="consent" label="Watch this in ASL" />
     </>
@@ -156,7 +156,7 @@ function PointsEditor({ points, change }: { points: string[]; change: (p: string
         <span className="field" style={{ flex: "1 1 300px" }}><input id="point" type="text" maxLength={160} value={text} onChange={(e) => setText(e.target.value)} placeholder="I am allergic to peanuts" /></span>
         <button className="btn" disabled={!text.trim() || points.length >= 8}>Add</button>
       </form>
-      <p className="note">Kept on this device only. Up to 8.</p>
+      <p className="note">Kept on this device, and sent only to be compared when you check a conversation. Up to 8.</p>
     </section>
   );
 }

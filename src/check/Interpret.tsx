@@ -6,7 +6,7 @@ import { Capture } from "./Capture";
 
 const typed = (text: string): Side => ({
   status: "completed", model: "typed", confidence: null, error: null,
-  segments: (text.match(/[^.!?\n]+[.!?]*/g) ?? []).map((t) => t.trim()).filter(Boolean).map((t, i): Seg => ({ id: `t${i}`, start: 0, end: 0, text: t })),
+  segments: text.split(/(?<=[.!?])\s+|\n+/).map((t) => t.trim()).filter(Boolean).map((t, i): Seg => ({ id: `t${i}`, start: 0, end: 0, text: t })),
 });
 
 /** One person can try everything: a sample signer signs, and you are the interpreter. */
@@ -20,7 +20,7 @@ export function Interpret({ sample, run }: { sample: Sample; run: (work: () => P
     <>
       <header>
         <h1>You be the interpreter</h1>
-        <p className="dim">Watch the signer. Say or type their words in English, your way. Then change one thing, and see if we find it.</p>
+        <p className="dim">Watch the signer. Say or type their words in English, your way. Then change one fact, and see if we find it: a number, a day, a name, a medicine, a yes or no, or leave a sentence out.</p>
       </header>
       <div className="session">
         <div className="stage">
