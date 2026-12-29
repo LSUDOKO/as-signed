@@ -41,6 +41,13 @@ describe("compare", () => {
     const r = await compare(segs("s", "She was forty."), segs("v", "She was 40."), model([line({ signed: "She was forty.", voiced: "She was 40.", kind: "number" })]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");
   });
+  it("points at the number and the condition when the model does not", async () => {
+    const r = await compare(segs("s", "I take 15 milligrams.", "I will sign if I can read it."), segs("v", "I take fifty milligrams.", "I will sign."), model([
+      line({ signed: "I take 15 milligrams.", voiced: "I take fifty milligrams.", kind: "number" }),
+      line({ signed_line: "s2", signed: "I will sign if I can read it.", voiced_lines: ["v2"], voiced: "I will sign." }),
+    ]));
+    expect(r.ok && r.lines.map((l) => [l.signedKey, l.voicedKey])).toEqual([["15", "fifty"], ["if I can read it", ""]]);
+  });
   it("raises a changed number even when the model calls it the same", async () => {
     const r = await compare(segs("s", "I take fifteen milligrams."), segs("v", "I take fifty milligrams."), model([line({ signed: "I take fifteen milligrams.", voiced: "I take fifty milligrams." })]));
     expect(r.ok && r.lines[0]!.kind).toBe("number");
@@ -48,6 +55,13 @@ describe("compare", () => {
   it("drops a difference the second reading does not see", async () => {
     const r = await compare(segs("s", "He does not have a problem."), segs("v", "He isn't a problem."), model([line({ signed: "He does not have a problem.", voiced: "He isn't a problem.", kind: "opposite" })], ["same"]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");
+  });
+  it("raises a lost condition without asking the model again", async () => {
+    const signed = "I can start in May if you give me an offer in writing.";
+    const r = await compare(segs("s", signed), segs("v", "I can start in May."), model([line({ signed, voiced: "I can start in May." })]));
+    expect(r.ok && r.lines[0]!.kind).toBe("condition");
+    const kept = await compare(segs("s", signed), segs("v", "Once I have a written offer I can start in May."), model([line({ signed, voiced: "Once I have a written offer I can start in May." })]));
+    expect(kept.ok && kept.lines[0]!.kind).toBe("same");
   });
   it("shows a signed line the model forgot", async () => {
     const r = await compare(segs("s", "Hello.", "I am allergic to penicillin."), segs("v", "Hello."), model([line({ signed: "Hello.", voiced: "Hello." })], ["differs"]));

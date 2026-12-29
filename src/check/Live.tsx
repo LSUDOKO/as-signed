@@ -4,9 +4,9 @@ import { compareSides } from "../api";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
 import { WHY } from "./Lines";
-import { recording } from "./webm";
-import { openLive, settled } from "./live";
+import { LAG, openLive, ready } from "./live";
 import { Points } from "./Result";
+import { recording } from "./webm";
 
 const ENDED: Record<string, string> = {
   hung_up: "The live session reached its 5 minute limit.",
@@ -37,16 +37,26 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
     let checking = false;
     let began = 0;
 
+    let heard = -1;
     const check = async () => {
-      const ready = settled(all.current.signed, all.current.voiced, Date.now() / 1000).filter((s) => !shown.current.has(s.id)).slice(-6);
-      if (checking || !ready.length) return;
+      const now = Date.now() / 1000;
+      const open = all.current.signed.filter((s) => !shown.current.has(s.id)).slice(-6);
+      // Ask again only when something new was said, or when a line has waited long enough.
+      const due = open.some((s) => now - s.end > LAG);
+      if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       checking = true;
-      const r = await compareSides(ready, all.current.voiced.slice(-12)).catch(() => null);
+      heard = all.current.voiced.length;
+      const r = await compareSides(open, all.current.voiced.slice(-12)).catch(() => null);
       checking = false;
       if (gone || !r?.ok) return;
-      ready.forEach((s) => shown.current.add(s.id));
-      const off = r.lines.find((l) => l.kind !== "same");
-      if (off) { setAlert(off); navigator.vibrate?.([200, 100, 200]); }
+      for (const s of open) {
+        const lines = r.lines.filter((l) => l.signedId === s.id);
+        const next = lines.map((l) => ready(l.kind, now - s.end));
+        if (next.includes("wait")) continue;
+        shown.current.add(s.id);
+        const at = next.indexOf("show");
+        if (at >= 0) { setAlert(lines[at]!); navigator.vibrate?.([200, 100, 200]); }
+      }
     };
     const timer = setInterval(check, 2000);
 

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build",
-    "check": "bun run typecheck && bun run test && bun run build"
+    "check": "bun run typecheck && bun run test && bun run build",
+    "eval": "bun eval/run.ts eval/dev.json && bun eval/run.ts eval/heldout.json"
   },
   "dependencies": {
     "gsap": "^3.15.1",

@@ -1,0 +1,134 @@
+{
+ "id": "school",
+ "title": "School meeting",
+ "about": "A parent talks about their son and a paper they were asked to sign.",
+ "script": [
+  "My son does not have a behavior problem.",
+  "He cannot see the board from his seat.",
+  "He needs an interpreter every day.",
+  "I will not sign this paper until I read it at home."
+ ],
+ "voicing": [
+  "My son has had a behavior problem.",
+  "He can't see the board from where he sits.",
+  "He needs an interpreter every day.",
+  "I'm not signing this until I've read it at home."
+ ],
+ "signed": {
+  "status": "completed",
+  "model": "iris.5.gaze",
+  "confidence": 0.9944133531457462,
+  "segments": [
+   {
+    "end": 3.767,
+    "id": "seg_bc5ce2ccf0fd4e9fbceae19f7b22f56e",
+    "start": 0.867,
+    "text": "My son doesn't have any behavioral problems."
+   },
+   {
+    "end": 9.633,
+    "id": "seg_c6e477342f6348eda4a1cd324211ed01",
+    "start": 6.867,
+    "text": "He can't see the board from his seat."
+   },
+   {
+    "end": 15.2,
+    "id": "seg_94a533c1a36e4f0eb35049767577ef14",
+    "start": 13.1,
+    "text": "She needs an interpreter every day."
+   },
+   {
+    "end": 22.567,
+    "id": "seg_16efb24ce99e4f27a14bfaa10ab408bd",
+    "start": 18.6,
+    "text": "I will not sign this paper until I read it at home."
+   }
+  ],
+  "error": null
+ },
+ "voiced": {
+  "status": "completed",
+  "model": "asr.1",
+  "confidence": null,
+  "segments": [
+   {
+    "end": 5.24,
+    "id": "seg_62224db1d8ec46ce82dd726cf2b523be",
+    "start": 2.68,
+    "text": "My son has had a behavior problem."
+   },
+   {
+    "end": 11.08,
+    "id": "seg_6abbf43f02654c61a375fd5598aff798",
+    "start": 8.6,
+    "text": "He cannot see the board from where he sits."
+   },
+   {
+    "end": 16.843,
+    "id": "seg_250344332f3b4a57b882ee254ac142df",
+    "start": 14.529,
+    "text": "He needs an interpreter every day."
+   },
+   {
+    "end": 22.828,
+    "id": "seg_dd77b204452645d6b08781bb76f5c9ce",
+    "start": 19.796,
+    "text": "I am not signing this until I have read it at home."
+   }
+  ],
+  "error": null
+ },
+ "compared": {
+  "ok": true,
+  "lines": [
+   {
+    "id": "l1",
+    "signedId": "seg_bc5ce2ccf0fd4e9fbceae19f7b22f56e",
+    "signed": "My son doesn't have any behavioral problems.",
+    "voicedIds": [
+     "seg_62224db1d8ec46ce82dd726cf2b523be"
+    ],
+    "voiced": "My son has had a behavior problem.",
+    "kind": "opposite",
+    "signedKey": "doesn't have any behavioral problems",
+    "voicedKey": "has had a behavior problem"
+   },
+   {
+    "id": "l2",
+    "signedId": "seg_c6e477342f6348eda4a1cd324211ed01",
+    "signed": "He can't see the board from his seat.",
+    "voicedIds": [
+     "seg_6abbf43f02654c61a375fd5598aff798"
+    ],
+    "voiced": "He cannot see the board from where he sits.",
+    "kind": "same",
+    "signedKey": "can't see the board",
+    "voicedKey": "cannot see the board"
+   },
+   {
+    "id": "l3",
+    "signedId": "seg_94a533c1a36e4f0eb35049767577ef14",
+    "signed": "She needs an interpreter every day.",
+    "voicedIds": [
+     "seg_250344332f3b4a57b882ee254ac142df"
+    ],
+    "voiced": "He needs an interpreter every day.",
+    "kind": "same",
+    "signedKey": "She needs an interpreter",
+    "voicedKey": "He needs an interpreter"
+   },
+   {
+    "id": "l4",
+    "signedId": "seg_16efb24ce99e4f27a14bfaa10ab408bd",
+    "signed": "I will not sign this paper until I read it at home.",
+    "voicedIds": [
+     "seg_dd77b204452645d6b08781bb76f5c9ce"
+    ],
+    "voiced": "I am not signing this until I have read it at home.",
+    "kind": "same",
+    "signedKey": "",
+    "voicedKey": "not signing this until I have read it at home"
+   }
+  ]
+ }
+}

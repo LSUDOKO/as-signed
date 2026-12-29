@@ -1,4 +1,4 @@
-import type { Seg } from "../../shared/types";
+import type { Kind, Seg } from "../../shared/types";
 
 export type LiveEvent =
   | { type: "queue"; position: number | null }
@@ -68,6 +68,12 @@ export async function openLive(stream: MediaStream, on: (e: LiveEvent) => void):
 /** How long an interpreter may still be catching up before a statement counts as not voiced. */
 export const LAG = 12;
 
-/** Signed lines that are ready to compare: old enough, or already followed by later voicing. */
-export const settled = (signed: Seg[], voiced: Seg[], now: number) =>
-  signed.filter((s) => now - s.end > LAG || voiced.filter((v) => v.end > s.end + 1).length > 1);
+/**
+ * What to do with a line now. A changed number or a flipped "not" is already wrong, so it is shown at once.
+ * A missing statement or condition may still be on its way, so it waits.
+ */
+export function ready(kind: Kind, age: number): "show" | "wait" | "done" {
+  if (kind === "same") return "done";
+  if (kind === "number" || kind === "opposite") return "show";
+  return age > LAG ? "show" : "wait";
+}

@@ -30,4 +30,4 @@ for (const r of missed) console.log("MISSED", r.id, r.type);
 for (const r of failed) console.log("NO ANSWER", r.id, r.side, r.failed);
 const summary = { file, date: new Date().toISOString().slice(0, 10), pairs: cases.length, caught: loud.length - missed.length, ofChanged: loud.length, falseAlarms: falseAlarms.length, ofFaithful: quiet.length, noAnswer: failed.length, missedIds: missed.map((r) => r.id), falseAlarmIds: falseAlarms.map((r) => r.id) };
 console.log(summary);
-await Bun.write(file.replace(".json", ".result.json"), JSON.stringify(summary, null, 2) + "\n");
+await Bun.write(process.argv[3] ?? file.replace(".json", ".result.json"), JSON.stringify(summary, null, 2) + "\n");

@@ -42,7 +42,6 @@ export class Call extends DurableObject<Env> {
       modalities: ["slr", "asr"],
       slr: {
         model: "iris.5.view",
-        interim: { model: "iris.5.glimpse", rate_hz: 3 },
         sign_activity_detection: { enabled: true, autotrigger: true },
       },
       asr: { model: "asr.1" },

@@ -20,6 +20,22 @@ First write in a few words what that listener now believes about the point in SI
 Two negatives in different words agree: "isn't a problem" and "does not have a problem" are the same. "Speak with my wife before I agree" and "not until I have talked with my wife" are the same.
 Reply with JSON only: {"items":[{"n":1,"listener_believes":"...","answer":"same"}]}`;
 
+/** Words that make a statement depend on something, and every common way to keep that when voicing it. */
+const DEPENDS = /\b(if|until|unless|as long as|except)\b/i;
+const KEEPS = /\b(if|until|till|unless|as long as|except|once|before|after|when|first|then|only|provided|depends?|without)\b/i;
+
+/** The few words to look at: the condition, or the number that differs when the model marked too much or nothing. */
+function point(l: Line, side: "signed" | "voiced"): string {
+  const key = side === "signed" ? l.signedKey : l.voicedKey;
+  const text = l[side];
+  if (l.kind === "condition" && DEPENDS.test(l.signed)) return side === "signed" ? text.slice(text.search(DEPENDS)).replace(/[.!?]+$/, "") : "";
+  if (!text || l.kind !== "number") return key;
+  const other = facts(side === "signed" ? l.voiced : l.signed);
+  const differs = (s: string) => facts(s).some((f) => !other.includes(f));
+  if (differs(key) && key.split(" ").length < 4) return key;
+  return text.split(/\s+/).find(differs)?.replace(/[.,!?]+$/, "") ?? "";
+}
+
 /** Marks a signed line the first reading left out of its answer. */
 const SKIPPED = "skipped";
 
@@ -72,6 +88,7 @@ function read(reply: string, signed: Seg[], voiced: Seg[]): Line[] {
  * Compare both sides by meaning.
  * 1. A language model lines the statements up and names what differs.
  * 2. Plain code settles numbers: equal numbers are never raised, different ones always are.
+ *    It also raises a statement that depends on something when no word in its voicing keeps that.
  * 3. The model reads every reworded line a second time, as a listener. Only lines both readings raise stay.
  *    A statement the first reading found nowhere in the voicing stays raised: there are no words to read again.
  */
@@ -79,25 +96,39 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
   if (!signed.length) return { ok: true, lines: [] };
   const list = (p: string, segs: Seg[]) => segs.map((s, i) => `${p}${i + 1}: ${s.text}`).join("\n") || "(nothing was voiced)";
   const everything = voiced.map((v) => v.text).join(" ");
+  const ask = async <T>(system: string, user: string, parse: (reply: string) => T): Promise<T> => {
+    const first = await chat(system, user);
+    try {
+      return parse(first);
+    } catch {
+      return parse(await chat(system, `${user}\n\nReply with the JSON only.`));
+    }
+  };
   try {
     const prompt = `SIGNED\n${list("s", signed)}\n\nVOICED\n${list("v", voiced)}`;
-    let lines = await chat(ALIGN, prompt).then((r) => read(r, signed, voiced));
+    let lines: (Line & { settled?: boolean; unsure?: boolean })[] = await ask(ALIGN, prompt, (r) => read(r, signed, voiced));
     lines = lines.map((l) => {
       if (l.kind === "number" && sameFacts(l.signed, l.voiced)) return { ...l, kind: "same" as const };
+      // All its numbers were voiced, with others around them. Only a reader can tell whether they were swapped.
+      if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
+      if (l.voiced && l.kind !== "opposite" && DEPENDS.test(l.signed) && !KEEPS.test(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
       const mine = facts(l.signed);
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
       return l;
     });
-    const doubt = lines.filter((l) => l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED)));
+    const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
     if (doubt.length) {
       const items = doubt.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
-      const answers = json(await chat(VERIFY, items)).items;
-      if (!Array.isArray(answers) || answers.length !== doubt.length) throw new Error("the second reading was incomplete");
+      const answers = await ask(VERIFY, items, (r) => {
+        const list = json(r).items;
+        if (!Array.isArray(list) || list.length !== doubt.length) throw new Error("the second reading was incomplete");
+        return list;
+      });
       doubt.forEach((l, i) => {
         if (answers[i]?.answer === "same") l.kind = "same";
       });
     }
-    return { ok: true, lines: lines.map((l, i) => ({ ...l, id: `l${i + 1}` })) };
+    return { ok: true, lines: lines.map(({ settled: _, unsure: __, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
   }
