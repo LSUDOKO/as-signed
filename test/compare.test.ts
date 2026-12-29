@@ -70,6 +70,10 @@ describe("compare", () => {
     const r = await compare(segs("s", s), segs("v", v), model([line({ signed: s, voiced: v })]));
     expect(r.ok && r.lines[0]!.kind).toBe("condition");
   });
+  it("keeps the model's words to look at when the numbers agree", async () => {
+    const r = await compare(segs("s", "Meet at 9 am."), segs("v", "Meet at 9 pm."), model([line({ signed: "Meet at 9 am.", voiced: "Meet at 9 pm.", kind: "number", signed_key: "9 am", voiced_key: "9 pm" })], ["differs"]));
+    expect(r.ok && [r.lines[0]!.signedKey, r.lines[0]!.voicedKey]).toEqual(["9 am", "9 pm"]);
+  });
   it("keeps the half of a line the model did not mention", async () => {
     const r = await compare(segs("s", "I take 15 milligrams. I am allergic to penicillin."), segs("v", "I take 15 milligrams."), model([line({ signed: "I take 15 milligrams.", voiced: "I take 15 milligrams." })], ["differs"]));
     expect(r.ok && r.lines.map((l) => [l.signed, l.kind])).toEqual([["I take 15 milligrams.", "same"], ["I am allergic to penicillin.", "missing"]]);
