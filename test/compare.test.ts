@@ -7,7 +7,7 @@ const segs = (p: string, ...t: string[]): Seg[] => t.map((text, i) => ({ id: `${
 const line = (o: object) => ({ signed_line: "s1", voiced_lines: ["v1"], kind: "same", signed_key: "", voiced_key: "", ...o });
 /** Stands in for the model: first reply lines things up, second is the listener's reading. */
 const model = (lines: object[], answers: string[] = []) => {
-  const replies = [JSON.stringify({ lines }), JSON.stringify({ items: answers.map((answer) => ({ answer })) })];
+  const replies = [JSON.stringify({ lines }), JSON.stringify({ items: answers.map((answer, i) => ({ n: i + 1, answer })) })];
   return async () => replies.shift()!;
 };
 

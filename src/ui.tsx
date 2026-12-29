@@ -57,13 +57,13 @@ export const Icon = ({ name }: { name: IconName }) => (
 );
 
 export const Bar = ({ children }: { children?: ReactNode }) => (
-  <div className="bar">
+  <header className="bar">
     <a className="brand" href="/" aria-label="As Signed, home">
       <Mark />
       <span className="chrome">as signed</span>
     </a>
     <nav aria-label="Main">{children}</nav>
-  </div>
+  </header>
 );
 
 /** A short explanation signed by an avatar. It never plays by itself. */

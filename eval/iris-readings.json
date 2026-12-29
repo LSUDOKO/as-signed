@@ -1,0 +1,170 @@
+[
+ {
+  "id": "m01",
+  "signed": "I take fifteen milligrams of the blood thinner every morning.",
+  "read": "I take 15 milligrams of blood every morning.",
+  "confidence": 0.993,
+  "changed": "\"blood thinner\" became \"blood\""
+ },
+ {
+  "id": "m02",
+  "signed": "The pain started three days ago, and it is not getting better.",
+  "read": "The pain started three days ago, and he hasn't gotten any better.",
+  "confidence": 0.989,
+  "changed": null
+ },
+ {
+  "id": "m03",
+  "signed": "I do not want the surgery until I have talked with my wife.",
+  "read": "I don't want to have the surgery until I've talked with my wife.",
+  "confidence": 0.962,
+  "changed": null
+ },
+ {
+  "id": "m04",
+  "signed": "I am allergic to penicillin. Last time my throat closed.",
+  "read": "I'm allergic to penicillin. Last time, my throat closed up.",
+  "confidence": 0.968,
+  "changed": null
+ },
+ {
+  "id": "m05",
+  "signed": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+  "read": "I stopped taking my medicine two weeks ago because it made me sick.",
+  "confidence": 0.996,
+  "changed": "\"dizzy\" became \"sick\""
+ },
+ {
+  "id": "m06",
+  "signed": "My mother had breast cancer when she was forty.",
+  "read": "My mother had breast cancer when she was 40.",
+  "confidence": 0.987,
+  "changed": null
+ },
+ {
+  "id": "w01",
+  "signed": "I led the project myself. Two people reported to me.",
+  "read": "I'm leading the project, and I've seen people report to me.",
+  "confidence": 0.957,
+  "changed": "\"two people\" was dropped"
+ },
+ {
+  "id": "w02",
+  "signed": "I have twelve years of experience as an engineer.",
+  "read": "I have two years of experience as an engineer.",
+  "confidence": 0.989,
+  "changed": "twelve became two"
+ },
+ {
+  "id": "w03",
+  "signed": "I can start on January fifth if you give me the offer in writing.",
+  "read": "I can start on January 5th if you give me recommendations in writing.",
+  "confidence": 0.998,
+  "changed": "\"offer\" became \"recommendations\""
+ },
+ {
+  "id": "w04",
+  "signed": "I disagree with this plan. It will cost us more money.",
+  "read": "I disagree with this plan. It will cost us more money.",
+  "confidence": 0.993,
+  "changed": null
+ },
+ {
+  "id": "w05",
+  "signed": "The report is due on Friday, not on Monday.",
+  "read": "The report is due on Wednesday, not on Monday.",
+  "confidence": 0.998,
+  "changed": "Friday became Wednesday"
+ },
+ {
+  "id": "w06",
+  "signed": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+  "read": "I need an interpreter for the meeting at 11 p.m. Please book one as well.",
+  "confidence": 0.983,
+  "changed": "Tuesday became 11 p.m."
+ },
+ {
+  "id": "s01",
+  "signed": "My son does not have a behavior problem. He cannot see the board.",
+  "read": "My son doesn't have a behavioral problem. He can't see his ASD.",
+  "confidence": 0.986,
+  "changed": "\"the board\" became \"his ASD\""
+ },
+ {
+  "id": "s02",
+  "signed": "He needs an interpreter for five hours every day.",
+  "read": "He needs an interpreter for four hours a day.",
+  "confidence": 0.982,
+  "changed": "five became four"
+ },
+ {
+  "id": "s03",
+  "signed": "I will not sign this paper until I read it at home.",
+  "read": "I won't sign this paper until I read it.",
+  "confidence": 0.972,
+  "changed": "\"at home\" was dropped"
+ },
+ {
+  "id": "l01",
+  "signed": "I did not see the car. I only felt the crash.",
+  "read": "I didn't see the car; I only felt the crash.",
+  "confidence": 0.978,
+  "changed": null
+ },
+ {
+  "id": "l02",
+  "signed": "It happened at nine o'clock at night. The road was wet.",
+  "read": "It happened at 9:00 in the evening.",
+  "confidence": 0.98,
+  "changed": "the wet road was dropped"
+ },
+ {
+  "id": "l03",
+  "signed": "I want a lawyer before I answer any questions.",
+  "read": "I waited for a lawyer before I answered any questions.",
+  "confidence": 0.989,
+  "changed": "\"want\" became \"waited for\""
+ },
+ {
+  "id": "h01",
+  "signed": "The rent is one thousand two hundred dollars. I paid it on the first.",
+  "read": "I pay him $1,200 for rent on the first of the month.",
+  "confidence": 0.962,
+  "changed": null
+ },
+ {
+  "id": "h02",
+  "signed": "The water has been leaking for six days, and nobody has come to fix it.",
+  "read": "The water has been leaking for seven days, and no one has kissed him.",
+  "confidence": 0.997,
+  "changed": "six became seven, \"fix it\" became \"kissed him\""
+ },
+ {
+  "id": "h03",
+  "signed": "If you raise the rent, I will move out in March.",
+  "read": "If you raise the rent, I will move out in March.",
+  "confidence": 0.999,
+  "changed": null
+ },
+ {
+  "id": "p01",
+  "signed": "I feel much better today, and I am ready to go home.",
+  "read": "I feel much better today and I'm ready to go home.",
+  "confidence": 0.969,
+  "changed": null
+ },
+ {
+  "id": "p02",
+  "signed": "My name is Dana. I am the new manager for this team.",
+  "read": "My name is Dana and I am the new manager for this team.",
+  "confidence": 0.993,
+  "changed": null
+ },
+ {
+  "id": "p03",
+  "signed": "Thank you for meeting with me. I have three questions.",
+  "read": "Thank you for meeting with me.",
+  "confidence": 0.978,
+  "changed": "the three questions were dropped"
+ }
+]

@@ -1,0 +1,24 @@
+# Privacy
+
+A conversation through an interpreter can be about health, work or the law. So the rule is: keep nothing unless the signer asks for it.
+
+| What | Where it goes | How long |
+| --- | --- | --- |
+| Your recording | From your browser through our Worker to Sign-Speak, to be read | We delete the upload when both sides have been read. If you close the page before that, it stays with Sign-Speak until it expires there |
+| The text read from it | Sign-Speak keeps the result of each job | 30 days, by their rules |
+| The two texts, to compare them | Sarvam, or Cloudflare Workers AI if Sarvam is busy | We ask them to keep nothing extra. Their own terms apply |
+| Live video and sound | From your browser to Sign-Speak | Not stored by us. The recording for the review stays in your browser until you end the session, then follows the first row |
+| Key points | Your device, in the browser's storage | Until you remove them. The text is sent for comparison when you check a conversation |
+| A saved record | A text file on your device | You decide |
+| A correction for Sign-Speak | Sign-Speak, only if you tick the box | By their rules |
+| Counting visits for the daily limit | A hash of the day and your address | One day |
+
+There are no accounts, no cookies and no analytics.
+
+## Consent
+
+Recording and live mode do not open until you say that everyone in the room agreed, the interpreter too. In many places the law asks for this. It is also fair: this tool is for understanding each other, not for catching someone out.
+
+## Samples
+
+The sample signers are avatars and the interpreter voices are generated. No real person's signing or voice is in this project.

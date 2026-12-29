@@ -33,10 +33,16 @@ export async function read(file: Blob, want: "both" | "signed" | "voiced", hint:
     await call(`/api/read?${new URLSearchParams({ want, hint })}`, { method: "POST", headers: { "content-type": file.type.split(";")[0] || "video/mp4" }, body: file })
   ).json()) as Record<string, string | null>;
   const query = new URLSearchParams(Object.entries(started).filter((e): e is [string, string] => !!e[1]));
-  for (let i = 0; i < 120; i++) {
+  let lost = 0;
+  for (let i = 0; i < 150; i++) {
     await pause(i < 5 ? 1000 : 2000);
-    const r = (await (await call(`/api/read?${query}`)).json()) as { done: boolean; signed: Side | null; voiced: Side | null };
-    if (!r.done) continue;
+    type Answer = { done: boolean; signed: Side | null; voiced: Side | null };
+    // One lost answer is not a lost recording: the jobs keep running, so ask again.
+    const r = await call(`/api/read?${query}`).then((res) => res.json() as Promise<Answer>).catch((e: Error) => {
+      if (++lost > 4) throw new Error(e instanceof SyntaxError ? "The connection keeps dropping. Please try again." : e.message);
+      return null;
+    });
+    if (!r?.done) continue;
     const failed = [r.signed, r.voiced].find((s) => s && s.status !== "completed");
     if (failed) throw new Error(failed.error ?? "Sign-Speak could not read this recording.");
     return r;

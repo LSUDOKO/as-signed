@@ -36,13 +36,13 @@ export function Check() {
   const readSample = (id: string) => run(async () => {
     const file = await (await fetch(`/samples/${id}.mp4`)).blob();
     return check(file, id as Scene, true, `/samples/${id}.mp4`);
-  }, "Sign-Speak is reading this sample now. It takes about 20 seconds");
+  }, "Sign-Speak is reading this sample now. It takes 20 to 60 seconds");
   const check = async (file: Blob, sc: Scene, avatar = false, url = ""): Promise<Session> => {
     const r = await read(file, "both", SCENES[sc].hint);
     const signed = r.signed!, voiced = r.voiced!;
     return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments) };
   };
-  const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes about 20 seconds");
+  const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes 20 to 60 seconds");
   const interpret = (id: string) => {
     setView({ at: "busy", label: "Opening the sample" });
     getSample(id).then((sample) => setView({ at: "interpret", sample }), (e: Error) => { setProblem(e.message); setView({ at: "start" }); });
@@ -100,9 +100,9 @@ export function Check() {
               <div><InAsl clip="about" label="Watch this in ASL" /></div>
             </header>
             <div className="ways">
-              <button className="way glass" onClick={() => interpret("clinic")}><Icon name="mic" /><h3>Try it alone</h3><span>A sample signer signs. You are the interpreter. No Deaf signer or interpreter needed.</span></button>
-              <button className="way glass" onClick={() => setView({ at: "record" })}><Icon name="camera" /><h3>Record or upload</h3><span>Check a real conversation after it happened.</span></button>
-              <button className="way glass" onClick={() => { setView(agreed ? { at: "live" } : { at: "record" }); if (!agreed) setProblem("Before you go live, say that everyone agreed. Then press Go live."); }}><Icon name="live" /><h3>Go live</h3><span>Eyes on your interpreter. The screen changes only when a line needs a check.</span></button>
+              <button className="way glass" onClick={() => interpret("clinic")}><Icon name="mic" /><h2>Try it alone</h2><span>A sample signer signs. You are the interpreter. No Deaf signer or interpreter needed.</span></button>
+              <button className="way glass" onClick={() => setView({ at: "record" })}><Icon name="camera" /><h2>Record or upload</h2><span>Check a real conversation after it happened.</span></button>
+              <button className="way glass" onClick={() => { setView(agreed ? { at: "live" } : { at: "record" }); if (!agreed) setProblem("Before you go live, say that everyone agreed. Then press Go live."); }}><Icon name="live" /><h2>Go live</h2><span>Eyes on your interpreter. The screen changes only when a line needs a check.</span></button>
             </div>
             <section className="block">
               <h2>Open a sample</h2>

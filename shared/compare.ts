@@ -119,13 +119,15 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
     if (doubt.length) {
       const items = doubt.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
+      // The model may answer an item in several parts, or skip one. Only a clear "same" takes a line down.
       const answers = await ask(VERIFY, items, (r) => {
         const list = json(r).items;
-        if (!Array.isArray(list) || list.length !== doubt.length) throw new Error("the second reading was incomplete");
-        return list;
+        if (!Array.isArray(list)) throw new Error("the second reading was incomplete");
+        return list as { n: number; answer: string }[];
       });
       doubt.forEach((l, i) => {
-        if (answers[i]?.answer === "same") l.kind = "same";
+        const own = answers.filter((a) => a.n === i + 1);
+        if (own.length && own.every((a) => a.answer === "same")) l.kind = "same";
       });
     }
     return { ok: true, lines: lines.map(({ settled: _, unsure: __, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
