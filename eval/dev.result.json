@@ -2,14 +2,13 @@
   "file": "eval/dev.json",
   "date": "2026-12-29",
   "pairs": 24,
-  "caught": 21,
-  "ofChanged": 23,
+  "caught": 23,
+  "ofChanged": 24,
   "falseAlarms": 0,
   "ofFaithful": 24,
-  "noAnswer": 1,
+  "noAnswer": 0,
   "missedIds": [
-    "p02",
-    "w06"
+    "p02"
   ],
   "falseAlarmIds": []
 }
