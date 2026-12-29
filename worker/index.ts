@@ -1,6 +1,7 @@
 import { compare } from "../shared/compare";
 import { sarvam } from "../shared/sarvam";
 import type { Chat, Seg } from "../shared/types";
+import { funded } from "./credit";
 import { LIMITS, type Meterable } from "./limits";
 import { api, ApiError, job, type Job } from "./signspeak";
 
@@ -85,6 +86,9 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     const ok = await env.METER.get(env.METER.idFromName("all")).take(kind, visitor);
     if (!ok) throw new Refused(429, `Today's limit for this is used up (${LIMITS[kind].each} a day for each visitor). The samples still work, and it opens again at midnight UTC.`);
   };
+  const credit = async () => {
+    if (!(await funded(key))) throw new Refused(429, "Today's share of the Sign-Speak credit is used up. The samples still work, and more opens at midnight UTC.");
+  };
   const body = () => req.json().catch(() => { throw new Refused(400, "That request is not JSON."); }) as Promise<Record<string, unknown>>;
 
   if (at === "GET /api/health") {
@@ -96,6 +100,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (at === "POST /api/read") {
     await take("read");
     const want = url.searchParams.get("want") ?? "both";
+    if (want !== "voiced") await credit();
     const hint = url.searchParams.get("hint")?.slice(0, 200) || undefined;
     const file = await upload(req, key);
     const start = async (path: string, model: string) => ((await (await api(key, "POST", path, { model, input: { file_id: file }, hint })).json()) as Job).id;
@@ -125,6 +130,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
 
   // An avatar signs a piece of English. A solid background makes the video about forty times smaller.
   if (at === "POST /api/sign") {
+    await credit();
     await take("sign");
     const j: Job = await (await api(key, "POST", "/sign/generations", { model: "slg.3.md", input: { text: text((await body()).text, 400, "Text") }, avatar: "v2-subject-2", background: "solid", background_color: "#0D1122" })).json();
     return Response.json({ id: j.id }, { status: 202 });
@@ -150,6 +156,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
 
   if (at === "POST /api/live") {
+    await credit();
     await take("live");
     const call = crypto.randomUUID();
     return Response.json({ call, iceServers: await env.CALL.get(env.CALL.idFromName(call)).open() });
