@@ -8,5 +8,5 @@
   "ai": { "binding": "AI" },
   "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }, { "name": "CALL", "class_name": "Call" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter", "Call"] }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

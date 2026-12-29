@@ -7,7 +7,8 @@ import { api, ApiError, job, type Job } from "./signspeak";
 export { Call, Meter } from "./limits";
 
 const MAX_BYTES = 50 * 1024 * 1024;
-const MAX_SECONDS = 180;
+/** Three minutes, and a little room for a live session that ends a moment late. */
+const MAX_SECONDS = 190;
 
 class Refused extends Error {
   constructor(readonly status: number, message: string) {
@@ -22,7 +23,7 @@ const text = (v: unknown, max: number, what: string): string => {
 };
 
 const segs = (v: unknown, what: string): Seg[] => {
-  if (!Array.isArray(v) || v.length > 60) throw new Refused(400, `${what} must be a list of up to 60 lines.`);
+  if (!Array.isArray(v) || v.length > 150) throw new Refused(400, `${what} must be a list of up to 150 lines.`);
   return v.map((s, i) => ({ id: String(s?.id ?? i).slice(0, 80), start: Number(s?.start) || 0, end: Number(s?.end) || 0, text: text(s?.text, 600, what) }));
 };
 
@@ -62,10 +63,10 @@ async function upload(req: Request, key: string): Promise<string> {
     await new Promise((r) => setTimeout(r, 500));
     file = await (await api(key, "GET", `/files/${file.id}`)).json();
   }
-  const seconds = file.duration_sec ?? 0;
+  const seconds = file.duration_sec ?? Infinity;
   if (file.status !== "ready" || seconds > MAX_SECONDS) {
     await api(key, "DELETE", `/files/${file.id}`).catch(() => {});
-    throw new Refused(422, seconds > MAX_SECONDS ? "That recording is over 3 minutes. Trim it and try again." : (file.error?.message ?? "Sign-Speak could not read that file."));
+    throw new Refused(422, file.status === "ready" ? "That recording is over 3 minutes. Trim it and try again." : (file.error?.message ?? "Sign-Speak could not read that file."));
   }
   return file.id;
 }
@@ -78,7 +79,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   const key = env.SIGN_SPEAK_API_KEY;
   const at = `${req.method} ${url.pathname}`;
   const take = async (kind: Meterable) => {
-    const ok = await env.METER.get(env.METER.idFromName("all")).take(kind, req.headers.get("cf-connecting-ip") ?? "local");
+    // One home gets a whole IPv6 network, so only the first half of such an address counts.
+    const ip = req.headers.get("cf-connecting-ip") ?? "local";
+    const visitor = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
+    const ok = await env.METER.get(env.METER.idFromName("all")).take(kind, visitor);
     if (!ok) throw new Refused(429, `Today's limit for this is used up (${LIMITS[kind].each} a day for each visitor). The samples still work, and it opens again at midnight UTC.`);
   };
   const body = () => req.json().catch(() => { throw new Refused(400, "That request is not JSON."); }) as Promise<Record<string, unknown>>;
@@ -98,7 +102,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     const [signed, voiced] = await Promise.all([
       want !== "voiced" ? start("/sign/translations", want === "signed" ? "iris.5.view" : "iris.5.gaze") : null,
       want !== "signed" ? start("/audio/transcriptions", "asr.1") : null,
-    ]);
+    ]).catch(async (e) => {
+      await api(key, "DELETE", `/files/${file}`).catch(() => {});
+      throw e;
+    });
     return Response.json({ file, signed, voiced }, { status: 202 });
   }
   if (at === "GET /api/read") {
@@ -163,7 +170,7 @@ export default {
   async fetch(req, env, ctx) {
     // The page and the API share one address, so another site has no reason to call this.
     const origin = req.headers.get("origin");
-    if (origin && new URL(origin).host !== new URL(req.url).host && !origin.startsWith("http://localhost")) return Response.json({ error: "Not from this site." }, { status: 403 });
+    if (origin && new URL(origin).host !== new URL(req.url).host && new URL(origin).hostname !== "localhost") return Response.json({ error: "Not from this site." }, { status: 403 });
     try {
       return await route(req, env, ctx);
     } catch (e) {
