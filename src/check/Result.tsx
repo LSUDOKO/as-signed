@@ -119,7 +119,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
             {session.avatar && <p className="note">The signer in this sample is an avatar made with Sign-Speak, not a person.</p>}
             <div className="track" style={{ position: "relative" }}>
               {lane(signed, "Signed", "s")}
-              {lane(voiced, "Voiced", "v")}
+              {voiced.some((s) => s.end > s.start) && lane(voiced, "Voiced", "v")}
               <i style={{ left: `${Math.min(100, (now / total) * 100)}%` }} />
             </div>
           </>
