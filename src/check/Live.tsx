@@ -55,7 +55,7 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
       if (!r.ok) { heard = -1; return; }
       for (const s of open) {
         const lines = r.lines.filter((l) => l.signedId === s.id);
-        const next = lines.map((l) => ready(l.kind, now - s.end));
+        const next = lines.map((l) => ready(l.near ? "missing" : l.kind, now - s.end));
         if (next.includes("wait")) continue;
         shown.current.add(s.id);
         const at = next.indexOf("show");

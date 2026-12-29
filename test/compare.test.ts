@@ -93,6 +93,13 @@ describe("compare", () => {
     const r = await compare(segs("s", "I take fifteen milligrams"), segs("v", "I am allergic to peanuts.", "Every morning I take fifty milligrams."), model([line({ signed: "I take fifteen milligrams", voiced_lines: [], voiced: "", kind: "missing" })]));
     expect(r.ok && [r.lines[0]!.kind, r.lines[0]!.signedKey, r.lines[0]!.voicedKey]).toEqual(["number", "fifteen", "fifty"]);
   });
+  it("marks a near number, so live mode waits for a second dose that is still being voiced", async () => {
+    const r = await compare(segs("s", "I take fifteen milligrams in the morning. I take twenty milligrams in the evening."), segs("v", "In the morning I take fifteen milligrams."), model([
+      line({ signed: "I take fifteen milligrams in the morning.", voiced: "In the morning I take fifteen milligrams." }),
+      line({ signed_line: "s2", signed: "I take twenty milligrams in the evening.", voiced_lines: [], voiced: "", kind: "missing" }),
+    ]));
+    expect(r.ok && r.lines.map((l) => [l.kind, !!l.near])).toEqual([["same", false], ["number", true]]);
+  });
   it("never raises he for she", async () => {
     const r = await compare(segs("s", "She needs an interpreter."), segs("v", "He needs an interpreter."), model([line({ signed: "She needs an interpreter.", voiced: "He needs an interpreter.", kind: "thing" })], ["differs"]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");

@@ -17,6 +17,8 @@ export type Line = {
   /** The few words that matter on each side, always a real part of `signed` / `voiced`. */
   signedKey: string;
   voicedKey: string;
+  /** Nothing was matched, and `voiced` is only the sentence that comes closest. In live mode the right one may still be on its way. */
+  near?: boolean;
 };
 
 export type Compared =

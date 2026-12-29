@@ -139,7 +139,7 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     let lines: (Line & { settled?: boolean; unsure?: boolean })[] = (await Promise.all(groups(said).map(align))).flat();
     lines = lines.map((l) => {
       const near = l.kind === "missing" && !l.voiced ? nearby(l.signed, voiced) : undefined;
-      if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, settled: true };
+      if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, near: true, settled: true };
       if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
