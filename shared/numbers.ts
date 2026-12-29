@@ -24,8 +24,9 @@ export function facts(text: string): string[] {
   const words = text
     .toLowerCase()
     .replace(/(\d),(?=\d{3})/g, "$1")
+    .replace(/(\d)(?:st|nd|rd|th)\b/g, "$1")
+    .replace(/(\d)([a-z])/g, "$1 $2")
     .replace(/(\d+):00\b/g, "$1")
-    .replace(/(\d+)(?:st|nd|rd|th|mg|pm|am|%)\b/g, "$1")
     .replace(/[^a-z0-9.\s]/g, " ")
     .split(/\s+/)
     .map((w) => w.replace(/\.+$/, ""))
@@ -39,13 +40,26 @@ export function facts(text: string): string[] {
     current = undefined;
   };
   words.forEach((w, i) => {
+    const next = words[i + 1] ?? "";
     if (/^\d+(\.\d+)?$/.test(w)) {
       flush();
+      if (w === "1" && /^[a-z]/.test(next) && !COUNTED.test(next)) return;
       current = Number(w);
       return;
     }
     const n = small(w);
-    if (w === "one" && current === undefined && !COUNTED.test(words[i + 1] ?? "")) return;
+    if (w === "one" && current === undefined && !COUNTED.test(next)) return;
+    // "Once" only counts in "once a day": "once I have read it" is a condition.
+    if (w === "twice" || w === "thrice" || (w === "once" && /^(a|an|per|every|each|daily|weekly|monthly)$/.test(next))) {
+      flush();
+      out.push(w === "once" ? "1" : w === "twice" ? "2" : "3");
+      return;
+    }
+    if (w === "times" && current !== undefined) return flush();
+    if (w === "hundred" && current === undefined && words[i - 1] === "a") {
+      current = 100;
+      return;
+    }
     if (n !== undefined) {
       // "twenty five" is one number, "two three" is two.
       const joins = current !== undefined && ((current === 0 && total > 0) || (current % 100 === 0 && current > 0) || (current % 10 === 0 && current % 100 >= 20 && n < 10));
@@ -55,7 +69,7 @@ export function facts(text: string): string[] {
     else if (w === "thousand" && current !== undefined) {
       total += current * 1000;
       current = 0;
-    } else if (w === "and" && current !== undefined && current >= 100 && small(words[i + 1] ?? "") !== undefined) return;
+    } else if (w === "and" && current !== undefined && current >= 100 && small(next) !== undefined) return;
     else {
       flush();
       if (DAYS.includes(w.replace(/s$/, ""))) out.push(w.replace(/s$/, ""));

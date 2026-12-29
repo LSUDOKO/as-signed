@@ -2,7 +2,7 @@
 export type Seg = { id: string; start: number; end: number; text: string };
 
 /** What differs. Only things that would leave a listener with a wrong fact are raised. */
-export type Kind = "same" | "number" | "opposite" | "condition" | "missing";
+export type Kind = "same" | "number" | "opposite" | "condition" | "thing" | "missing";
 
 /** One statement the person signed, next to the words that were voiced for it. */
 export type Line = {

@@ -32,13 +32,39 @@ describe("facts", () => {
     ["No one came", []],
     ["one day", ["1"]],
     ["twenty one", ["21"]],
+    ["15ml of syrup", ["15"]],
+    ["at 9:00am", ["9"]],
+    ["a hundred and fifty", ["150"]],
+    ["100 people", ["100"]],
+    ["twice a day", ["2"]],
+    ["two times a day", ["2"]],
+    ["once a day", ["1"]],
+    ["once I have read it", []],
+    ["1 sister", []],
+    ["one sister", []],
   ])("%s", (text, want) => expect(facts(text)).toEqual(want));
   it("ignores order", () => expect(sameFacts("Friday, not Monday", "not Monday but Friday")).toBe(true));
 });
 
 describe("compare", () => {
+  it.each([
+    ["Take 15ml.", "Take 50ml."],
+    ["I take it twice a day.", "I take it once a day."],
+    ["It costs a hundred and fifty.", "It costs fifty."],
+  ])("raises %s voiced as %s", async (s, v) => {
+    const r = await compare(segs("s", s), segs("v", v), model([line({ signed: s, voiced: v, kind: "number" })], ["same"]));
+    expect(r.ok && r.lines[0]!.kind).toBe("number");
+  });
+  it.each([["Meet at 9 am.", "Meet at 9 pm."], ["It hurt for 5 days.", "It hurt for 5 weeks."]])("lets the second reading judge %s and %s", async (s, v) => {
+    const r = await compare(segs("s", s), segs("v", v), model([line({ signed: s, voiced: v, kind: "number" })], ["differs"]));
+    expect(r.ok && r.lines[0]!.kind).toBe("number");
+  });
+  it("keeps the half of a line the model did not mention", async () => {
+    const r = await compare(segs("s", "I take 15 milligrams. I am allergic to penicillin."), segs("v", "I take 15 milligrams."), model([line({ signed: "I take 15 milligrams.", voiced: "I take 15 milligrams." })], ["differs"]));
+    expect(r.ok && r.lines.map((l) => [l.signed, l.kind])).toEqual([["I take 15 milligrams.", "same"], ["I am allergic to penicillin.", "missing"]]);
+  });
   it("never raises a number that is the same on both sides", async () => {
-    const r = await compare(segs("s", "She was forty."), segs("v", "She was 40."), model([line({ signed: "She was forty.", voiced: "She was 40.", kind: "number" })]));
+    const r = await compare(segs("s", "She was forty."), segs("v", "She was 40."), model([line({ signed: "She was forty.", voiced: "She was 40.", kind: "number" })], ["same"]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");
   });
   it("points at the number and the condition when the model does not", async () => {
