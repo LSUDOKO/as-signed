@@ -1,0 +1,83 @@
+import type { Compared, Seg } from "../shared/types";
+
+export type Side = { status: string; model: string; confidence: number | null; segments: Seg[]; error: string | null };
+export type Session = {
+  title: string;
+  /** Where the picture comes from: a sample, a recording, or null when only text is left. */
+  video: string | null;
+  /** An avatar signed this, not a person. */
+  avatar: boolean;
+  scene: string;
+  signed: Side;
+  voiced: Side;
+  compared: Compared;
+};
+export type Sample = { id: string; title: string; about: string; script: string[]; voicing: string[]; signed: Side; voiced: Side; compared: Compared };
+
+async function call(path: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(path, init).catch(() => {
+    throw new Error("No connection. Check your internet and try again.");
+  });
+  if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Something went wrong. Please try again.");
+  return res;
+}
+const post = (path: string, body: unknown) => call(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export const getSample = async (id: string): Promise<Sample> => (await call(`/samples/${id}.json`)).json();
+export const compareSides = async (signed: Seg[], voiced: Seg[]): Promise<Compared> => (await post("/api/compare", { signed, voiced })).json();
+
+/** Upload one recording and wait until the wanted sides have been read. */
+export async function read(file: Blob, want: "both" | "signed" | "voiced", hint: string): Promise<{ signed: Side | null; voiced: Side | null }> {
+  const started = (await (
+    await call(`/api/read?${new URLSearchParams({ want, hint })}`, { method: "POST", headers: { "content-type": file.type.split(";")[0] || "video/mp4" }, body: file })
+  ).json()) as Record<string, string | null>;
+  const query = new URLSearchParams(Object.entries(started).filter((e): e is [string, string] => !!e[1]));
+  for (let i = 0; i < 120; i++) {
+    await pause(i < 5 ? 1000 : 2000);
+    const r = (await (await call(`/api/read?${query}`)).json()) as { done: boolean; signed: Side | null; voiced: Side | null };
+    if (!r.done) continue;
+    const failed = [r.signed, r.voiced].find((s) => s && s.status !== "completed");
+    if (failed) throw new Error(failed.error ?? "Sign-Speak could not read this recording.");
+    return r;
+  }
+  throw new Error("This is taking too long. Please try again in a minute.");
+}
+
+/** Ask an avatar to sign some English. Resolves to a video address. */
+export async function toAsl(text: string): Promise<string> {
+  const { id } = (await (await post("/api/sign", { text })).json()) as { id: string };
+  for (let i = 0; i < 90; i++) {
+    await pause(1500);
+    const r = (await (await call(`/api/sign?id=${id}`)).json()) as { status: string; url: string | null; error: string | null };
+    if (r.status === "completed" && r.url) return r.url;
+    if (r.status === "failed") throw new Error(r.error ?? "The avatar could not sign this.");
+  }
+  throw new Error("The avatar is busy. Please try again in a minute.");
+}
+
+export const speak = async (text: string): Promise<Blob> => (await post("/api/say", { text })).blob();
+export const sendCorrection = (segment: string, correction: string) => post("/api/feedback", { segment, correction });
+
+export const SCENES = {
+  clinic: { name: "Doctor or hospital", hint: "A patient talking with a doctor at a medical appointment." },
+  interview: { name: "Work or job interview", hint: "A job interview or a meeting at work." },
+  school: { name: "School", hint: "A parent talking with a teacher at a school meeting." },
+  home: { name: "Home or landlord", hint: "A tenant talking with a landlord." },
+  legal: { name: "Police, court or lawyer", hint: "A person giving a statement to the police or a lawyer." },
+  other: { name: "Something else", hint: "" },
+} as const;
+export type Scene = keyof typeof SCENES;
+
+/** Key points stay on this device. */
+const KEY = "as-signed.points";
+export const loadPoints = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+};
+export const savePoints = (p: string[]) => localStorage.setItem(KEY, JSON.stringify(p));
+export const pointSegs = (p: string[]): Seg[] => p.map((text, i) => ({ id: `p${i}`, start: 0, end: 0, text }));
