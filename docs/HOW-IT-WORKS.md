@@ -18,7 +18,7 @@ Interpreters wait, join sentences, change the order and rephrase. That is good i
 | --- | --- | --- |
 | Line up | Sarvam 105B, temperature 0 | Splits each signed line into statements, finds the voiced words that carry each one anywhere in the voicing, and names the difference: number, opposite, condition, missing or same |
 | Check the quotes | Code | Keeps a quote or a highlight only if those words are really in the text. A signed line the model skipped is added back |
-| Settle numbers | Code | Turns "fifteen", "15mg", "$1,200", "twelve hundred", "January 5th" and "Fridays" into comparable values. Equal numbers are never raised. A signed number found nowhere in the voicing always is |
+| Settle numbers | Code | Turns "fifteen", "15mg", "$1,200", "twelve hundred", "January 5th" and "Fridays" into comparable values. A signed number found nowhere in the voicing is always raised. When the numbers agree but the unit may not, such as 9 am and 9 pm, the second reading decides |
 | Settle conditions | Code | Raises a signed "if", "until", "unless", "as long as" or "except" when no word in its voicing keeps it |
 | Read again | Sarvam 105B | Reads each remaining raised line as someone who heard only the voice, says what that person now believes, and only then answers same or differs |
 
@@ -31,8 +31,8 @@ A statement the first step found nowhere stays raised without a second reading, 
 3. Sign activity detection starts and stops IRIS 5, so the signer never presses anything.
 4. After each new sentence, the open lines are compared. A changed number or a flipped "not" is shown at once. A missing statement or condition may still be on its way, so it waits 12 seconds.
 5. When the signer ends the session, the recording is read again on the recorded path, which is slower and more careful.
-6. The Durable Object ends the call after 5 minutes, even if the page was closed or lost its connection.
+6. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
 
 ## Limits on an open demo
 
-The site needs no account, so the Worker counts use per day for each visitor and for everyone together ([`worker/limits.ts`](../worker/limits.ts)). It stores a hash of the day and the address, and clears it when the day changes. Uploads are limited to 50 MB and 3 minutes. Requests from other websites are refused.
+The site needs no account, so the Worker counts use per day for each visitor and for everyone together ([`worker/limits.ts`](../worker/limits.ts)). It stores a hash of the day and the address, and clears it at midnight UTC. Uploads are limited to 50 MB and 3 minutes. Requests from other websites are refused.

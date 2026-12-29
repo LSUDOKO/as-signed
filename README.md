@@ -44,9 +44,9 @@
 
 ## In one minute
 
-A Deaf patient signs **"I take 15 milligrams of blood thinner every morning."** The interpreter, tired at the end of a long day, says **"fifty milligrams."** The doctor writes down fifty and nods. The patient sees the nod.
+A Deaf patient signs **"I take 15 milligrams of blood thinner every morning."** The interpreter says **"fifty milligrams."** The doctor writes down fifty and nods. The patient sees the nod.
 
-Everyone in that room can check the interpreter except the one person being quoted.
+The doctor does not sign. The patient did not hear it. So nobody knows, the interpreter included.
 
 As Signed puts both sides next to each other:
 
@@ -74,7 +74,7 @@ You do not need a camera, a Deaf signer or an interpreter.
 
 ## Why it matters
 
-The person who signs is the only one in the room who cannot check the voicing. This is known, and it has been studied:
+The person who signs is quoted in words they often have no way to hear. This is known, and it has been studied:
 
 - Asked about judging the direction from sign to speech, a Deaf leader said: "It is however hard for me to assess that, **it's even impossible**." That study spoke with 14 Deaf leaders in 7 countries. Some read written reports afterwards to see what had been said for them. ([Haug and others, 2017](https://doi.org/10.1556/084.2017.18.1.5))
 - Deaf academics describe **pausing to lipread the interpreter**, and watching whether people laugh at the right moment. ([O'Brien and others, 2023](https://doi.org/10.12807/ti.115202.2023.a02))
@@ -89,7 +89,8 @@ Live captions help a little. But you cannot read captions while you sign, and yo
 | It raises | It stays quiet about |
 | --- | --- |
 | A number, day or time that changed | Different words, politeness, style |
-| Yes that became no, or no that became yes | Word order, and statements voiced later |
+| A different medicine, allergy, person, place or thing | Word order, and statements voiced later |
+| Yes that became no, or no that became yes | Words that mean the same |
 | An "if" or "until" that got lost | Tense, and he, she or it |
 | A whole statement that was not voiced | Anything it cannot compare. It says so |
 
@@ -143,7 +144,7 @@ flowchart LR
 The comparison has three steps, because a language model alone raised too much:
 
 1. **Line up.** The model splits the signed side into statements, finds the voiced words for each, and names what differs.
-2. **Settle.** Code reads the numbers, days and months on both sides. "Twelve hundred dollars" equals "$1,200", and equal numbers are never raised. A lost "if" or "until" always is.
+2. **Settle.** Code reads the numbers, days and months on both sides. "Twelve hundred dollars" equals "$1,200". A signed number that was never voiced is always raised, and so is a lost "if" or "until".
 3. **Read again.** The model reads each remaining line as a listener who heard only the voice. A reworded line stays raised only when both readings agree.
 
 If the comparison fails, the app shows both sides and claims nothing. More in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
@@ -152,12 +153,15 @@ If the comparison fails, the app shows both sides and claims nothing. More in [d
 
 | What | Result | What it means |
 | --- | --- | --- |
-| Changed voicings it raised | **27 of 28** in each of three runs | Sentence pairs we wrote and kept apart from the ones we tuned on. A different line was missed each time |
-| Faithful voicings raised by mistake | **0 of 84** | The same sentences, rephrased the way interpreters do |
+| Blind test, first try: changed voicings it raised | **36, 39, 38 of 40** in three runs | 40 sentence pairs written by a separate AI that never saw our code, rules or earlier sentences |
+| Blind test, first try: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same sentences, rephrased the way interpreters do |
+| The same 40 pairs, after we fixed what they showed us | **39, 39, 38 of 40** raised, **0, 1, 1** by mistake | No longer a blind test, so read the first two rows for what to expect |
 | Short avatar clips where IRIS 5 changed or dropped a detail | **14 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
-| Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations** on 7 screens | A machine finds only some problems |
+| Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations** on 7 screens | Run by hand with axe-core. A machine finds only some problems |
 
-The third row is the most important one for the design. A confidence of 0.99 did not mean the reading was right, so the app never decides for the signer.
+The comparison was tested on text alone, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.
+
+The row about avatar clips is the most important one for the design. A confidence of 0.99 did not mean the reading was right, so the app never decides for the signer.
 
 **No Deaf signer and no working interpreter has tested this yet.** We say so on the site too. A pilot with both comes before anything else.
 
@@ -200,10 +204,10 @@ bunx wrangler dev          # http://localhost:8787
 
 ## Honest limits
 
-- IRIS 5 and speech-to-text both get words wrong, including numbers and medicine names. `asr.1` heard "penicillin" as "pen" in every recording we tried.
-- Names, places and descriptions that change are not raised unless they flip the meaning.
+- IRIS 5 and speech-to-text both get words wrong, including numbers and medicine names. `asr.1` never wrote "penicillin" correctly in the recordings we tried.
+- Small changes of shade, such as "sick" for "dizzy", can pass without being raised.
 - The comparison is in English. ASL carries meaning in space and on the face that an English sentence can lose.
-- Live mode ends after 5 minutes on this demo, and there are daily limits, because the site is open to everyone.
+- Live mode ends after 3 minutes on this demo, and there are daily limits, because the site is open to everyone.
 - It is not evidence for a court or a complaint. It is a reason to ask "can we check that?"
 
 ## What was made for this hackathon

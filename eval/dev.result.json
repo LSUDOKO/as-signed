@@ -1,51 +1,38 @@
 [
- {
-  "file": "eval/dev.json",
-  "date": "2026-12-29",
-  "pairs": 24,
-  "caught": 22,
-  "ofChanged": 24,
-  "falseAlarms": 1,
-  "ofFaithful": 24,
-  "noAnswer": 0,
-  "missedIds": [
-   "p02",
-   "w06"
-  ],
-  "falseAlarmIds": [
-   "s01"
-  ]
- },
- {
-  "file": "eval/dev.json",
-  "date": "2026-12-29",
-  "pairs": 24,
-  "caught": 22,
-  "ofChanged": 24,
-  "falseAlarms": 1,
-  "ofFaithful": 24,
-  "noAnswer": 0,
-  "missedIds": [
-   "m04",
-   "p02"
-  ],
-  "falseAlarmIds": [
-   "s01"
-  ]
- },
- {
-  "file": "eval/dev.json",
-  "date": "2026-12-29",
-  "pairs": 24,
-  "caught": 22,
-  "ofChanged": 24,
-  "falseAlarms": 0,
-  "ofFaithful": 24,
-  "noAnswer": 0,
-  "missedIds": [
-   "p02",
-   "w06"
-  ],
-  "falseAlarmIds": []
- }
+  {
+    "file": "eval/dev.json",
+    "date": "2026-12-29",
+    "pairs": 30,
+    "caught": 30,
+    "ofChanged": 30,
+    "falseAlarms": 0,
+    "ofFaithful": 30,
+    "noAnswer": 0,
+    "missedIds": [],
+    "falseAlarmIds": []
+  },
+  {
+    "file": "eval/dev.json",
+    "date": "2026-12-29",
+    "pairs": 30,
+    "caught": 30,
+    "ofChanged": 30,
+    "falseAlarms": 0,
+    "ofFaithful": 30,
+    "noAnswer": 0,
+    "missedIds": [],
+    "falseAlarmIds": []
+  },
+  {
+    "file": "eval/dev.json",
+    "date": "2026-12-29",
+    "pairs": 30,
+    "caught": 30,
+    "ofChanged": 30,
+    "falseAlarms": 0,
+    "ofFaithful": 30,
+    "noAnswer": 0,
+    "missedIds": [],
+    "falseAlarmIds": []
+  }
 ]
