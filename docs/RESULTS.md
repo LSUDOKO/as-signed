@@ -21,6 +21,7 @@ What to keep in mind:
 
 - **The first row is the honest estimate.** Those pairs were written by a separate AI that was told what kinds of change to make but never saw our code, our prompts or our other sentences. The rules were committed before the pairs were scored.
 - Then we fixed what they showed: spoken clock times ("quarter to two"), "a fortnight", "half a tablet", and "even if", which holds the word "if" but drops the condition. So the later rows are not a fair test any more.
+- The later rows also move from run to run. One more run on the 40 pairs, just before the last fix, raised 36 with no faithful voicing raised.
 - The pairs were written by us and by an AI. They are short and in plain English. No interpreter has checked them.
 - Both sides are typed text. In a real recording, a misread sign or a misheard word comes on top of these misses.
 
