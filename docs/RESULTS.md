@@ -13,14 +13,14 @@ The language model does not answer in exactly the same way every time, so each s
 | Set | Pairs | Changes raised | Faithful voicings raised by mistake |
 | --- | --- | --- | --- |
 | **Blind, first try** (`eval/blind.json`, results in `eval/blind.first.json`) | 40 | **36, 39, 38 of 40** | **4, 3, 3 of 40** |
-| The same pairs, after fixing what they showed | 40 | 39, 39, 38 of 40 | 0, 1, 1 of 40 |
+| The same pairs, after fixing what they showed | 40 | 38, 38, 39 of 40 | 0, 0, 0 of 40 |
 | Used while writing the prompts (`eval/dev.json`) | 30 | 30, 30, 30 of 30 | 0, 0, 0 of 30 |
 | Kept apart at first, used for tuning since (`eval/heldout.json`) | 28 | 27, 27, 27 of 28 | 0, 0, 0 of 28 |
 
 What to keep in mind:
 
 - **The first row is the honest estimate.** Those pairs were written by a separate AI that was told what kinds of change to make but never saw our code, our prompts or our other sentences. The rules were committed before the pairs were scored.
-- Then we fixed what they showed: spoken clock times ("quarter to two"), "a fortnight", and "even if", which holds the word "if" but drops the condition. So the later rows are not a fair test any more.
+- Then we fixed what they showed: spoken clock times ("quarter to two"), "a fortnight", "half a tablet", and "even if", which holds the word "if" but drops the condition. So the later rows are not a fair test any more.
 - The pairs were written by us and by an AI. They are short and in plain English. No interpreter has checked them.
 - Both sides are typed text. In a real recording, a misread sign or a misheard word comes on top of these misses.
 
@@ -40,13 +40,13 @@ Raised by mistake at least once in the blind first try:
 
 Still missed at least once with the final rules, in any set:
 
-- `b02` signed "The doctor told me to take half a tablet twice a day. I have 9 tablets left." voiced "My doctor's instructions were one and a half pills, two times daily, and I've got nine pills left."
 - `b18` signed "I will pay the rest of the rent after you fix the leak in the bathroom. I have photos of the damage." voiced "I'll pay what's left of the rent, and the bathroom leak needs to be repaired. I've got pictures of the damage."
+- `b36` signed "My wife will pick up our son today. My mother is not allowed to take him." voiced "Our son's being collected by my wife today. Please don't let my wife's mother take him; she doesn't have permission."
 - `s13` signed "The teacher turns her back when she talks. He cannot lipread her then." voiced "The teacher talks a lot, and he can't read her lips."
 
 Still raised by mistake at least once with the final rules, in any set:
 
-- `b06` signed "The hearing was moved from 10:15 to 1:45. Nobody sent me a letter." voiced "My hearing got pushed from quarter past ten to quarter to two, and no one sent me a letter about it."
+- None.
 
 Run it yourself: `bun run eval` with a `SARVAM_API_KEY`.
 

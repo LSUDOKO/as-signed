@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-a9b9ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-32%20passing-ffb27a?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-63%20passing-ffb27a?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-e08345?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-8c94ad?style=for-the-badge&labelColor=05070d">
 </p>
@@ -155,7 +155,7 @@ If the comparison fails, the app shows both sides and claims nothing. More in [d
 | --- | --- | --- |
 | Blind test, first try: changed voicings it raised | **36, 39, 38 of 40** in three runs | 40 sentence pairs written by a separate AI that never saw our code, rules or earlier sentences |
 | Blind test, first try: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same sentences, rephrased the way interpreters do |
-| The same 40 pairs, after we fixed what they showed us | **39, 39, 38 of 40** raised, **0, 1, 1** by mistake | No longer a blind test, so read the first two rows for what to expect |
+| The same 40 pairs, after we fixed what they showed us | **38, 38, 39 of 40** raised, **0, 0, 0** by mistake | No longer a blind test, so read the first two rows for what to expect |
 | Short avatar clips where IRIS 5 changed or dropped a detail | **14 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations** on 7 screens | Run by hand with axe-core. A machine finds only some problems |
 

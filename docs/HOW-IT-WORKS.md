@@ -16,9 +16,9 @@ Interpreters wait, join sentences, change the order and rephrase. That is good i
 
 | Step | Who does it | What it does |
 | --- | --- | --- |
-| Line up | Sarvam 105B, temperature 0 | Splits each signed line into statements, finds the voiced words that carry each one anywhere in the voicing, and names the difference: number, opposite, condition, missing or same |
+| Line up | Sarvam 105B, temperature 0 | Splits each signed line into statements, finds the voiced words that carry each one anywhere in the voicing, and names the difference: number, opposite, condition, thing, missing or same. A long conversation is read in groups of 12 sentences |
 | Check the quotes | Code | Keeps a quote or a highlight only if those words are really in the text. A signed line the model skipped is added back |
-| Settle numbers | Code | Turns "fifteen", "15mg", "$1,200", "twelve hundred", "January 5th" and "Fridays" into comparable values. A signed number found nowhere in the voicing is always raised. When the numbers agree but the unit may not, such as 9 am and 9 pm, the second reading decides |
+| Settle numbers | Code | Turns "fifteen", "15mg", "$1,200", "twelve hundred", "half a", "quarter to two", "January 5th" and "Fridays" into comparable values. A signed number found nowhere in the voicing is always raised. When the numbers agree but the unit may not, such as 9 am and 9 pm, the second reading decides |
 | Settle conditions | Code | Raises a signed "if", "until", "unless", "as long as" or "except" when no word in its voicing keeps it |
 | Read again | Sarvam 105B | Reads each remaining raised line as someone who heard only the voice, says what that person now believes, and only then answers same or differs |
 
@@ -29,7 +29,7 @@ A statement the first step found nowhere stays raised without a second reading, 
 1. The page asks the Worker for a session. The Worker creates a Sign-Speak client secret and keeps it in a Durable Object. The page gets only the ICE servers.
 2. The page sends its SDP offer to the Worker, which forwards it with the client secret and returns the answer. Video and audio then flow from the browser to Sign-Speak over WebRTC.
 3. Sign activity detection starts and stops IRIS 5, so the signer never presses anything.
-4. After each new sentence, the open lines are compared. A changed number or a flipped "not" is shown at once. A missing statement or condition may still be on its way, so it waits 12 seconds.
+4. After each new sentence, the open lines are compared. A changed number or name, or a flipped "not", is shown at once. A missing statement or condition may still be on its way, so it waits 12 seconds.
 5. When the signer ends the session, the recording is read again on the recorded path, which is slower and more careful.
 6. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
 
