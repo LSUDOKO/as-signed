@@ -10,7 +10,7 @@ const PLACES = [
   { id: "clinic", title: "At the clinic", text: "Fifteen milligrams was signed. Fifty was voiced." },
   { id: "interview", title: "Job interview", text: "“I led the team” became “I helped out”." },
   { id: "school", title: "School meeting", text: "“He does not have a behavior problem” lost its “not”." },
-  { id: "home", title: "Calling the landlord", text: "The voicing was right. We misread the signing, and one tap fixed it." },
+  { id: "home", title: "Calling the landlord", text: "The voicing was right. We misread the signing, and the signer fixed it." },
 ];
 
 export function Landing() {

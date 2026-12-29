@@ -6,7 +6,7 @@ export const LIMITS = {
   read: { each: 40, all: 500 },
   sign: { each: 40, all: 300 },
   say: { each: 40, all: 400 },
-  compare: { each: 150, all: 3000 },
+  compare: { each: 400, all: 6000 },
   live: { each: 10, all: 80 },
 } as const;
 export type Meterable = keyof typeof LIMITS;

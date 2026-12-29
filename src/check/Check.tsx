@@ -40,7 +40,7 @@ export function Check() {
   const check = async (file: Blob, sc: Scene, avatar = false, url = ""): Promise<Session> => {
     const r = await read(file, "both", SCENES[sc].hint);
     const signed = r.signed!, voiced = r.voiced!;
-    return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments).catch(() => ({ ok: false as const, reason: "offline" })) };
+    return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments) };
   };
   const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes 20 to 60 seconds");
   const interpret = (id: string) => {

@@ -18,7 +18,7 @@ export function Points({ points, voiced, live }: { points: string[]; voiced: Seg
   useEffect(() => {
     if (!points.length || !voiced.length) return;
     let on = true;
-    compareSides(pointSegs(points), voiced).then((r) => on && setResult(r), () => on && setResult({ ok: false, reason: "offline" }));
+    compareSides(pointSegs(points), voiced).then((r) => on && setResult(r));
     return () => { on = false; };
   }, [key]);
   if (!points.length) return null;
@@ -76,7 +76,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
     setSigned(s);
     setVoiced(v);
     setBusy(true);
-    setCompared(await compareSides(s, v).catch(() => ({ ok: false as const, reason: "offline" })));
+    setCompared(await compareSides(s, v));
     setBusy(false);
   };
   const fix = (line: Line, side: "signed" | "voiced", text: string) => {

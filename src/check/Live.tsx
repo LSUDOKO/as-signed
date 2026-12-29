@@ -48,11 +48,11 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
       if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       checking = true;
       heard = all.current.voiced.length;
-      const r = await compareSides(open, all.current.voiced.slice(-12)).catch(() => null);
+      const r = await compareSides(open, all.current.voiced.slice(-12));
       checking = false;
       if (gone) return;
-      setTrouble(!r?.ok);
-      if (!r?.ok) { heard = -1; return; }
+      setTrouble(!r.ok);
+      if (!r.ok) { heard = -1; return; }
       for (const s of open) {
         const lines = r.lines.filter((l) => l.signedId === s.id);
         const next = lines.map((l) => ready(l.kind, now - s.end));
