@@ -33,6 +33,12 @@ describe("facts", () => {
     ["one day", ["1"]],
     ["twenty one", ["21"]],
     ["15ml of syrup", ["15"]],
+    ["quarter to two", ["1", "45"]],
+    ["from quarter past ten", ["10", "15"]],
+    ["at 10:15", ["10", "15"]],
+    ["half past nine", ["9", "30"]],
+    ["a fortnight earlier", ["2"]],
+    ["half of the rent", []],
     ["at 9:00am", ["9"]],
     ["a hundred and fifty", ["150"]],
     ["100 people", ["100"]],
@@ -58,6 +64,11 @@ describe("compare", () => {
   it.each([["Meet at 9 am.", "Meet at 9 pm."], ["It hurt for 5 days.", "It hurt for 5 weeks."]])("lets the second reading judge %s and %s", async (s, v) => {
     const r = await compare(segs("s", s), segs("v", v), model([line({ signed: s, voiced: v, kind: "number" })], ["differs"]));
     expect(r.ok && r.lines[0]!.kind).toBe("number");
+  });
+  it.each(["I can take the job even if I have to move.", "I can take the job whether or not it means moving."])("sees that %s drops the condition", async (v) => {
+    const s = "I can take the job unless it means moving.";
+    const r = await compare(segs("s", s), segs("v", v), model([line({ signed: s, voiced: v })]));
+    expect(r.ok && r.lines[0]!.kind).toBe("condition");
   });
   it("keeps the half of a line the model did not mention", async () => {
     const r = await compare(segs("s", "I take 15 milligrams. I am allergic to penicillin."), segs("v", "I take 15 milligrams."), model([line({ signed: "I take 15 milligrams.", voiced: "I take 15 milligrams." })], ["differs"]));

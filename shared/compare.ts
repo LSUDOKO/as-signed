@@ -25,6 +25,11 @@ Reply with JSON only: {"items":[{"n":1,"listener_believes":"...","answer":"same"
 const DEPENDS = /\b(if|until|unless|as long as|except)\b/i;
 const KEEPS = /\b(if|until|till|unless|as long as|except|once|before|after|when|first|then|only|provided|depends?|without|whether|as soon as|by the time)\b/i;
 
+/** "Even if" and "whether or not" hold the word "if" and drop the condition. */
+const keeps = (voiced: string) => KEEPS.test(voiced.replace(/\b(even if|whether or not|regardless|no matter)\b/gi, ""));
+/** "After" and "before" often only tell the time, so a reader decides whether losing one matters. */
+const ORDER = /\b(after|before)\b/i;
+
 /** The few words to look at: the condition, or the number that differs when the model marked too much or nothing. */
 function point(l: Line, side: "signed" | "voiced"): string {
   const key = side === "signed" ? l.signedKey : l.voicedKey;
@@ -119,7 +124,8 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     lines = lines.map((l) => {
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
-      if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && DEPENDS.test(l.signed) && !KEEPS.test(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
+      if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && DEPENDS.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
+      if (l.voiced && l.kind === "same" && ORDER.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const };
       const mine = facts(l.signed);
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
       return l;

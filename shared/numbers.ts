@@ -16,13 +16,25 @@ const small = (w: string): number | undefined => {
   return ten >= 0 ? (ten + 2) * 10 : undefined;
 };
 
+const HOURS = [...ONES.slice(1, 13), ...Array.from({ length: 12 }, (_, i) => String(i + 1))];
+/** "Quarter to two" is 1:45, "half past nine" is 9:30 and a fortnight is two weeks. */
+const spoken = (text: string) =>
+  text
+    .replace(/\b(quarter|half) (past|after|to|of) (\w+)\b/g, (all, part: string, way: string, hour: string) => {
+      const at = HOURS.indexOf(hour);
+      if (at < 0) return all;
+      const h = (at % 12) + 1;
+      return way === "to" || way === "of" ? `${h === 1 ? 12 : h - 1} 45` : `${h} ${part === "half" ? 30 : 15}`;
+    })
+    .replace(/\ba fortnight\b/g, "2 weeks")
+    .replace(/\ba dozen\b/g, "12");
+
 /**
  * Every number, weekday and month in a sentence, in a form that can be compared:
  * "twelve hundred dollars", "$1,200" and "one thousand two hundred" all give "1200".
  */
 export function facts(text: string): string[] {
-  const words = text
-    .toLowerCase()
+  const words = spoken(text.toLowerCase())
     .replace(/(\d),(?=\d{3})/g, "$1")
     .replace(/(\d)(?:st|nd|rd|th)\b/g, "$1")
     .replace(/(\d)([a-z])/g, "$1 $2")
