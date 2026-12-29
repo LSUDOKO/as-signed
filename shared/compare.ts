@@ -39,7 +39,7 @@ function point(l: Line, side: "signed" | "voiced"): string {
   const other = facts(side === "signed" ? l.voiced : l.signed);
   const differs = (s: string) => facts(s).some((f) => !other.includes(f));
   if (differs(key) && key.split(" ").length < 4) return key;
-  return text.split(/\s+/).find(differs)?.replace(/[.,!?]+$/, "") ?? "";
+  return text.split(/\s+/).find(differs)?.replace(/[.,!?]+$/, "") ?? key;
 }
 
 /** Marks a signed statement the first reading left out of its answer. */
