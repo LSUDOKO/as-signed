@@ -1,0 +1,141 @@
+{
+ "id": "interview",
+ "title": "Job interview",
+ "about": "An engineer talks about experience, leading a team and a start date.",
+ "script": [
+  "My name is Dana. I am an engineer.",
+  "I have twelve years of experience.",
+  "I led the last project. Five people worked for me.",
+  "I can start on January fifth if you give me the offer in writing."
+ ],
+ "voicing": [
+  "My name is Dana, and I'm an engineer.",
+  "I've been doing this for twelve years.",
+  "I helped out on the last project.",
+  "I can start on January fifth."
+ ],
+ "signed": {
+  "status": "completed",
+  "model": "iris.5.gaze",
+  "confidence": 0.963384535759025,
+  "segments": [
+   {
+    "end": 3.7,
+    "id": "seg_a0aa1070f7b3463b8f178b3b7d853f8f",
+    "start": 0.8,
+    "text": "My name is Dana, and I am an engineer."
+   },
+   {
+    "end": 9.233,
+    "id": "seg_e63ecd2f67ce466b86638cbeef415f01",
+    "start": 6.867,
+    "text": "I've had 12 years of experience."
+   },
+   {
+    "end": 15.6,
+    "id": "seg_9618fd6cb4884484946a6847e4e6a53f",
+    "start": 12.3,
+    "text": "In my last project, I led a team of people who worked for me."
+   },
+   {
+    "end": 23.567,
+    "id": "seg_0b2774343879449091e36278ce91ec96",
+    "start": 19.467,
+    "text": "I can start on January 5 if you give me a proposal in writing."
+   }
+  ],
+  "error": null
+ },
+ "voiced": {
+  "status": "completed",
+  "model": "asr.1",
+  "confidence": null,
+  "segments": [
+   {
+    "end": 5.96,
+    "id": "seg_4f99e12d0e8c430199d53fee8b246bb2",
+    "start": 2.68,
+    "text": "My name is Dana, and I am an engineer."
+   },
+   {
+    "end": 10.76,
+    "id": "seg_4f5075039c27437f814bc7a056bfbc66",
+    "start": 8.6,
+    "text": "I have been doing this for twelve years."
+   },
+   {
+    "end": 16.135,
+    "id": "seg_595c19839acb41d1b1165aa86f189d54",
+    "start": 13.815,
+    "text": "I helped out on the last project."
+   },
+   {
+    "end": 22.555,
+    "id": "seg_8eb38f634c464e6fb123244387fd5735",
+    "start": 20.615,
+    "text": "I can start on January"
+   },
+   {
+    "end": 23.335,
+    "id": "seg_a029f6a33e5446168edff90ef6db10f8",
+    "start": 23.015,
+    "text": "fifth."
+   }
+  ],
+  "error": null
+ },
+ "compared": {
+  "ok": true,
+  "lines": [
+   {
+    "id": "l1",
+    "signedId": "seg_a0aa1070f7b3463b8f178b3b7d853f8f",
+    "signed": "My name is Dana, and I am an engineer.",
+    "voicedIds": [
+     "seg_4f99e12d0e8c430199d53fee8b246bb2"
+    ],
+    "voiced": "My name is Dana, and I am an engineer.",
+    "kind": "same",
+    "signedKey": "My name is Dana, and I am an engineer",
+    "voicedKey": "My name is Dana, and I am an engineer"
+   },
+   {
+    "id": "l2",
+    "signedId": "seg_e63ecd2f67ce466b86638cbeef415f01",
+    "signed": "I've had 12 years of experience.",
+    "voicedIds": [
+     "seg_4f5075039c27437f814bc7a056bfbc66"
+    ],
+    "voiced": "I have been doing this for twelve years.",
+    "kind": "same",
+    "signedKey": "12 years",
+    "voicedKey": "twelve years"
+   },
+   {
+    "id": "l3",
+    "signedId": "seg_9618fd6cb4884484946a6847e4e6a53f",
+    "signed": "In my last project, I led a team of people who worked for me.",
+    "voicedIds": [
+     "seg_595c19839acb41d1b1165aa86f189d54"
+    ],
+    "voiced": "I helped out on the last project.",
+    "kind": "missing",
+    "signedKey": "I led a team of people who worked for me",
+    "voicedKey": ""
+   },
+   {
+    "id": "l4",
+    "signedId": "seg_0b2774343879449091e36278ce91ec96",
+    "signed": "I can start on January 5 if you give me a proposal in writing.",
+    "voicedIds": [
+     "seg_8eb38f634c464e6fb123244387fd5735",
+     "seg_a029f6a33e5446168edff90ef6db10f8"
+    ],
+    "voiced": "I can start on January fifth",
+    "kind": "condition",
+    "signedKey": "if you give me a proposal in writing",
+    "voicedKey": ""
+   }
+  ]
+ }
+}

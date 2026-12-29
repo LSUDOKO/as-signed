@@ -1,0 +1,108 @@
+{
+ "id": "home",
+ "title": "Calling the landlord",
+ "about": "A tenant reports a leak and talks about the rent.",
+ "script": [
+  "The water has been leaking for six days.",
+  "Nobody has come to fix it.",
+  "If you raise the rent, I will move out in March."
+ ],
+ "voicing": [
+  "There's been a water leak for six days now.",
+  "No one's been out to repair it.",
+  "I'll be moving out in March if the rent goes up."
+ ],
+ "signed": {
+  "status": "completed",
+  "model": "iris.5.gaze",
+  "confidence": 0.9924770720777008,
+  "segments": [
+   {
+    "end": 3.867,
+    "id": "seg_35b874e5a2d944f3900bbc262b95f021",
+    "start": 0.833,
+    "text": "The faucet has been leaking for two days."
+   },
+   {
+    "end": 8.967,
+    "id": "seg_6c657495c7e94c5d9bc44d434ec67774",
+    "start": 6.867,
+    "text": "Nobody has come to fix it."
+   },
+   {
+    "end": 15.967,
+    "id": "seg_d228975448ee49b7b8352a104ff285a3",
+    "start": 12.267,
+    "text": "If you raise the rent, I'll move out in March."
+   }
+  ],
+  "error": null
+ },
+ "voiced": {
+  "status": "completed",
+  "model": "asr.1",
+  "confidence": null,
+  "segments": [
+   {
+    "end": 4.699,
+    "id": "seg_e6fbac4ab56846318d65c8858d35299c",
+    "start": 2.567,
+    "text": "There's been a water leak for six days now."
+   },
+   {
+    "end": 10.049,
+    "id": "seg_51d05e7cee8e4792a8354995595962a6",
+    "start": 8.612,
+    "text": "No one's been out to repair it."
+   },
+   {
+    "end": 16.273,
+    "id": "seg_1363d15be4e84fbebad93e09f5350660",
+    "start": 13.799,
+    "text": "I will be moving out in March if the rent goes up."
+   }
+  ],
+  "error": null
+ },
+ "compared": {
+  "ok": true,
+  "lines": [
+   {
+    "id": "l1",
+    "signedId": "seg_35b874e5a2d944f3900bbc262b95f021",
+    "signed": "The faucet has been leaking for two days.",
+    "voicedIds": [
+     "seg_e6fbac4ab56846318d65c8858d35299c"
+    ],
+    "voiced": "There's been a water leak for six days now.",
+    "kind": "number",
+    "signedKey": "two",
+    "voicedKey": "six"
+   },
+   {
+    "id": "l2",
+    "signedId": "seg_6c657495c7e94c5d9bc44d434ec67774",
+    "signed": "Nobody has come to fix it.",
+    "voicedIds": [
+     "seg_51d05e7cee8e4792a8354995595962a6"
+    ],
+    "voiced": "No one's been out to repair it.",
+    "kind": "same",
+    "signedKey": "Nobody has come to fix it",
+    "voicedKey": "No one's been out to repair it"
+   },
+   {
+    "id": "l3",
+    "signedId": "seg_d228975448ee49b7b8352a104ff285a3",
+    "signed": "If you raise the rent, I'll move out in March.",
+    "voicedIds": [
+     "seg_1363d15be4e84fbebad93e09f5350660"
+    ],
+    "voiced": "I will be moving out in March if the rent goes up.",
+    "kind": "same",
+    "signedKey": "If you raise the rent, I'll move out in March",
+    "voicedKey": "I will be moving out in March if the rent goes up"
+   }
+  ]
+ }
+}

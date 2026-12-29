@@ -1,0 +1,132 @@
+{
+ "id": "clinic",
+ "title": "At the clinic",
+ "about": "A patient tells a doctor about medicine, an allergy and surgery.",
+ "script": [
+  "I take fifteen milligrams of the blood thinner every morning.",
+  "I am allergic to peanuts. Last time my throat closed.",
+  "I do not want the surgery until I have talked with my wife."
+ ],
+ "voicing": [
+  "Every morning I take my blood thinner, fifty milligrams.",
+  "I am allergic to peanuts. Last time, my throat closed up.",
+  "And I don't want the surgery."
+ ],
+ "signed": {
+  "status": "completed",
+  "model": "iris.5.gaze",
+  "confidence": 0.739308584020797,
+  "segments": [
+   {
+    "end": 5.4,
+    "id": "seg_6613eb9ec7794540a38b4d2c20001613",
+    "start": 0.767,
+    "text": "I take 15 milligrams of blood thinners every morning."
+   },
+   {
+    "end": 9.6,
+    "id": "seg_fc5388b808684428835225dc244be1d2",
+    "start": 7.767,
+    "text": "I'm allergic to peanuts."
+   },
+   {
+    "end": 11.067,
+    "id": "seg_9fe8c33002214fc8a4b891c174439fc7",
+    "start": 9.9,
+    "text": "Last time, my throat closed up."
+   },
+   {
+    "end": 18.7,
+    "id": "seg_49e34b434e694996b1727490bb11812c",
+    "start": 14.867,
+    "text": "I didn't want surgery until I spoke with my wife."
+   }
+  ],
+  "error": null
+ },
+ "voiced": {
+  "status": "completed",
+  "model": "asr.1",
+  "confidence": null,
+  "segments": [
+   {
+    "end": 5.932,
+    "id": "seg_ef6f95a912b94e80aa9d0d975db7cc7c",
+    "start": 2.577,
+    "text": "Every morning I take my blood thinner, fifty milligrams."
+   },
+   {
+    "end": 10.773,
+    "id": "seg_6b164c75f2c4448fb78653c4ba21c7f3",
+    "start": 9.496,
+    "text": "I am allergic to peanuts."
+   },
+   {
+    "end": 13.806,
+    "id": "seg_7a2854614807447cb64f0cb96251c0e4",
+    "start": 11.491,
+    "text": "Last time, my throat closed up."
+   },
+   {
+    "end": 18.594,
+    "id": "seg_5255437ebb614b83ab3a19dd598efc8a",
+    "start": 16.2,
+    "text": "And I do not want the surgery."
+   }
+  ],
+  "error": null
+ },
+ "compared": {
+  "ok": true,
+  "lines": [
+   {
+    "id": "l1",
+    "signedId": "seg_6613eb9ec7794540a38b4d2c20001613",
+    "signed": "I take 15 milligrams of blood thinners every morning.",
+    "voicedIds": [
+     "seg_ef6f95a912b94e80aa9d0d975db7cc7c"
+    ],
+    "voiced": "Every morning I take my blood thinner, fifty milligrams.",
+    "kind": "number",
+    "signedKey": "15",
+    "voicedKey": "fifty milligrams"
+   },
+   {
+    "id": "l2",
+    "signedId": "seg_fc5388b808684428835225dc244be1d2",
+    "signed": "I'm allergic to peanuts.",
+    "voicedIds": [
+     "seg_6b164c75f2c4448fb78653c4ba21c7f3"
+    ],
+    "voiced": "I am allergic to peanuts.",
+    "kind": "same",
+    "signedKey": "allergic to peanuts",
+    "voicedKey": "allergic to peanuts"
+   },
+   {
+    "id": "l3",
+    "signedId": "seg_9fe8c33002214fc8a4b891c174439fc7",
+    "signed": "Last time, my throat closed up.",
+    "voicedIds": [
+     "seg_7a2854614807447cb64f0cb96251c0e4"
+    ],
+    "voiced": "Last time, my throat closed up.",
+    "kind": "same",
+    "signedKey": "my throat closed up",
+    "voicedKey": "my throat closed up"
+   },
+   {
+    "id": "l4",
+    "signedId": "seg_49e34b434e694996b1727490bb11812c",
+    "signed": "I didn't want surgery until I spoke with my wife.",
+    "voicedIds": [
+     "seg_5255437ebb614b83ab3a19dd598efc8a"
+    ],
+    "voiced": "And I do not want the surgery.",
+    "kind": "condition",
+    "signedKey": "until I spoke with my wife",
+    "voicedKey": ""
+   }
+  ]
+ }
+}
