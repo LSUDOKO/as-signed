@@ -74,6 +74,21 @@ describe("compare", () => {
     const r = await compare(segs("s", "Meet at 9 am."), segs("v", "Meet at 9 pm."), model([line({ signed: "Meet at 9 am.", voiced: "Meet at 9 pm.", kind: "number", signed_key: "9 am", voiced_key: "9 pm" })], ["differs"]));
     expect(r.ok && [r.lines[0]!.signedKey, r.lines[0]!.voicedKey]).toEqual(["9 am", "9 pm"]);
   });
+  it("reads a long conversation in groups and keeps its order", async () => {
+    const all = Array.from({ length: 30 }, (_, i) => `Fact ${i + 100} is true.`);
+    let calls = 0;
+    const r = await compare(segs("s", ...all), segs("v", ...all), async (_, user) => {
+      calls++;
+      const signed = user.split("VOICED")[0]!.match(/Fact \d+ is true\./g)!;
+      return JSON.stringify({ lines: signed.map((text, i) => line({ signed_line: `s${i + 1}`, signed: text, voiced_lines: [`v${all.indexOf(text) + 1}`], voiced: text })) });
+    });
+    expect(calls).toBe(3);
+    expect(r.ok && r.lines.map((l) => l.voiced)).toEqual(all);
+  });
+  it("never raises he for she", async () => {
+    const r = await compare(segs("s", "She needs an interpreter."), segs("v", "He needs an interpreter."), model([line({ signed: "She needs an interpreter.", voiced: "He needs an interpreter.", kind: "thing" })], ["differs"]));
+    expect(r.ok && r.lines[0]!.kind).toBe("same");
+  });
   it("keeps the half of a line the model did not mention", async () => {
     const r = await compare(segs("s", "I take 15 milligrams. I am allergic to penicillin."), segs("v", "I take 15 milligrams."), model([line({ signed: "I take 15 milligrams.", voiced: "I take 15 milligrams." })], ["differs"]));
     expect(r.ok && r.lines.map((l) => [l.signed, l.kind])).toEqual([["I take 15 milligrams.", "same"], ["I am allergic to penicillin.", "missing"]]);
