@@ -69,11 +69,11 @@ export async function openLive(stream: MediaStream, on: (e: LiveEvent) => void):
 export const LAG = 12;
 
 /**
- * What to do with a line now. A changed number or a flipped "not" is already wrong, so it is shown at once.
+ * What to do with a line now. A changed number or name, or a flipped "not", is already wrong, so it is shown at once.
  * A missing statement or condition may still be on its way, so it waits.
  */
 export function ready(kind: Kind, age: number): "show" | "wait" | "done" {
   if (kind === "same") return "done";
-  if (kind === "number" || kind === "opposite") return "show";
+  if (kind === "number" || kind === "opposite" || kind === "thing") return "show";
   return age > LAG ? "show" : "wait";
 }

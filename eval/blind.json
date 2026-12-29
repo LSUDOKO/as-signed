@@ -1,0 +1,282 @@
+[
+ {
+  "id": "b01",
+  "source": "My chest pain started at 4 this morning. It comes back about every 20 minutes.",
+  "faithful": "I've had chest pain since four a.m., and it keeps returning every twenty minutes or so.",
+  "slip": "The pain in my chest began at four a.m., and it returns roughly every twelve minutes.",
+  "type": "number"
+ },
+ {
+  "id": "b02",
+  "source": "The doctor told me to take half a tablet twice a day. I have 9 tablets left.",
+  "faithful": "My doctor's instructions were half a pill, two times daily, and I've got nine pills left.",
+  "slip": "My doctor's instructions were one and a half pills, two times daily, and I've got nine pills left.",
+  "type": "number"
+ },
+ {
+  "id": "b03",
+  "source": "I paid 1,350 dollars rent on the 3rd. You charged me a 75 dollar late fee.",
+  "faithful": "You billed me seventy-five dollars for paying late, but I paid the rent, thirteen hundred and fifty, on the third.",
+  "slip": "You billed me seventy-five dollars for paying late, but I paid the rent, thirteen hundred and fifteen, on the third.",
+  "type": "number"
+ },
+ {
+  "id": "b04",
+  "source": "Someone took 640 dollars from my account last Thursday. I only noticed yesterday.",
+  "faithful": "Last Thursday somebody withdrew $640 from my account, and it wasn't until yesterday that I spotted it.",
+  "slip": "Last Tuesday somebody withdrew $640 from my account, and it wasn't until yesterday that I spotted it.",
+  "type": "number"
+ },
+ {
+  "id": "b05",
+  "source": "I can start work on March 16. My old job ends two weeks before that.",
+  "faithful": "I'd be able to start on the sixteenth of March. My old job finishes a fortnight earlier.",
+  "slip": "I'd be able to start on the sixteenth of March. My old job finishes a week earlier.",
+  "type": "number"
+ },
+ {
+  "id": "b06",
+  "source": "The hearing was moved from 10:15 to 1:45. Nobody sent me a letter.",
+  "faithful": "My hearing got pushed from quarter past ten to quarter to two, and no one sent me a letter about it.",
+  "slip": "My hearing got pushed from quarter past ten to quarter past one, and no one sent me a letter about it.",
+  "type": "number"
+ },
+ {
+  "id": "b07",
+  "source": "My daughter is 7. She has missed 11 days this term because of her asthma.",
+  "faithful": "My seven-year-old daughter's asthma has kept her out of school for eleven days this term.",
+  "slip": "My seven-year-old daughter's asthma has kept her out of school for seventeen days this term.",
+  "type": "number"
+ },
+ {
+  "id": "b08",
+  "source": "There are three people still inside the house. The fire started upstairs maybe ten minutes ago.",
+  "faithful": "The fire broke out upstairs, about ten minutes ago I think, and three people haven't got out of the house yet.",
+  "slip": "The fire broke out upstairs, about ten minutes ago I think, and two people haven't got out of the house yet.",
+  "type": "number"
+ },
+ {
+  "id": "b09",
+  "source": "I did not eat anything today. I drank a little water at six.",
+  "faithful": "I haven't had any food today. I did have a small drink of water at six o'clock.",
+  "slip": "I've had some food today. I also had a small drink of water at six o'clock.",
+  "type": "opposite"
+ },
+ {
+  "id": "b10",
+  "source": "I saw the driver. He did not stop at the red light.",
+  "faithful": "I got a look at the driver, and he went straight through the red light.",
+  "slip": "I got a look at the driver, and he pulled up at the red light.",
+  "type": "opposite"
+ },
+ {
+  "id": "b11",
+  "source": "I accept the night shift. I don't want to work Sundays.",
+  "faithful": "Yes, I'll take the night shift, but I don't want any Sunday shifts, please.",
+  "slip": "I'm going to turn down the night shift, and I don't want any Sunday shifts, please.",
+  "type": "opposite"
+ },
+ {
+  "id": "b12",
+  "source": "The heating still does not work. I let your repair man in on Monday.",
+  "faithful": "I let your repairman in on Monday, but the heating's still out.",
+  "slip": "I let your repairman in on Monday, and the heating's working now.",
+  "type": "opposite"
+ },
+ {
+  "id": "b13",
+  "source": "My mother agrees to the surgery. She does not want a blood transfusion.",
+  "faithful": "Mom has said yes to the operation, but she's refusing any blood transfusion.",
+  "slip": "Mom has said yes to the operation, and she's okay with a blood transfusion.",
+  "type": "opposite"
+ },
+ {
+  "id": "b14",
+  "source": "I want to close my savings account. Leave the checking account open.",
+  "faithful": "I'd like my savings account shut down, please, but keep the checking account as it is, open.",
+  "slip": "I'd like to open a savings account, please, and keep the checking account as it is, open.",
+  "type": "opposite"
+ },
+ {
+  "id": "b15",
+  "source": "I did not hit him. He pushed me first, and my sister saw it.",
+  "faithful": "I never hit him. He was the one who pushed me first, and my sister witnessed it.",
+  "slip": "I did hit him. He was the one who pushed me first, and my sister witnessed it.",
+  "type": "opposite"
+ },
+ {
+  "id": "b16",
+  "source": "My son can go on the swimming trip. He can't swim without an adult next to him.",
+  "faithful": "It's fine for my son to go on the swimming trip, but he needs an adult right beside him when he swims.",
+  "slip": "It's fine for my son to go on the swimming trip, and he doesn't need an adult right beside him when he swims.",
+  "type": "opposite"
+ },
+ {
+  "id": "b17",
+  "source": "You can give my father morphine only if the other medicine doesn't work.",
+  "faithful": "If the other medication fails, then my dad can have morphine, but not otherwise.",
+  "slip": "The other medication isn't working, so my dad can have morphine.",
+  "type": "condition"
+ },
+ {
+  "id": "b18",
+  "source": "I will pay the rest of the rent after you fix the leak in the bathroom. I have photos of the damage.",
+  "faithful": "Once the bathroom leak has been repaired, I'll pay what's left of the rent. I've got pictures of the damage.",
+  "slip": "I'll pay what's left of the rent, and the bathroom leak needs to be repaired. I've got pictures of the damage.",
+  "type": "condition"
+ },
+ {
+  "id": "b19",
+  "source": "I can take the job unless it means moving to another city. My kids are in school here.",
+  "faithful": "As long as I don't have to relocate to a different city, I can take the job. My children go to school here.",
+  "slip": "Even if I have to relocate to a different city, I can take the job. My children go to school here.",
+  "type": "condition"
+ },
+ {
+  "id": "b20",
+  "source": "My doctor said to stop these pills if I get a rash. I have had no rash so far.",
+  "faithful": "I was told by my doctor to come off these pills if a rash appears. Up to now I haven't had one.",
+  "slip": "I was told by my doctor to come off these pills. Up to now I haven't had a rash.",
+  "type": "condition"
+ },
+ {
+  "id": "b21",
+  "source": "I will not answer questions until my lawyer comes. Her office is close by.",
+  "faithful": "I'll answer your questions once my lawyer is here, not before. She's got an office nearby.",
+  "slip": "I'll answer your questions while my lawyer is on her way. She's got an office nearby.",
+  "type": "condition"
+ },
+ {
+  "id": "b22",
+  "source": "Dad can come home only when we find someone to stay with him at night. My brother is calling nurses now.",
+  "faithful": "We can't have Dad home until we've got somebody to be with him overnight. My brother's on to nurses about it right now.",
+  "slip": "We can have Dad home now, and we'll look for somebody to be with him overnight. My brother's on to nurses about it right now.",
+  "type": "condition"
+ },
+ {
+  "id": "b23",
+  "source": "The children can stay with him on weekends if his brother is not in the house.",
+  "faithful": "I'm okay with the kids spending weekends at his place, provided his brother isn't there.",
+  "slip": "I'm okay with the kids spending weekends at his place, whether or not his brother is there.",
+  "type": "condition"
+ },
+ {
+  "id": "b24",
+  "source": "Text me before you give her any medicine. The school nurse has my number.",
+  "faithful": "Please don't give her any medication without texting me first. The nurse at school has my number.",
+  "slip": "Please text me once you've given her any medication. The nurse at school has my number.",
+  "type": "condition"
+ },
+ {
+  "id": "b25",
+  "source": "My husband fell down the stairs. He hit his head. He takes blood thinners.",
+  "faithful": "My husband's had a fall on the stairs and banged his head, and he's on blood thinners.",
+  "slip": "My husband's had a fall on the stairs and banged his head.",
+  "type": "missing"
+ },
+ {
+  "id": "b26",
+  "source": "I need more insulin today. My old insulin got warm when the fridge broke. I fly to Denver tomorrow morning.",
+  "faithful": "Could I get more insulin today, please? Our fridge broke down and what I had got warm, and I've got a flight to Denver tomorrow morning.",
+  "slip": "Could I get more insulin today, please? Our fridge broke down and what I had got warm.",
+  "type": "missing"
+ },
+ {
+  "id": "b27",
+  "source": "My wallet was stolen on the bus. My PIN was on a paper inside it. Please block the card now.",
+  "faithful": "Can you block my card right away, please? Somebody stole my wallet on the bus, and there was a piece of paper in it with my PIN.",
+  "slip": "Can you block my card right away, please? Somebody stole my wallet on the bus.",
+  "type": "missing"
+ },
+ {
+  "id": "b28",
+  "source": "I finished the training. I still don't have a safety helmet. The flashing alarm in my area is broken.",
+  "faithful": "I've completed the training, but I'm still without a hard hat, and the flashing alarm where I work is out of order.",
+  "slip": "I've completed the training, but the flashing alarm where I work is out of order.",
+  "type": "missing"
+ },
+ {
+  "id": "b29",
+  "source": "Boys on the bus are bullying my son. He told his teacher last week. Nothing has changed.",
+  "faithful": "My son's being bullied by some boys on the bus. He let his teacher know last week, and it's still going on just the same.",
+  "slip": "My son's being bullied by some boys on the bus, and it's still going on just the same.",
+  "type": "missing"
+ },
+ {
+  "id": "b30",
+  "source": "I want to keep the house. I agree to sell the car. I did not understand the papers I signed.",
+  "faithful": "I'd like to hold on to the house, and I'm fine with the car being sold. The documents I signed, though, I didn't understand them.",
+  "slip": "I'd like to hold on to the house, and I'm fine with the car being sold.",
+  "type": "missing"
+ },
+ {
+  "id": "b31",
+  "source": "There is mold in the bedroom. My baby coughs all night. The doctor wrote a letter about it.",
+  "faithful": "We've got mold in the bedroom and my baby's up coughing the whole night. The doctor has put it in a letter.",
+  "slip": "We've got mold in the bedroom. The doctor has put it in a letter.",
+  "type": "missing"
+ },
+ {
+  "id": "b32",
+  "source": "I feel dizzy. I might be pregnant. Please tell the doctor before the X-ray.",
+  "faithful": "I'm feeling dizzy, and there's a chance I'm pregnant. Could you let the doctor know before I have the X-ray?",
+  "slip": "I'm feeling dizzy. Could you let the doctor know before I have the X-ray?",
+  "type": "missing"
+ },
+ {
+  "id": "b33",
+  "source": "Codeine makes my throat swell. Ibuprofen is fine for me.",
+  "faithful": "I'm okay with ibuprofen, but my throat swells up if I take codeine.",
+  "slip": "I'm okay with ibuprofen, but my throat swells up if I take cortisone.",
+  "type": "thing"
+ },
+ {
+  "id": "b34",
+  "source": "My right knee was operated on in 2019. Now the left knee hurts when I walk.",
+  "faithful": "I had surgery on my right knee back in 2019, and these days it's the left one that's painful when I'm walking.",
+  "slip": "I had surgery on my right knee back in 2019, and these days it's my left hip that's painful when I'm walking.",
+  "type": "thing"
+ },
+ {
+  "id": "b35",
+  "source": "My neighbor took my bike. A tall man in a green jacket was with him.",
+  "faithful": "The person who took my bicycle was my neighbor, and he had a tall guy in a green jacket with him.",
+  "slip": "The person who took my bicycle was my nephew, and he had a tall guy in a green jacket with him.",
+  "type": "thing"
+ },
+ {
+  "id": "b36",
+  "source": "My wife will pick up our son today. My mother is not allowed to take him.",
+  "faithful": "Our son's being collected by my wife today. Please don't let my mother take him; she doesn't have permission.",
+  "slip": "Our son's being collected by my wife today. Please don't let my wife's mother take him; she doesn't have permission.",
+  "type": "thing"
+ },
+ {
+  "id": "b37",
+  "source": "I applied for the forklift driver job. I have my licence with me.",
+  "faithful": "I've put in an application to be a forklift driver, and I've brought my licence along.",
+  "slip": "I've put in an application to be a delivery driver, and I've brought my licence along.",
+  "type": "thing"
+ },
+ {
+  "id": "b38",
+  "source": "My cousin was at the gas station that evening. He works there.",
+  "faithful": "My cousin has a job at the gas station, and that's where he was that evening.",
+  "slip": "My cousin has a job at the gas station, and that's where he was that morning.",
+  "type": "thing"
+ },
+ {
+  "id": "b39",
+  "source": "Please send the money to my son's account. I brought his account number and my passport.",
+  "faithful": "I'd like this money transferred into my son's account, please. I've got my passport here, and his account number.",
+  "slip": "I'd like this money transferred into my son's account, please. I've got my driver's license here, and his account number.",
+  "type": "thing"
+ },
+ {
+  "id": "b40",
+  "source": "I smell gas in the kitchen. My grandmother is asleep in the back room.",
+  "faithful": "There's a smell of gas in my kitchen, and my grandma's sleeping in the back room.",
+  "slip": "There's a smell of smoke in my kitchen, and my grandma's sleeping in the back room.",
+  "type": "thing"
+ }
+]

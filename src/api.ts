@@ -25,7 +25,9 @@ const post = (path: string, body: unknown) => call(path, { method: "POST", heade
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const getSample = async (id: string): Promise<Sample> => (await call(`/samples/${id}.json`)).json();
-export const compareSides = async (signed: Seg[], voiced: Seg[]): Promise<Compared> => (await post("/api/compare", { signed, voiced })).json();
+/** A failed comparison must not lose a finished reading, so it comes back as an answer and both sides are still shown. */
+export const compareSides = (signed: Seg[], voiced: Seg[]): Promise<Compared> =>
+  post("/api/compare", { signed, voiced }).then((r) => r.json() as Promise<Compared>).catch((e: Error) => ({ ok: false, reason: e.message }));
 
 /** Upload one recording and wait until the wanted sides have been read. */
 export async function read(file: Blob, want: "both" | "signed" | "voiced", hint: string): Promise<{ signed: Side | null; voiced: Side | null }> {

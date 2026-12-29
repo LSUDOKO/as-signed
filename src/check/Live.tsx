@@ -3,13 +3,13 @@ import type { Line, Seg } from "../../shared/types";
 import { compareSides } from "../api";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
-import { WHY } from "./Lines";
+import { why } from "./Lines";
 import { LAG, openLive, ready } from "./live";
 import { Points } from "./Result";
 import { recording } from "./webm";
 
 const ENDED: Record<string, string> = {
-  hung_up: "The live session reached its 5 minute limit.",
+  hung_up: "The live session reached its 3 minute limit.",
   quota_exceeded: "The Sign-Speak credit for this demo is used up.",
   waiting_timeout: "The queue is too long right now. Please try later, or record instead.",
   network: "The connection was lost.",
@@ -23,10 +23,12 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
   const [signing, setSigning] = useState(false);
   const [partial, setPartial] = useState({ signed: "", voiced: "" });
   const [voiced, setVoiced] = useState<Seg[]>([]);
-  const [alert, setAlert] = useState<Line | null>(null);
+  const [alerts, setAlerts] = useState<Line[]>([]);
+  const alert = alerts[0];
   const all = useRef({ signed: [] as Seg[], voiced: [] as Seg[] });
   const shown = useRef(new Set<string>());
-  const stop = useRef<() => void>(() => {});
+  const stop = useRef<() => void>(onExit);
+  const [trouble, setTrouble] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -46,16 +48,18 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
       if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       checking = true;
       heard = all.current.voiced.length;
-      const r = await compareSides(open, all.current.voiced.slice(-12)).catch(() => null);
+      const r = await compareSides(open, all.current.voiced.slice(-12));
       checking = false;
-      if (gone || !r?.ok) return;
+      if (gone) return;
+      setTrouble(!r.ok);
+      if (!r.ok) { heard = -1; return; }
       for (const s of open) {
         const lines = r.lines.filter((l) => l.signedId === s.id);
         const next = lines.map((l) => ready(l.kind, now - s.end));
         if (next.includes("wait")) continue;
         shown.current.add(s.id);
         const at = next.indexOf("show");
-        if (at >= 0) { setAlert(lines[at]!); navigator.vibrate?.([200, 100, 200]); }
+        if (at >= 0) { setAlerts((a) => [...a, lines[at]!]); navigator.vibrate?.([200, 100, 200]); }
       }
     };
     const timer = setInterval(check, 2000);
@@ -69,11 +73,18 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
       setNote("Connecting to Sign-Speak");
       recorder = new MediaRecorder(stream, { videoBitsPerSecond: 1_200_000 });
       recorder.ondataavailable = (e) => parts.push(e.data);
-      stop.current = () => {
+      const stopped = new Promise((done) => { recorder!.onstop = done; });
+      let lasted = 0;
+      const finish = () => {
+        if (recorder!.state === "recording") { lasted = Date.now() - began; recorder!.stop(); }
+        stream!.getTracks().forEach((t) => t.stop());
+      };
+      stop.current = async () => {
         hang();
-        if (!recorder || recorder.state === "inactive") return onExit();
-        recorder.onstop = async () => onEnd(await recording(parts, recorder!.mimeType, Date.now() - began));
-        recorder.stop();
+        if (!began) return onExit();
+        finish();
+        await stopped;
+        onEnd(await recording(parts, recorder!.mimeType, lasted));
       };
       try {
         hang = await openLive(stream, (e) => {
@@ -87,7 +98,7 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
             setPartial((p) => ({ ...p, [e.side]: e.segs.map((s) => s.text).join(" ") || p[e.side] }));
             if (e.side === "voiced") setVoiced([...all.current.voiced]);
           }
-          if (e.type === "end" && e.reason !== "closed") { setPhase("off"); setNote(ENDED[e.reason] ?? "The live session ended."); }
+          if (e.type === "end" && e.reason !== "closed") { finish(); setAlerts([]); setPhase("off"); setNote(ENDED[e.reason] ?? "The live session ended."); }
         });
         if (gone) hang();
       } catch (e) { setPhase("off"); setNote(e instanceof Error ? e.message : "Live mode did not start."); }
@@ -103,10 +114,10 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
           <><Mark busy={phase !== "off"} style={{ width: 110 }} /><h1 role="status">{note}</h1></>
         ) : alert ? (
           <>
-            <p role="alert" style={{ fontSize: "1.5rem" }}>{WHY[alert.kind as keyof typeof WHY]}</p>
+            <p role="alert" style={{ fontSize: "1.5rem" }}>{why(alert)}</p>
             <p className={`big c-signed ${(alert.signedKey || alert.signed).length > 22 ? "long" : ""}`}>{alert.signedKey || alert.signed}</p>
             <p className="big long c-voiced">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>
-            <button className="btn warm" onClick={() => setAlert(null)}><Icon name="check" /> I saw it</button>
+            <button className="btn warm" onClick={() => setAlerts((a) => a.slice(1))}><Icon name="check" /> I saw it{alerts.length > 1 ? `, ${alerts.length - 1} more` : ""}</button>
           </>
         ) : (
           <>
@@ -116,6 +127,7 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
               <p><small className="c-signed">Signed</small><br />{partial.signed}</p>
               <p><small className="c-voiced">Voiced</small><br />{partial.voiced}</p>
             </div>
+            {trouble && <p role="status" className="c-voiced">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
             <div className="caps"><Points points={points} voiced={voiced} live /></div>
           </>
         )}

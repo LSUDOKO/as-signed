@@ -209,8 +209,8 @@ footer { border-top: 1px solid var(--line); padding: 34px var(--pad); display: f
 .decide { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
 .done { display: flex; gap: 10px; align-items: center; color: var(--chrome); }
 .done svg { width: 22px; height: 22px; color: var(--signed-hi); flex: none; }
-.avatar { display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; }
-.avatar video { width: 190px; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--panel); }
+.avatar { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: center; }
+.avatar video { width: 100%; max-width: 420px; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--panel); }
 @media (max-width: 640px) { .line .pair { grid-template-columns: 1fr; } .line .pair svg { rotate: 90deg; } .avatar { grid-template-columns: 1fr; } }
 
 .field { display: grid; gap: 8px; }

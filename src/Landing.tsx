@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
-import { Bar, Icon, Mark } from "./ui";
+import { Bar, Icon, InAsl, Mark } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger);
 const REPO = "https://github.com/LSUDOKO/as-signed";
@@ -10,7 +10,7 @@ const PLACES = [
   { id: "clinic", title: "At the clinic", text: "Fifteen milligrams was signed. Fifty was voiced." },
   { id: "interview", title: "Job interview", text: "“I led the team” became “I helped out”." },
   { id: "school", title: "School meeting", text: "“He does not have a behavior problem” lost its “not”." },
-  { id: "home", title: "Calling the landlord", text: "The voicing was right. We misread the signing, and one tap fixed it." },
+  { id: "home", title: "Calling the landlord", text: "The voicing was right. We misread the signing, and the signer fixed it." },
 ];
 
 export function Landing() {
@@ -71,6 +71,7 @@ export function Landing() {
           <div className="row">
             <a className="btn main" href="/check?interpret">Try it alone</a>
             <a className="btn" href="/check?sample=clinic">See a real result</a>
+            <InAsl clip="about" label="Watch this in ASL" />
           </div>
         </section>
 
@@ -83,13 +84,13 @@ export function Landing() {
             <div>
               <div className="said s"><span className="data">signed</span><p>I take <b>15 milligrams</b> of blood thinner every morning.</p></div>
               <div className="said v"><span className="data">voiced</span><p>Every morning I take my blood thinner, <b>fifty milligrams</b>.</p></div>
-              <p className="dim" style={{ paddingTop: 20, maxWidth: "54ch" }}>The doctor writes down fifty. The patient sees the doctor nod. Nobody in the room did anything wrong on purpose, and nobody knows.</p>
+              <p className="dim" style={{ paddingTop: 20, maxWidth: "54ch" }}>The doctor writes down fifty. The patient sees the doctor nod. The doctor does not sign, the patient did not hear it, and nobody knows.</p>
             </div>
           </div>
         </section>
 
         <section className="section">
-          <header data-in><h2>The one person who cannot check is the one being quoted</h2></header>
+          <header data-in><h2>You are quoted in words you did not hear</h2></header>
           <div className="quotes" data-in>
             <div><strong>“It's even impossible”</strong><p>A Deaf leader, asked about judging how an interpreter voices them. The study spoke with 14 Deaf leaders in 7 countries.</p><a href="https://doi.org/10.1556/084.2017.18.1.5">Haug and others, 2017</a></div>
             <div><strong>They pause to lipread their interpreter</strong><p>Deaf academics describe doing this in the middle of their own talks, to check what is being said for them.</p><a href="https://doi.org/10.12807/ti.115202.2023.a02">O'Brien and others, 2023</a></div>
@@ -114,7 +115,7 @@ export function Landing() {
           <div className="split" data-in>
             <div className="glass">
               <h3>What it raises</h3>
-              <ul>{["A number, day or time that changed", "Yes that became no, or no that became yes", "An “if” or “until” that got lost", "A whole statement that was not voiced"].map((t) => <li key={t} className="c-voiced"><Icon name="alert" /><span style={{ color: "var(--chrome)" }}>{t}</span></li>)}</ul>
+              <ul>{["A number, day or time that changed", "A different medicine, person, place or thing", "Yes that became no, or no that became yes", "An “if” or “until” that got lost", "A whole statement that was not voiced"].map((t) => <li key={t} className="c-voiced"><Icon name="alert" /><span style={{ color: "var(--chrome)" }}>{t}</span></li>)}</ul>
             </div>
             <div className="glass">
               <h3>What it never does</h3>

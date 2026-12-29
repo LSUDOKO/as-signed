@@ -6,7 +6,7 @@ export const LIMITS = {
   read: { each: 40, all: 500 },
   sign: { each: 40, all: 300 },
   say: { each: 40, all: 400 },
-  compare: { each: 150, all: 3000 },
+  compare: { each: 400, all: 6000 },
   live: { each: 10, all: 80 },
 } as const;
 export type Meterable = keyof typeof LIMITS;
@@ -18,6 +18,7 @@ export class Meter extends DurableObject<Env> {
     if ((await this.ctx.storage.get("day")) !== day) {
       await this.ctx.storage.deleteAll();
       await this.ctx.storage.put("day", day);
+      await this.ctx.storage.setAlarm(Date.parse(day) + 24 * 3600_000);
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${day}:${visitor}`));
     const who = Array.from(new Uint8Array(digest, 0, 8), (b) => b.toString(16)).join("");
@@ -28,10 +29,15 @@ export class Meter extends DurableObject<Env> {
     await this.ctx.storage.put({ [mine]: a + 1, [all]: b + 1 });
     return true;
   }
+
+  /** At midnight UTC the counts are gone, even if nobody visits. */
+  override alarm() {
+    return this.ctx.storage.deleteAll();
+  }
 }
 
 /** Longest live session. The server ends it even if the page never does. */
-export const LIVE_MINUTES = 5;
+export const LIVE_MINUTES = 3;
 
 type Minted = { client_secret: { value: string }; ice_servers: RTCIceServer[] };
 
@@ -55,7 +61,8 @@ export class Call extends DurableObject<Env> {
 
   async offer(sdp: string): Promise<string> {
     const secret = await this.ctx.storage.get<string>("secret");
-    if (!secret || (await this.ctx.storage.get("url"))) throw new Error("This live session was already used.");
+    if (!secret) throw new Error("This live session was already used.");
+    await this.ctx.storage.delete("secret");
     const res = await api(secret, "POST", "/realtime/calls", sdp, { "content-type": "application/sdp" });
     await this.ctx.storage.put("url", new URL(res.headers.get("location")!, "https://api.sign-speak.com/v1/").pathname.replace(/^\/v1/, ""));
     await this.ctx.storage.setAlarm(Date.now() + LIVE_MINUTES * 60_000);

@@ -19,7 +19,11 @@ export function Capture({ video, audio, seconds = 90, label, onDone }: { video: 
   const [left, setLeft] = useState(seconds);
   const [problem, setProblem] = useState("");
   const release = () => stream.current?.getTracks().forEach((t) => t.stop());
-  useEffect(() => release, []);
+  // Leaving the page or taking back consent throws the recording away. Stopping the camera alone would still send it.
+  useEffect(() => () => {
+    if (recorder.current?.state === "recording") recorder.current.onstop = null;
+    release();
+  }, []);
   useEffect(() => {
     if (state !== "rec") return;
     const end = Date.now() + seconds * 1000;
