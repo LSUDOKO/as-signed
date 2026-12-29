@@ -89,6 +89,10 @@ describe("compare", () => {
     expect(calls).toBe(3);
     expect(r.ok && r.lines.map((l) => l.voiced)).toEqual(all);
   });
+  it("shows the other number instead of saying nothing was voiced", async () => {
+    const r = await compare(segs("s", "I take fifteen milligrams"), segs("v", "I am allergic to peanuts.", "Every morning I take fifty milligrams."), model([line({ signed: "I take fifteen milligrams", voiced_lines: [], voiced: "", kind: "missing" })]));
+    expect(r.ok && [r.lines[0]!.kind, r.lines[0]!.signedKey, r.lines[0]!.voicedKey]).toEqual(["number", "fifteen", "fifty"]);
+  });
   it("never raises he for she", async () => {
     const r = await compare(segs("s", "She needs an interpreter."), segs("v", "He needs an interpreter."), model([line({ signed: "She needs an interpreter.", voiced: "He needs an interpreter.", kind: "thing" })], ["differs"]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");

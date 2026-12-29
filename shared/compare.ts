@@ -27,6 +27,17 @@ const KEEPS = /\b(if|until|till|unless|as long as|except|once|before|after|when|
 
 /** "Even if" and "whether or not" hold the word "if" and drop the condition. */
 const keeps = (voiced: string) => KEEPS.test(voiced.replace(/\b(even if|whether or not|regardless|no matter)\b/gi, ""));
+const COMMON = /^(have|that|this|with|will|from|they|your|when|been|would|about|there)$/;
+const content = (text: string) => new Set((text.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !COMMON.test(w)));
+/** The voiced sentence that says nearly the same thing with another number: "fifteen milligrams" and "fifty milligrams". */
+const nearby = (signed: string, voiced: Seg[]) => {
+  const [mine, words] = [facts(signed), content(signed)];
+  if (!mine.length) return;
+  return voiced.find((v) => {
+    const theirs = facts(v.text);
+    return theirs.length > 0 && mine.some((f) => !theirs.includes(f)) && [...content(v.text)].filter((w) => words.has(w)).length > 1;
+  });
+};
 /** ASL points at people, so "he" and "she" are the interpreter's guess and never a different person. */
 const nobody = (text: string) => text.toLowerCase().replace(/\b(he|she|they|him|them|his|her|hers|their)\b/g, "they").replace(/[^a-z0-9]+/g, " ").trim();
 /** "After" and "before" often only tell the time, so a reader decides whether losing one matters. */
@@ -127,6 +138,8 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     const align = (part: Seg[]) => ask(ALIGN, `SIGNED\n${list("s", part)}\n\nVOICED\n${list("v", voiced)}`, (r) => read(r, part, voiced));
     let lines: (Line & { settled?: boolean; unsure?: boolean })[] = (await Promise.all(groups(said).map(align))).flat();
     lines = lines.map((l) => {
+      const near = l.kind === "missing" && !l.voiced ? nearby(l.signed, voiced) : undefined;
+      if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, settled: true };
       if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
