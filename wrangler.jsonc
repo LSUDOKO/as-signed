@@ -1,0 +1,12 @@
+{
+  "$schema": "https://www.unpkg.com/wrangler/config-schema.json",
+  "name": "as-signed",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }, { "name": "CALL", "class_name": "Call" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter", "Call"] }],
+  "observability": { "enabled": true }
+}
