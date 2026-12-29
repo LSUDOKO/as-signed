@@ -1,0 +1,176 @@
+import { compare } from "../shared/compare";
+import { sarvam } from "../shared/sarvam";
+import type { Chat, Seg } from "../shared/types";
+import { LIMITS, type Meterable } from "./limits";
+import { api, ApiError, job, type Job } from "./signspeak";
+
+export { Call, Meter } from "./limits";
+
+const MAX_BYTES = 50 * 1024 * 1024;
+const MAX_SECONDS = 180;
+
+class Refused extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+const text = (v: unknown, max: number, what: string): string => {
+  if (typeof v !== "string" || !v.trim()) throw new Refused(400, `${what} is empty.`);
+  if (v.length > max) throw new Refused(400, `${what} is too long. The limit is ${max} characters.`);
+  return v.trim();
+};
+
+const segs = (v: unknown, what: string): Seg[] => {
+  if (!Array.isArray(v) || v.length > 60) throw new Refused(400, `${what} must be a list of up to 60 lines.`);
+  return v.map((s, i) => ({ id: String(s?.id ?? i).slice(0, 80), start: Number(s?.start) || 0, end: Number(s?.end) || 0, text: text(s?.text, 600, what) }));
+};
+
+const id = (v: string | null, prefix: string) => {
+  if (v && !new RegExp(`^${prefix}_[A-Za-z0-9]{8,64}$`).test(v)) throw new Refused(400, "That is not a job id.");
+  return v;
+};
+
+/** Sarvam first. If it is busy or down, an open model on Cloudflare does the same work. */
+const chatWith = (env: Env): Chat => async (system, user) => {
+  try {
+    return await sarvam(env.SARVAM_API_KEY)(system, user);
+  } catch (e) {
+    console.warn("sarvam failed, using Workers AI:", e instanceof Error ? e.message : e);
+    const out = (await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+      temperature: 0,
+      max_tokens: 3000,
+      messages: [{ role: "system", content: system }, { role: "user", content: user }],
+    })) as { response: unknown };
+    return typeof out.response === "string" ? out.response : JSON.stringify(out.response);
+  }
+};
+
+async function upload(req: Request, key: string): Promise<string> {
+  const type = req.headers.get("content-type") ?? "";
+  if (!/^(video|audio)\//.test(type)) throw new Refused(415, "Send a video or audio file.");
+  if (Number(req.headers.get("content-length")) > MAX_BYTES) throw new Refused(413, "That file is over 50 MB. Trim it, or record a shorter one.");
+  const bytes = await req.arrayBuffer();
+  if (!bytes.byteLength) throw new Refused(400, "That file is empty.");
+  if (bytes.byteLength > MAX_BYTES) throw new Refused(413, "That file is over 50 MB. Trim it, or record a shorter one.");
+  const form = new FormData();
+  form.append("purpose", "input"); // Sign-Speak refuses a file that arrives before its purpose.
+  form.append("file", new Blob([bytes], { type }), `clip.${type.split(/[/;]/)[1]}`);
+  type Stored = { id: string; status: string; duration_sec?: number | null; error?: { message: string } | null };
+  let file: Stored = await (await api(key, "POST", "/files", form)).json();
+  for (let i = 0; file.status === "processing" && i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    file = await (await api(key, "GET", `/files/${file.id}`)).json();
+  }
+  const seconds = file.duration_sec ?? 0;
+  if (file.status !== "ready" || seconds > MAX_SECONDS) {
+    await api(key, "DELETE", `/files/${file.id}`).catch(() => {});
+    throw new Refused(422, seconds > MAX_SECONDS ? "That recording is over 3 minutes. Trim it and try again." : (file.error?.message ?? "Sign-Speak could not read that file."));
+  }
+  return file.id;
+}
+
+const side = (j: Job | null) => j && { status: j.status, model: j.model, confidence: j.confidence ?? null, segments: (j.segments ?? []).filter((s) => s.text.trim()), error: j.error?.message ?? null };
+const over = (j: Job | null) => !j || ["completed", "failed", "canceled"].includes(j.status);
+
+async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(req.url);
+  const key = env.SIGN_SPEAK_API_KEY;
+  const at = `${req.method} ${url.pathname}`;
+  const take = async (kind: Meterable) => {
+    const ok = await env.METER.get(env.METER.idFromName("all")).take(kind, req.headers.get("cf-connecting-ip") ?? "local");
+    if (!ok) throw new Refused(429, `Today's limit for this is used up (${LIMITS[kind].each} a day for each visitor). The samples still work, and it opens again at midnight UTC.`);
+  };
+  const body = () => req.json().catch(() => { throw new Refused(400, "That request is not JSON."); }) as Promise<Record<string, unknown>>;
+
+  if (at === "GET /api/health") {
+    const models = ((await (await api(key, "GET", "/models")).json()) as { data: { id: string }[] }).data.map((m) => m.id);
+    return Response.json({ ok: true, iris: models.filter((m) => m.startsWith("iris")) });
+  }
+
+  // Read a recording: the signing with IRIS 5, the voice with speech-to-text, both from the same file.
+  if (at === "POST /api/read") {
+    await take("read");
+    const want = url.searchParams.get("want") ?? "both";
+    const hint = url.searchParams.get("hint")?.slice(0, 200) || undefined;
+    const file = await upload(req, key);
+    const start = async (path: string, model: string) => ((await (await api(key, "POST", path, { model, input: { file_id: file }, hint })).json()) as Job).id;
+    const [signed, voiced] = await Promise.all([
+      want !== "voiced" ? start("/sign/translations", want === "signed" ? "iris.5.view" : "iris.5.gaze") : null,
+      want !== "signed" ? start("/audio/transcriptions", "asr.1") : null,
+    ]);
+    return Response.json({ file, signed, voiced }, { status: 202 });
+  }
+  if (at === "GET /api/read") {
+    const [file, s, v] = [id(url.searchParams.get("file"), "file"), id(url.searchParams.get("signed"), "slrtx"), id(url.searchParams.get("voiced"), "[a-z]+")];
+    const [signed, voiced] = await Promise.all([s ? job(key, `/sign/translations/${s}`) : null, v ? job(key, `/audio/transcriptions/${v}`) : null]);
+    const done = over(signed) && over(voiced);
+    // The recording is only kept until both sides have been read.
+    if (done && file) ctx.waitUntil(api(key, "DELETE", `/files/${file}`).catch(() => {}));
+    return Response.json({ done, signed: side(signed), voiced: side(voiced) });
+  }
+
+  if (at === "POST /api/compare") {
+    await take("compare");
+    const b = await body();
+    return Response.json(await compare(segs(b.signed, "Signed text"), segs(b.voiced, "Voiced text"), chatWith(env)));
+  }
+
+  // An avatar signs a piece of English.
+  if (at === "POST /api/sign") {
+    await take("sign");
+    const j: Job = await (await api(key, "POST", "/sign/generations", { model: "slg.3.md", input: { text: text((await body()).text, 400, "Text") }, avatar: "v2-subject-2" })).json();
+    return Response.json({ id: j.id }, { status: 202 });
+  }
+  if (at === "GET /api/sign") {
+    const j = await job(key, `/sign/generations/${id(url.searchParams.get("id") ?? "", "slggen")}`);
+    return Response.json({ status: j.status, url: j.output?.url ?? j.output?.download_url ?? null, error: j.error?.message ?? null });
+  }
+
+  if (at === "POST /api/say") {
+    await take("say");
+    const b = await body();
+    const audio = await api(key, "POST", "/audio/speech", { input: text(b.text, 600, "Text"), voice: b.voice === "male" ? "default-male" : "default-female" });
+    return new Response(audio.body, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+  }
+
+  // The signer says IRIS misread a line, and chose to send the right words back.
+  if (at === "POST /api/feedback") {
+    await take("compare");
+    const b = await body();
+    await api(key, "POST", "/feedback", { segment_id: text(b.segment, 100, "Segment"), rating: "bad", correction: text(b.correction, 600, "Correction") });
+    return new Response(null, { status: 204 });
+  }
+
+  if (at === "POST /api/live") {
+    await take("live");
+    const call = crypto.randomUUID();
+    return Response.json({ call, iceServers: await env.CALL.get(env.CALL.idFromName(call)).open() });
+  }
+  const live = url.pathname.match(/^\/api\/live\/([0-9a-f-]{36})$/)?.[1];
+  if (live) {
+    const call = env.CALL.get(env.CALL.idFromName(live));
+    if (req.method === "POST") return new Response(await call.offer(text(await req.text(), 100_000, "Offer")), { headers: { "content-type": "application/sdp" } });
+    if (req.method === "DELETE") {
+      await call.hangup();
+      return new Response(null, { status: 204 });
+    }
+  }
+  throw new Refused(404, "There is nothing here.");
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    // The page and the API share one address, so another site has no reason to call this.
+    const origin = req.headers.get("origin");
+    if (origin && new URL(origin).host !== new URL(req.url).host && !origin.startsWith("http://localhost")) return Response.json({ error: "Not from this site." }, { status: 403 });
+    try {
+      return await route(req, env, ctx);
+    } catch (e) {
+      if (e instanceof Refused) return Response.json({ error: e.message }, { status: e.status });
+      console.error(e instanceof ApiError ? `${e.status} ${e.code} ${e.message}` : e);
+      if (e instanceof ApiError) return Response.json({ error: e.code === "quota_exceeded" || e.status === 402 ? "The Sign-Speak credit for this demo is used up. The samples still work." : `Sign-Speak: ${e.message}` }, { status: 502 });
+      return Response.json({ error: "Something went wrong on our side. Please try again." }, { status: 500 });
+    }
+  },
+} satisfies ExportedHandler<Env>;
