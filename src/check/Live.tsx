@@ -104,8 +104,8 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
         ) : alert ? (
           <>
             <p role="alert" style={{ fontSize: "1.5rem" }}>{WHY[alert.kind as keyof typeof WHY]}</p>
-            <p className="big c-signed">{alert.signedKey || alert.signed}</p>
-            <p className="big c-voiced" style={{ fontSize: "clamp(2rem, 6vw, 5rem)" }}>{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>
+            <p className={`big c-signed ${(alert.signedKey || alert.signed).length > 22 ? "long" : ""}`}>{alert.signedKey || alert.signed}</p>
+            <p className="big long c-voiced">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>
             <button className="btn warm" onClick={() => setAlert(null)}><Icon name="check" /> I saw it</button>
           </>
         ) : (

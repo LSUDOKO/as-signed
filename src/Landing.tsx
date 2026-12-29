@@ -136,8 +136,8 @@ export function Landing() {
           <header data-in><h2>What we measured, with the misses</h2></header>
           <table className="facts">
             <tbody>
-              <tr><th scope="row">Changed voicings it raised</th><td>27 of 28</td><td>Sentence pairs we wrote before the final rules and did not tune on. The miss: “twice a day” voiced as “once a day”.</td></tr>
-              <tr><th scope="row">Faithful voicings it raised by mistake</th><td>0 of 28</td><td>The same sentences, rephrased the way interpreters do.</td></tr>
+              <tr><th scope="row">Changed voicings it raised</th><td>27 of 28</td><td>The same in each of three runs, on sentence pairs we wrote. It missed a different line each time. One was “twice a day” voiced as “once a day”.</td></tr>
+              <tr><th scope="row">Faithful voicings it raised by mistake</th><td>0 of 84</td><td>The same sentences in all three runs, rephrased the way interpreters do.</td></tr>
               <tr><th scope="row">Short avatar clips where IRIS 5 changed or dropped a detail</th><td>14 of 24</td><td>It read “two years” for twelve and “Wednesday” for Friday. An avatar is not a person, so this does not tell you how well it reads people. It is why you decide, not the app.</td></tr>
             </tbody>
           </table>
