@@ -41,6 +41,13 @@ describe("compare", () => {
     const r = await compare(segs("s", "She was forty."), segs("v", "She was 40."), model([line({ signed: "She was forty.", voiced: "She was 40.", kind: "number" })]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");
   });
+  it("points at the number and the condition when the model does not", async () => {
+    const r = await compare(segs("s", "I take 15 milligrams.", "I will sign if I can read it."), segs("v", "I take fifty milligrams.", "I will sign."), model([
+      line({ signed: "I take 15 milligrams.", voiced: "I take fifty milligrams.", kind: "number" }),
+      line({ signed_line: "s2", signed: "I will sign if I can read it.", voiced_lines: ["v2"], voiced: "I will sign." }),
+    ]));
+    expect(r.ok && r.lines.map((l) => [l.signedKey, l.voicedKey])).toEqual([["15", "fifty"], ["if I can read it", ""]]);
+  });
   it("raises a changed number even when the model calls it the same", async () => {
     const r = await compare(segs("s", "I take fifteen milligrams."), segs("v", "I take fifty milligrams."), model([line({ signed: "I take fifteen milligrams.", voiced: "I take fifty milligrams." })]));
     expect(r.ok && r.lines[0]!.kind).toBe("number");

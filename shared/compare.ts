@@ -24,6 +24,18 @@ Reply with JSON only: {"items":[{"n":1,"listener_believes":"...","answer":"same"
 const DEPENDS = /\b(if|until|unless|as long as|except)\b/i;
 const KEEPS = /\b(if|until|till|unless|as long as|except|once|before|after|when|first|then|only|provided|depends?|without)\b/i;
 
+/** The few words to look at: the condition, or the number that differs when the model marked too much or nothing. */
+function point(l: Line, side: "signed" | "voiced"): string {
+  const key = side === "signed" ? l.signedKey : l.voicedKey;
+  const text = l[side];
+  if (l.kind === "condition" && DEPENDS.test(l.signed)) return side === "signed" ? text.slice(text.search(DEPENDS)).replace(/[.!?]+$/, "") : "";
+  if (!text || l.kind !== "number") return key;
+  const other = facts(side === "signed" ? l.voiced : l.signed);
+  const differs = (s: string) => facts(s).some((f) => !other.includes(f));
+  if (differs(key) && key.split(" ").length < 4) return key;
+  return text.split(/\s+/).find(differs)?.replace(/[.,!?]+$/, "") ?? "";
+}
+
 /** Marks a signed line the first reading left out of its answer. */
 const SKIPPED = "skipped";
 
@@ -103,7 +115,7 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
         if (answers[i]?.answer === "same") l.kind = "same";
       });
     }
-    return { ok: true, lines: lines.map(({ settled: _, ...l }, i) => ({ ...l, id: `l${i + 1}` })) };
+    return { ok: true, lines: lines.map(({ settled: _, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
   }
