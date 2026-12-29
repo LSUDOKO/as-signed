@@ -26,6 +26,11 @@ const spoken = (text: string) =>
       const h = (at % 12) + 1;
       return way === "to" || way === "of" ? `${h === 1 ? 12 : h - 1} 45` : `${h} ${part === "half" ? 30 : 15}`;
     })
+    .replace(/\b(\w+) and a half\b/g, (all, n: string) => {
+      const whole = /^\d+$/.test(n) ? Number(n) : ONES.indexOf(n);
+      return whole < 0 ? all : `${whole}.5`;
+    })
+    .replace(/\bhalf an?\b/g, "0.5")
     .replace(/\ba fortnight\b/g, "2 weeks")
     .replace(/\ba dozen\b/g, "12");
 
