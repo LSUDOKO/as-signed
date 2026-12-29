@@ -49,6 +49,13 @@ describe("compare", () => {
     const r = await compare(segs("s", "He does not have a problem."), segs("v", "He isn't a problem."), model([line({ signed: "He does not have a problem.", voiced: "He isn't a problem.", kind: "opposite" })], ["same"]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");
   });
+  it("raises a lost condition without asking the model again", async () => {
+    const signed = "I can start in May if you give me an offer in writing.";
+    const r = await compare(segs("s", signed), segs("v", "I can start in May."), model([line({ signed, voiced: "I can start in May." })]));
+    expect(r.ok && r.lines[0]!.kind).toBe("condition");
+    const kept = await compare(segs("s", signed), segs("v", "Once I have a written offer I can start in May."), model([line({ signed, voiced: "Once I have a written offer I can start in May." })]));
+    expect(kept.ok && kept.lines[0]!.kind).toBe("same");
+  });
   it("shows a signed line the model forgot", async () => {
     const r = await compare(segs("s", "Hello.", "I am allergic to penicillin."), segs("v", "Hello."), model([line({ signed: "Hello.", voiced: "Hello." })], ["differs"]));
     expect(r.ok && r.lines.map((l) => [l.signed, l.kind])).toEqual([["Hello.", "same"], ["I am allergic to penicillin.", "missing"]]);

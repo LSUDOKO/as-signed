@@ -20,6 +20,10 @@ First write in a few words what that listener now believes about the point in SI
 Two negatives in different words agree: "isn't a problem" and "does not have a problem" are the same. "Speak with my wife before I agree" and "not until I have talked with my wife" are the same.
 Reply with JSON only: {"items":[{"n":1,"listener_believes":"...","answer":"same"}]}`;
 
+/** Words that make a statement depend on something, and every common way to keep that when voicing it. */
+const DEPENDS = /\b(if|until|unless|as long as|except)\b/i;
+const KEEPS = /\b(if|until|till|unless|as long as|except|once|before|after|when|first|then|only|provided|depends?|without)\b/i;
+
 /** Marks a signed line the first reading left out of its answer. */
 const SKIPPED = "skipped";
 
@@ -72,6 +76,7 @@ function read(reply: string, signed: Seg[], voiced: Seg[]): Line[] {
  * Compare both sides by meaning.
  * 1. A language model lines the statements up and names what differs.
  * 2. Plain code settles numbers: equal numbers are never raised, different ones always are.
+ *    It also raises a statement that depends on something when no word in its voicing keeps that.
  * 3. The model reads every reworded line a second time, as a listener. Only lines both readings raise stay.
  *    A statement the first reading found nowhere in the voicing stays raised: there are no words to read again.
  */
@@ -81,14 +86,15 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
   const everything = voiced.map((v) => v.text).join(" ");
   try {
     const prompt = `SIGNED\n${list("s", signed)}\n\nVOICED\n${list("v", voiced)}`;
-    let lines = await chat(ALIGN, prompt).then((r) => read(r, signed, voiced));
+    let lines: (Line & { settled?: boolean })[] = await chat(ALIGN, prompt).then((r) => read(r, signed, voiced));
     lines = lines.map((l) => {
       if (l.kind === "number" && sameFacts(l.signed, l.voiced)) return { ...l, kind: "same" as const };
+      if (l.voiced && l.kind !== "opposite" && DEPENDS.test(l.signed) && !KEEPS.test(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
       const mine = facts(l.signed);
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
       return l;
     });
-    const doubt = lines.filter((l) => l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED)));
+    const doubt = lines.filter((l) => !l.settled && (l.kind === "opposite" || l.kind === "condition" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
     if (doubt.length) {
       const items = doubt.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
       const answers = json(await chat(VERIFY, items)).items;
@@ -97,7 +103,7 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
         if (answers[i]?.answer === "same") l.kind = "same";
       });
     }
-    return { ok: true, lines: lines.map((l, i) => ({ ...l, id: `l${i + 1}` })) };
+    return { ok: true, lines: lines.map(({ settled: _, ...l }, i) => ({ ...l, id: `l${i + 1}` })) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
   }
