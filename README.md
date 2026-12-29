@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-a9b9ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-65%20passing-ffb27a?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-67%20passing-ffb27a?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-e08345?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-8c94ad?style=for-the-badge&labelColor=05070d">
 </p>

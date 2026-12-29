@@ -35,4 +35,4 @@ A statement the first step found nowhere stays raised without a second reading, 
 
 ## Limits on an open demo
 
-The site needs no account, so the Worker counts use per day for each visitor and for everyone together ([`worker/limits.ts`](../worker/limits.ts)). It stores a hash of the day and the address, and clears it at midnight UTC. Uploads are limited to 50 MB and 3 minutes. Requests from other websites are refused.
+The site needs no account, so the Worker counts use per day for each visitor and for everyone together ([`worker/limits.ts`](../worker/limits.ts)). It also reads the real Sign-Speak usage and opens the remaining credit a little each day, so the site stays live until judging ends ([`worker/credit.ts`](../worker/credit.ts)). It stores a hash of the day and the address, and clears it at midnight UTC. Uploads are limited to 50 MB and 3 minutes. Requests from other websites are refused.
