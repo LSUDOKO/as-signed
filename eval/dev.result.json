@@ -1,0 +1,15 @@
+{
+  "file": "eval/dev.json",
+  "date": "2026-12-29",
+  "pairs": 24,
+  "caught": 21,
+  "ofChanged": 23,
+  "falseAlarms": 0,
+  "ofFaithful": 24,
+  "noAnswer": 1,
+  "missedIds": [
+    "p02",
+    "w06"
+  ],
+  "falseAlarmIds": []
+}

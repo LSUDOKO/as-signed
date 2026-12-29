@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { compare } from "../shared/compare";
+import { facts, sameFacts } from "../shared/numbers";
+import type { Seg } from "../shared/types";
+
+const segs = (p: string, ...t: string[]): Seg[] => t.map((text, i) => ({ id: `${p}${i}`, start: i * 3, end: i * 3 + 2, text }));
+const line = (o: object) => ({ signed_line: "s1", voiced_lines: ["v1"], kind: "same", signed_key: "", voiced_key: "", ...o });
+/** Stands in for the model: first reply lines things up, second is the listener's reading. */
+const model = (lines: object[], answers: string[] = []) => {
+  const replies = [JSON.stringify({ lines }), JSON.stringify({ items: answers.map((answer) => ({ answer })) })];
+  return async () => replies.shift()!;
+};
+
+describe("facts", () => {
+  it.each([
+    ["I take fifteen milligrams", ["15"]],
+    ["Take 15mg", ["15"]],
+    ["one thousand two hundred dollars", ["1200"]],
+    ["twelve hundred dollars", ["1200"]],
+    ["$1,200", ["1200"]],
+    ["twenty five people", ["25"]],
+    ["one hundred and five", ["105"]],
+    ["two, three", ["2", "3"]],
+    ["at 9:00 in the evening", ["9"]],
+    ["by January 5th", ["january", "5"]],
+    ["on January fifth", ["january", "5"]],
+    ["Friday's meeting", ["friday"]],
+    ["you may march on", []],
+    ["I will move out in March", ["march"]],
+    ["2.5 mg", ["2.5"]],
+    ["Please book the same one", []],
+    ["No one came", []],
+    ["one day", ["1"]],
+    ["twenty one", ["21"]],
+  ])("%s", (text, want) => expect(facts(text)).toEqual(want));
+  it("ignores order", () => expect(sameFacts("Friday, not Monday", "not Monday but Friday")).toBe(true));
+});
+
+describe("compare", () => {
+  it("never raises a number that is the same on both sides", async () => {
+    const r = await compare(segs("s", "She was forty."), segs("v", "She was 40."), model([line({ signed: "She was forty.", voiced: "She was 40.", kind: "number" })]));
+    expect(r.ok && r.lines[0]!.kind).toBe("same");
+  });
+  it("raises a changed number even when the model calls it the same", async () => {
+    const r = await compare(segs("s", "I take fifteen milligrams."), segs("v", "I take fifty milligrams."), model([line({ signed: "I take fifteen milligrams.", voiced: "I take fifty milligrams." })]));
+    expect(r.ok && r.lines[0]!.kind).toBe("number");
+  });
+  it("drops a difference the second reading does not see", async () => {
+    const r = await compare(segs("s", "He does not have a problem."), segs("v", "He isn't a problem."), model([line({ signed: "He does not have a problem.", voiced: "He isn't a problem.", kind: "opposite" })], ["same"]));
+    expect(r.ok && r.lines[0]!.kind).toBe("same");
+  });
+  it("shows a signed line the model forgot", async () => {
+    const r = await compare(segs("s", "Hello.", "I am allergic to penicillin."), segs("v", "Hello."), model([line({ signed: "Hello.", voiced: "Hello." })], ["differs"]));
+    expect(r.ok && r.lines.map((l) => [l.signed, l.kind])).toEqual([["Hello.", "same"], ["I am allergic to penicillin.", "missing"]]);
+  });
+  it("never highlights words nobody said", async () => {
+    const r = await compare(segs("s", "I was there."), segs("v", "I was here."), model([line({ signed: "I was there.", voiced: "I was here.", signed_key: "nowhere", voiced_key: "HERE" })]));
+    expect(r.ok && [r.lines[0]!.signedKey, r.lines[0]!.voicedKey]).toEqual(["", "here"]);
+  });
+  it("claims nothing when the model fails", async () => {
+    const r = await compare(segs("s", "Hi."), segs("v", "Hi."), async () => "sorry");
+    expect(r.ok).toBe(false);
+  });
+});
