@@ -1,0 +1,44 @@
+{
+ "kind": "faithful",
+ "date": "2026-12-30T09:29:06.917Z",
+ "watched": 36,
+ "alerts": [],
+ "events": [
+  {
+   "t": 10.2,
+   "type": "session.created"
+  },
+  {
+   "t": 10.2,
+   "type": "session.waiting"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 5.2,
+   "type": "asr.transcript.done",
+   "text": "Copies of the report."
+  },
+  {
+   "t": 9,
+   "type": "slr.started"
+  },
+  {
+   "t": 9,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 17.4,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is at 10."
+  },
+  {
+   "t": 17.4,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  }
+ ]
+}

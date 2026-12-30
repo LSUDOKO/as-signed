@@ -44,9 +44,15 @@ Speech-to-text cuts where the speaker breathes. For speech into signing the piec
 3. The picture comes from the camera, or from one browser tab with a call. The page refuses a whole screen or window before anything is sent. A shared tab is marked as motion, because browsers otherwise drop frames to keep it sharp.
 4. **Said to you:** an interpreter hardly stops signing, so IRIS 5 runs in continuous mode and locks the signing phrase by phrase. A final phrase can drop a number that an earlier draft held, so that draft is kept too. Each spoken sentence is judged once, 9 seconds after it was heard, because interpreters work a few seconds behind. If no signing has been read at all, the page says so and raises nothing.
 5. **Said for you:** sign activity detection starts and stops IRIS 5. A changed number or name, or a flipped "not", is shown at once. A missing statement may still be on its way, so it waits 12 seconds.
-6. In a call, the page can move into a small window that stays on top (Document Picture-in-Picture). "Ask again" copies a polite question for the call chat. In a room it opens a card.
-7. When the session ends, the recording is read again on the recorded path, which is slower and more careful.
-8. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
+6. On a weak connection the browser quietly shrinks the picture, and IRIS 5 then reads things nobody signed. The page checks the size and speed of what it really sends every 1.5 seconds. When the picture is too weak it says so, buzzes once, and raises nothing until it has been clear for 9 seconds.
+7. An alert shows what was said and also what we read in the signing. One spoken sentence gives one alert. "What did I miss?" lists the last sentences that were said.
+8. In a call, the page can move into a small window that stays on top (Document Picture-in-Picture). "Ask again" copies a polite question for the call chat. In a room it opens a card.
+9. When the session ends, the recording is read again on the recorded path, which is slower and more careful.
+10. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
+
+## The Android app
+
+[`android/`](../android) is one Java file around a WebView with the live site, so the app and the site never differ. The page finds a small object, `Phone`, with four calls ([`src/phone.ts`](../src/phone.ts)): keep the screen on, send an alert, take it back, and share a text. Only our own address can load inside the app or use these calls. A video shared from another app is handed to the page once, and nothing is uploaded before the person agrees. If the app stays in the background, Android stops the camera, and the page says so.
 
 ## Limits on an open demo
 

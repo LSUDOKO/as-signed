@@ -7,7 +7,7 @@ import { phone, stayAwake } from "../phone";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
 import { RoomCard, why } from "./Lines";
-import { LAG, LAG_ASL, openLive, ready } from "./live";
+import { LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready } from "./live";
 import { askFor, Points } from "./Result";
 import { recording } from "./webm";
 
@@ -22,6 +22,7 @@ const ENDED: Record<string, string> = {
   network: "The connection was lost.",
 };
 
+const WEAK = "We cannot see the signing well enough to check it, so we raise nothing for now.";
 const VIDEO = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
 async function capture(way: Way, source: Source): Promise<MediaStream> {
   if (source === "camera") return navigator.mediaDevices.getUserMedia({ video: { ...VIDEO, facingMode: way === "to-asl" ? "environment" : "user" }, audio: true });
@@ -84,6 +85,9 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
   const shown = useRef(new Set<string>());
   const stop = useRef<() => void>(onExit);
   const [trouble, setTrouble] = useState(false);
+  /** Until when the picture was too weak to judge anything. An interpreter signs a few seconds behind, so it lasts a little longer. */
+  const weakUntil = useRef(0);
+  const [weak, setWeak] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -104,6 +108,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       const now = Date.now() / 1000;
       const key = (s: Seg) => s.id + s.text;
       const due = joined(all.current.voiced).filter((s) => now - s.end > LAG_ASL && !shown.current.has(key(s))).slice(-6);
+      if (weakUntil.current > now) return due.forEach((s) => shown.current.add(key(s)));
       if (checking || !due.length) return;
       // Nobody signing in the picture is a camera problem, not a missing fact.
       setUnseen(!all.current.signed.length);
@@ -116,7 +121,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       setTrouble(!r.ok);
       if (!r.ok) return;
       due.forEach((s) => shown.current.add(key(s)));
-      r.lines.filter((l) => l.kind !== "same").forEach(raise);
+      oncePerSentence(r.lines).forEach(raise);
     };
     let heard = -1;
     const checkSigning = async () => {
@@ -126,6 +131,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       const due = open.some((s) => now - s.end > LAG);
       // Signing with no voice at all: the interpreter may be silent, or out of reach of the microphone.
       setUnheard(due && !all.current.voiced.length);
+      if (weakUntil.current > now) return open.forEach((s) => shown.current.add(s.id));
       if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       checking = true;
       heard = all.current.voiced.length;
@@ -143,7 +149,10 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
         if (at >= 0) raise(lines[at]!);
       }
     };
-    const timer = setInterval(asl ? checkSpeech : checkSigning, asl ? 1000 : 2000);
+    const timer = setInterval(() => {
+      setWeak(weakUntil.current > Date.now() / 1000);
+      void (asl ? checkSpeech : checkSigning)();
+    }, asl ? 1000 : 2000);
 
     void (async () => {
       try {
@@ -168,12 +177,25 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
         onEnd(await recording(parts, recorder!.mimeType, lasted));
       };
       // The browser's own "Stop sharing" button ends the session too.
-      if (source === "tab") stream.getVideoTracks()[0]!.onended = () => stop.current();
+      // A phone takes the camera away when its app stays in the background.
+      stream.getVideoTracks()[0]!.onended = () => {
+        if (source === "tab") return stop.current();
+        hang();
+        finish();
+        setAlerts([]);
+        setPhase("off");
+        setNote("The camera stopped, because the app was in the background.");
+      };
       try {
         hang = await openLive(stream, way, (e) => {
           if (gone) return;
           if (e.type === "queue") { setPhase("queue"); setNote(e.position ? `You are number ${e.position} in the queue` : "Waiting for a free place"); }
           if (e.type === "on") { setPhase("on"); recorder!.start(1000); began = Date.now(); }
+          if (e.type === "weak") {
+            // Silence would look like "all is well", so a phone buzzes once.
+            if (weakUntil.current < Date.now() / 1000) { if (phone) phone.alert("Weak connection", WEAK); else navigator.vibrate?.(400); }
+            weakUntil.current = Date.now() / 1000 + LAG_ASL;
+          }
           if (e.type === "signing") setSigning(e.on);
           if (e.type === "partial" && e.side === "signed") draft.current = e.text;
           if (e.type === "partial") setPartial((p) => ({ ...p, [e.side]: e.text }));
@@ -225,7 +247,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
           <>
             <p role="alert" className="lead">{asl ? "Said aloud. We did not see it signed." : why(alert)}</p>
             <p className={`big ${head.length > 14 ? "long" : ""}`}>{head}</p>
-            {asl ? <div className="lead"><p>“{alert.voiced}”</p><p>{alert.signed ? <>We read the signing as: “{alert.signed}”. You saw it, so you decide.</> : "We read no signing that matches."}</p></div> : <p className="big long">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>}
+            {asl ? <div className="lead"><p>“{alert.voiced}”</p><p>{alert.signed ? <>We read the signing as: “{readAs(alert)}”. You saw it, so you decide.</> : "We read no signing that matches."}</p></div> : <p className="big long">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>}
             {mine.url && <video className="clip" src={mine.url} autoPlay loop muted playsInline aria-label={`An avatar signs: ${alert.voiced}`} />}
             {mine.bad && <p role="status">{mine.bad}</p>}
             <div className="row">
@@ -236,9 +258,10 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
           </>
         ) : (
           <>
-            <h1 className="big long">{asl ? "Keep your eyes on your interpreter" : signing ? "Reading your signing" : "Watching and listening"}</h1>
-            {unseen && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
-            {unheard && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
+            <h1 className="big long">{weak ? "Weak connection" : asl ? "Keep your eyes on your interpreter" : signing ? "Reading your signing" : "Watching and listening"}</h1>
+            {weak && <p role="status" className="lead">{WEAK} The recording is checked again when you end.</p>}
+            {unseen && !weak && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
+            {unheard && !weak && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
             {recent ? <Said lines={said} /> : <div className="caps">
               {(asl ? (["voiced", "signed"] as const) : (["signed", "voiced"] as const)).map((side) => (

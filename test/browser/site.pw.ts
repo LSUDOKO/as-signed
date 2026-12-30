@@ -19,6 +19,7 @@ async function stub(page: Page, compared: unknown) {
       async createOffer() { return {}; }
       async setLocalDescription() {}
       async setRemoteDescription() { setTimeout(() => w.emit({ type: "session.admitted" }), 50); }
+      async getStats() { return new Map([["v", w.sent ?? {}]]); }
       close() {}
     };
   });
@@ -62,6 +63,20 @@ test("live: a day that was said and not signed fills the screen and reaches the 
   await page.getByRole("button", { name: "I saw it" }).click();
   expect((await calls(page)).map((c) => c[0])).toEqual(["live", "alert", "quiet"]);
   expect((await calls(page))[1]![1]).toBe("Thursday");
+});
+
+test("live: on a weak connection it says so and raises nothing", async ({ page }) => {
+  await stub(page, missed);
+  await page.addInitScript(() => { (window as any).sent = { type: "outbound-rtp", kind: "video", frameHeight: 60, qualityLimitationReason: "bandwidth" }; });
+  await page.goto("/check?live");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByRole("heading", { name: "Weak connection" })).toBeVisible({ timeout: 8000 });
+  await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s1", text: "Thank you for watching this video.", status: "final" }] });
+  await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The team meeting moves to Thursday at ten." });
+  await page.waitForTimeout(12_000);
+  await expect(page.locator(".live.alert")).toHaveCount(0);
+  expect((await calls(page)).filter((c) => c[0] === "alert").map((c) => c[1])).toEqual(["Weak connection"]);
 });
 
 test("live: signing that nobody voices is reported, also at the very start", async ({ page }) => {

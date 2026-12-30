@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { LAG, locking, ready } from "../src/check/live";
+import type { Line } from "../shared/types";
+import { LAG, locking, oncePerSentence, readAs, ready, weak } from "../src/check/live";
 
 it("shows a changed fact at once and gives a missing one time to arrive", () => {
   expect(ready("same", 0)).toBe("done");
@@ -15,4 +16,28 @@ it("passes a phrase on once, when it is final, and keeps a number the final text
   expect(read([{ ...a, status: "final" }, { id: "b", start: 1, end: 4, text: "will be at 10 o'clock.", status: "tentative" }], 5)).toMatchObject([{ id: "a" }]);
   expect(read([{ ...a, status: "final" }, { id: "c", start: 1, end: 4, text: "If you can't come, please send", status: "final" }], 7)).toMatchObject([{ text: "will be at 10 o'clock." }, { id: "c" }]);
   expect(read([{ ...a, status: "final" }], 8)).toEqual([]);
+});
+
+// Taken from eval/live/: the reading of one real session.
+const line = (id: string, spokenId: string, voiced: string, signed: string): Line => ({ id, signedId: "", signed, voicedIds: [spokenId], voiced, kind: "number", signedKey: "", voicedKey: "Thursday" });
+
+it("raises one spoken sentence once", () => {
+  const said = "The team meeting moves to Thursday at 10:00.";
+  const lines = [{ ...line("0", "a", said, ""), kind: "same" as const }, line("1", "a", said, "It will be at 10 a.m."), line("2", "a", said, "at 10am."), line("3", "b", "Bring 2 copies.", "")];
+  expect(oncePerSentence(lines).map((l) => l.id)).toEqual(["1", "3"]);
+});
+
+it("shows only the part of the reading that is about the same thing", () => {
+  expect(readAs(line("1", "a", "And bring 2 copies of the report.", "me an email, and bring a copy of the report. me an email, and bring a copy of the report. Thank you."))).toBe("me an email, and bring a copy of the report.");
+  expect(readAs(line("1", "a", "Come on Friday.", "Thank you."))).toBe("Thank you.");
+});
+
+it("does not trust a picture that the connection has shrunk", () => {
+  const sent = { type: "outbound-rtp", framesPerSecond: 30, frameHeight: 480, qualityLimitationReason: "none" };
+  expect(weak(sent, 480)).toBe(false);
+  expect(weak({ ...sent, frameHeight: 240, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
+  expect(weak({ ...sent, frameHeight: 360, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
+  expect(weak({ ...sent, framesPerSecond: 9, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
+  // A paused call tab sends few frames, and nothing is wrong with the connection.
+  expect(weak({ ...sent, framesPerSecond: 1 }, 480)).toBe(false);
 });
