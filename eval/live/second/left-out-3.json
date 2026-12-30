@@ -1,0 +1,218 @@
+{
+ "kind": "left-out",
+ "date": "2026-12-30T09:41:06.146Z",
+ "watched": 36,
+ "video": {
+  "fps": 21.7,
+  "size": "320x240",
+  "limit": "bandwidth"
+ },
+ "picture": [
+  {
+   "t": 0.2,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 2.5,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 4.8,
+   "height": 480,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 7.1,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 9.3,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 11.4,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 13.6,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 15.7,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 18,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 20.3,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 22.5,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 24.6,
+   "height": 360,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 26.8,
+   "height": 240,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 28.9,
+   "height": 240,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 31.1,
+   "height": 240,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 33.2,
+   "height": 240,
+   "limit": "bandwidth"
+  },
+  {
+   "t": 35.4,
+   "height": 240,
+   "limit": "bandwidth"
+  }
+ ],
+ "weak": 5,
+ "alerts": [
+  {
+   "t": 15.7,
+   "text": "Said aloud. We did not see it signed. / 2 / “And bring 2 copies of the report.” / We read the signing as: “before the end of the report.”. You saw it, so you decide."
+  }
+ ],
+ "events": [
+  {
+   "t": 18.8,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 1.6,
+   "type": "slr.started"
+  },
+  {
+   "t": 1.6,
+   "type": "asr.transcript.done",
+   "text": "Day at 10."
+  },
+  {
+   "t": 3.7,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 5.2,
+   "type": "slr.transcript.delta",
+   "text": "(You can't do it yourself.)"
+  },
+  {
+   "t": 5.3,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 6,
+   "type": "slr.transcript.delta",
+   "text": "If you can't come, | (please send it to me.)"
+  },
+  {
+   "t": 8.4,
+   "type": "slr.transcript.delta",
+   "text": "If you can't come, | (please send me an email.)"
+  },
+  {
+   "t": 9.3,
+   "type": "slr.transcript.delta",
+   "text": "If you can't come, | please send me an email."
+  },
+  {
+   "t": 11,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 11.3,
+   "type": "slr.transcript.delta",
+   "text": "If you can't come, | please send me an email. | before the end of the report."
+  },
+  {
+   "t": 13,
+   "type": "slr.transcript.delta",
+   "text": "please send me an email. | before the end of the report. | (Thank you for watching this video.)"
+  },
+  {
+   "t": 13.8,
+   "type": "asr.transcript.done",
+   "text": "The team meeting moves to Thursday at 10."
+  },
+  {
+   "t": 14,
+   "type": "slr.transcript.delta",
+   "text": "please send me an email. | before the end of the report. | (Thank you for coming.)"
+  },
+  {
+   "t": 15,
+   "type": "slr.transcript.delta",
+   "text": "before the end of the report. | Thank you for coming | (to the team.)"
+  },
+  {
+   "t": 16.3,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 16.5,
+   "type": "slr.transcript.delta",
+   "text": "before the end of the report. | Thank you for coming | (to that team meeting.)"
+  },
+  {
+   "t": 18,
+   "type": "slr.transcript.delta",
+   "text": "Thank you for coming | to the team meeting. | (It will be at 10 o'clock.)"
+  },
+  {
+   "t": 28.6,
+   "type": "slr.transcript.delta",
+   "text": "to the team meeting. | It will be at 10am. If you can't | (come, please send them.)"
+  },
+  {
+   "t": 31.1,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10am. If you can't | come, please send | (me an email.)"
+  },
+  {
+   "t": 32.5,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 32.8,
+   "type": "slr.transcript.delta",
+   "text": "come, please send | me an email. Bring | (two copies.)"
+  }
+ ]
+}

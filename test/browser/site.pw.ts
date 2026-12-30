@@ -14,7 +14,7 @@ async function stub(page: Page, compared: unknown) {
     w.RTCPeerConnection = class {
       iceGatheringState = "complete";
       localDescription = { sdp: "v=0" };
-      addTrack() {}
+      addTrack() { return { getParameters: () => ({}), setParameters: async () => {} }; }
       createDataChannel() { return channel; }
       async createOffer() { return {}; }
       async setLocalDescription() {}
@@ -53,11 +53,16 @@ test("live: a day that was said and not signed fills the screen and reaches the 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Use the camera" }).click();
   await expect(page.getByRole("heading", { name: "Keep your eyes on your interpreter" })).toBeVisible();
+  // This sentence was already running when the session began, so its signing may have been cut off. It is not judged.
+  await emit(page, { type: "asr.transcript.done", item_id: "v0", text: "See you on Tuesday." });
+  await page.waitForTimeout(3500);
+  const judged = page.waitForRequest("**/api/compare");
   await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s1", text: "The team meeting will be at 10:00.", status: "final" }] });
   await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The team meeting moves to Thursday at ten." });
   await page.getByRole("button", { name: "What did I miss?" }).click();
-  await expect(page.getByRole("listitem")).toContainText("The team meeting moves to Thursday at ten.");
+  await expect(page.getByRole("listitem").first()).toContainText("The team meeting moves to Thursday at ten.");
   await expect(page.locator(".live .big")).toHaveText("Thursday", { timeout: 20_000 });
+  expect((await judged).postData()).not.toContain("Tuesday");
   await expect(page.getByText("We read the signing as")).toContainText("The team meeting will be at 10:00.");
   await clean(page);
   await page.getByRole("button", { name: "I saw it" }).click();

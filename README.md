@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-5b78ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-95%20unit%20%2B%2016%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-96%20unit%20%2B%2016%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-5b78ff?style=for-the-badge&labelColor=05070d">
 </p>
@@ -30,6 +30,12 @@
 <p align="center">
   <a href="https://as-signed.adoranto737.workers.dev"><img src="docs/images/banner.jpg" alt="The first screen: an interpreter signs between a gold and a blue glass ribbon. The page is gold and says: said aloud, we did not see it signed. Thursday." width="100%"></a>
 </p>
+
+**The idea:** most sign language tools step in when there is no interpreter. As Signed is for when there **is** one. It reads the interpreter's signing with IRIS 5, hears the room, compares the two **by meaning**, and speaks up only when a fact went missing. The Deaf person learns it while they can still ask.
+
+**It is measured, and the misses are published.** On 60 unseen sentences it raised **24 of 30** missing facts and **2 of 30** faithful ones by mistake, on the first try. Live sessions with IRIS 5 are recorded event by event, bad ones included. [All results](docs/RESULTS.md)
+
+**It works today** in a room through the camera, over a browser tab that you share, on a recording, and as an Android app that buzzes. No account, no camera and no signer needed to try it.
 
 ## Important links
 
@@ -153,14 +159,14 @@ On an iPhone, open the site in Safari.
 | Sign-Speak API | What it does here |
 | --- | --- |
 | `POST /files`, `DELETE /files/{id}` | One upload holds the signing and the voice, so both sides share one clock. It is deleted when both have been read |
-| `POST /sign/translations` with `iris.5.gaze` | Reads the signing into timed sentences. Each raised line plays its own few seconds of video |
+| `POST /sign/translations` with `iris.5.gaze` | Reads a recording into timed sentences. Each raised line plays its own few seconds of video. (The team meeting sample was read with `iris.5.glance`, the model that live mode uses) |
 | `POST /audio/transcriptions` with `asr.1` | Hears the speech in the same file |
 | Realtime over WebRTC, `slr` and `asr` together | Live mode with `iris.5.glance`. An interpreter hardly stops signing, so that side uses continuous recognition. A Deaf person signs in turns, so that side uses sign activity detection |
 | `POST /sign/generations` with `slg.3.md` | "See it in ASL": signs the spoken words for you. It also made the sample signers |
 | `POST /audio/speech` with `tts.1` | Says a correction out loud |
 | `POST /feedback` | Sends the signer's own correction of a misread line, only if they tick the box |
 
-Remove Sign-Speak and nothing is left: the product is the distance between what IRIS reads and what the room hears.
+Every reading of signs, every spoken word heard and every signed answer comes from Sign-Speak. A language model and our own code only compare the two texts.
 
 ## Architecture
 
@@ -194,9 +200,9 @@ If the comparison fails, the app shows both sides and claims nothing. A live ale
 | Said to you, unseen test: faithful signing raised by mistake | **2 of 30** | An earlier unseen set gave 9 of 30, with 23 of 30 raised. We fixed the cause and then used this new set |
 | Said for you, unseen test: changes it raised | **36, 39, 38 of 40** | Three runs, first try |
 | Said for you, unseen test: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same run |
-| Live IRIS 5, six recorded sessions with every event kept | With a clear picture: the left-out day was raised in **both of 2** sessions, about 10 seconds after it was said, with 2 false alarms in one of them, and the faithful session stayed quiet. In the other 3 the connection shrank the picture: the page said "Weak connection" and raised nothing, except for **1 false alarm** before we made the limit stricter | IRIS 5 reads "two copies" as "a copy". One avatar clip, too few for a rate. [All sessions, the bad ones too](docs/RESULTS.md#live-with-iris-5) |
+| Live IRIS 5, eight recorded sessions with every event kept | The left-out day was raised in **4 of 4** sessions, 10 to 11 seconds after it was said. **No false alarms**. One repeat of the day was missed when the connection dipped | One avatar clip, and we fixed the rules on that same clip, so this is not a rate. Two of the four faithful sessions had a poor connection. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had false alarms, and they are published too |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
-| Real browsers | iPhone 16 with Safari: the first screen. Chrome on Linux: everything, live mode included | Live mode on a phone, and a real Google Meet, Zoom or Teams call, are not tested yet |
+| Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). Everything, live mode included: Chrome on Linux | Live mode on a phone, and a real Google Meet, Zoom or Teams call, are not tested yet |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations**: five pages at phone and computer size, the gold first screen and a live alert | Runs in CI on every change ([`test/browser`](test/browser)). A machine finds only some problems, and it cannot judge text over a gradient |
 
 The comparison was tested on text alone, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.

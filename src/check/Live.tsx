@@ -7,7 +7,7 @@ import { phone, stayAwake } from "../phone";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
 import { RoomCard, why } from "./Lines";
-import { LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready } from "./live";
+import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE } from "./live";
 import { askFor, Points } from "./Result";
 import { recording } from "./webm";
 
@@ -71,6 +71,8 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
   const [voiced, setVoiced] = useState<Seg[]>([]);
   const [alerts, setAlerts] = useState<Line[]>([]);
   const alert = alerts[0];
+  /** Probably our own misreading. It is said quietly, without a buzz or a yellow screen. */
+  const [maybe, setMaybe] = useState<Line | null>(null);
   const [avatar, setAvatar] = useState<{ of?: Line; url?: string; bad?: string }>({});
   const [asking, setAsking] = useState<Line | null>(null);
   const [copied, setCopied] = useState<Line | null>(null);
@@ -109,6 +111,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       const key = (s: Seg) => s.id + s.text;
       const due = joined(all.current.voiced).filter((s) => now - s.end > LAG_ASL && !shown.current.has(key(s))).slice(-6);
       if (weakUntil.current > now) return due.forEach((s) => shown.current.add(key(s)));
+      for (const s of due.filter((s) => s.end < began / 1000 + SETTLE)) { shown.current.add(key(s)); due.splice(due.indexOf(s), 1); }
       if (checking || !due.length) return;
       // Nobody signing in the picture is a camera problem, not a missing fact.
       setUnseen(!all.current.signed.length);
@@ -121,7 +124,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       setTrouble(!r.ok);
       if (!r.ok) return;
       due.forEach((s) => shown.current.add(key(s)));
-      oncePerSentence(r.lines).forEach(raise);
+      for (const l of oncePerSentence(r.lines)) if (faint(l)) setMaybe(l); else raise(l);
     };
     let heard = -1;
     const checkSigning = async () => {
@@ -263,6 +266,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
             {unseen && !weak && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
             {unheard && !weak && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
+            {maybe && !weak && <p role="status" className="lead">Said aloud: “{maybe.voiced}” We read “{readAs(maybe)}”, but we often misread this one. <button className="btn" onClick={() => setMaybe(null)}>I saw it</button></p>}
             {recent ? <Said lines={said} /> : <div className="caps">
               {(asl ? (["voiced", "signed"] as const) : (["signed", "voiced"] as const)).map((side) => (
                 <p key={side}><small>{side === "signed" ? (asl ? "Signed to you" : "Signed") : asl ? "Said aloud" : "Voiced"}</small><br />{partial[side]}</p>
