@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compare } from "../shared/compare";
+import { compare, joined, weighty } from "../shared/compare";
 import { facts, sameFacts } from "../shared/numbers";
 import type { Seg } from "../shared/types";
 
@@ -33,11 +33,20 @@ describe("facts", () => {
     ["one day", ["1"]],
     ["twenty one", ["21"]],
     ["15ml of syrup", ["15"]],
-    ["quarter to two", ["1", "45"]],
-    ["from quarter past ten", ["10", "15"]],
-    ["at 10:15", ["10", "15"]],
-    ["half past nine", ["9", "30"]],
+    ["quarter to two", ["1:45"]],
+    ["from quarter past ten", ["10:15"]],
+    ["at 10:15.", ["10:15"]],
+    ["at six thirty", ["6:30"]],
+    ["two dollars and fifty cents", ["2.5"]],
+    ["$2.50 a trip", ["2.5"]],
+    ["June thirtieth", ["june", "30"]],
+    ["May twenty-third at noon", ["may", "23", "12"]],
+    ["half past nine", ["9:30"]],
     ["a fortnight earlier", ["2"]],
+    ["calling eight hundred six two one three three six two", ["8006213362"]],
+    ["call 800-621-3362 or (212) 555-0142", ["8006213362", "2125550142"]],
+    ["five five five, oh one four two", ["5550142"]],
+    ["5-7 days", ["5", "7"]],
     ["half of the rent", []],
     ["half a tablet twice a day", ["0.5", "2"]],
     ["one and a half pills", ["1.5"]],
@@ -152,4 +161,47 @@ describe("compare", () => {
     const r = await compare(segs("s", "Hi."), segs("v", "Hi."), async () => "sorry");
     expect(r.ok).toBe(false);
   });
+});
+
+describe("speech into signing", () => {
+  const said = (o: object) => ({ spoken_line: "s1", signed_lines: ["v1"], kind: "same", spoken_key: "", signed_key: "", ...o });
+  const go = (spoken: string[], signed: string[], lines: object[], answers?: string[]) => compare(segs("g", ...signed), segs("a", ...spoken), model(lines, answers), "to-asl");
+
+  it("raises a day that was said aloud and not seen in the signing, with each side in its place", async () => {
+    const r = await go(["The report is due on Thursday."], ["You need to send the report."], [said({ spoken: "The report is due on Thursday.", signed: "You need to send the report.", kind: "number" })]);
+    expect(r).toMatchObject({ ok: true, lines: [{ kind: "number", signed: "You need to send the report.", voiced: "The report is due on Thursday.", voicedKey: "Thursday", signedId: "g0", voicedIds: ["a0"] }] });
+  });
+  it("raises a sentence with a number that was not signed at all", async () => {
+    const r = await go(["Bring two copies."], ["The meeting is in room four."], [said({ spoken: "Bring two copies.", signed_lines: [], signed: "", kind: "missing" })], ["differs"]);
+    expect(r).toMatchObject({ lines: [{ kind: "missing", signed: "", voiced: "Bring two copies.", signedId: "" }] });
+  });
+  it("settles a line the model calls missing while it quotes the signs that carry it", async () => {
+    const both = "If you can't come, please send me an email, and bring two copies.";
+    const r = await go(["If you can't come, send me an email."], [both], [said({ spoken: "If you can't come, send me an email.", signed: both, kind: "missing" })]);
+    expect(r).toMatchObject({ lines: [{ kind: "same" }] });
+  });
+  it("stays silent about a greeting or a detail nobody would act on, but does not call it a match", async () => {
+    const r = await go(["Thanks for joining us today."], ["The meeting starts."], [said({ spoken: "Thanks for joining us today.", signed_lines: [], signed: "", kind: "missing" })], ["differs"]);
+    expect(r).toMatchObject({ lines: [{ kind: "same", quiet: true }] });
+  });
+  it("does not raise another name for a thing, because our reading of signs is often the one that slipped", async () => {
+    const r = await go(["The board is over there."], ["The screen is over there."], [said({ spoken: "The board is over there.", signed: "The screen is over there.", kind: "thing" })], ["differs"]);
+    expect(r).toMatchObject({ lines: [{ kind: "same", quiet: true }] });
+  });
+  it("raises a reversed permission even when only the signing holds the not", async () => {
+    const r = await go(["You can park here."], ["You cannot park here."], [said({ spoken: "You can park here.", signed: "You cannot park here.", kind: "opposite" })], ["differs"]);
+    expect(r).toMatchObject({ lines: [{ kind: "opposite" }] });
+  });
+  it("raises a changed day whatever the model called the difference", async () => {
+    const r = await go(["Open until eleven on Thursday."], ["On Friday it closes at 11."], [said({ spoken: "Open until eleven on Thursday.", signed: "On Friday it closes at 11." })]);
+    expect(r).toMatchObject({ lines: [{ kind: "number", voicedKey: "Thursday" }] });
+  });
+  it("reads a sentence that seems missing a second time before raising it", async () => {
+    const r = await go(["You don't need to bring your own machine."], ["Use the machine we provide."], [said({ spoken: "You don't need to bring your own machine.", signed_lines: [], signed: "", kind: "missing" })], ["same"]);
+    expect(r).toMatchObject({ lines: [{ kind: "same" }] });
+  });
+  it("joins speech that was cut at a breath into whole sentences", () => {
+    expect(joined(segs("a", "They can apply", "by Friday.", "Thank you.")).map((s) => s.text)).toEqual(["They can apply by Friday.", "Thank you."]);
+  });
+  it.each([["You do not need a form.", true], ["Call me if it breaks.", true], ["It costs forty dollars.", true], ["Nice to see you.", false]])("weighs %s", (text, yes) => expect(weighty(text)).toBe(yes));
 });

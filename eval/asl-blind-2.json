@@ -1,0 +1,820 @@
+[
+ {
+  "id": "q01",
+  "spoken": [
+   "Hi there, I just wanted to let you know that the staff meeting starts at quarter past nine tomorrow.",
+   "We're using the upstairs training room this time."
+  ],
+  "signed": [
+   "Tomorrow's staff meeting will be in the training room upstairs.",
+   "It begins at 9:15."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q02",
+  "spoken": [
+   "Your monthly rent will go up by forty dollars in September.",
+   "Everything else in the agreement stays the same."
+  ],
+  "signed": [
+   "The rental agreement will stay the same except for the monthly rent.",
+   "Starting in September, it will increase by $50."
+  ],
+  "changed": true,
+  "what": "Rent increase changed from $40 to $50."
+ },
+ {
+  "id": "q03",
+  "spoken": [
+   "Well, if you finish the online course by Friday, you can skip the Saturday workshop.",
+   "Just send me a copy of your certificate."
+  ],
+  "signed": [
+   "You do not have to attend Saturday's workshop if you complete the online course by Friday.",
+   "Please send me a copy of the certificate."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q04",
+  "spoken": [
+   "The library is extending its hours during exams.",
+   "It'll stay open until eleven on Wednesday and Thursday."
+  ],
+  "signed": [
+   "During exams, the library will have longer hours.",
+   "On Wednesday and Friday, it will close at 11."
+  ],
+  "changed": true,
+  "what": "Thursday changed to Friday."
+ },
+ {
+  "id": "q05",
+  "spoken": [
+   "You can reach the delivery driver at five five five, zero one four, eight two six three.",
+   "He'd prefer a text because he's usually on the road."
+  ],
+  "signed": [
+   "The driver usually travels for deliveries, so he would rather receive a text message.",
+   "His number is 555-014-8263."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q06",
+  "spoken": [
+   "You don't need to bring your own tools on Monday.",
+   "The supervisor will show you where the equipment is kept."
+  ],
+  "signed": [
+   "On Monday you need to bring your own tools.",
+   "Your supervisor will show you where they store the equipment."
+  ],
+  "changed": true,
+  "what": "The requirement to bring tools was reversed."
+ },
+ {
+  "id": "q07",
+  "spoken": [
+   "So the apartments on the second floor are available for viewing between two and four this afternoon.",
+   "None of them have balconies.",
+   "They all come with a parking space, though."
+  ],
+  "signed": [
+   "You can see the second-floor apartments today from 2 to 4 in the afternoon.",
+   "Each apartment includes a parking space, but there are no balconies."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q08",
+  "spoken": [
+   "The store will give you a full refund if you return the shoes within fourteen days.",
+   "Make sure you keep the receipt."
+  ],
+  "signed": [
+   "You can return the shoes for a full refund.",
+   "Remember to save your receipt."
+  ],
+  "changed": true,
+  "what": "The 14-day return condition was omitted."
+ },
+ {
+  "id": "q09",
+  "spoken": [
+   "Good morning, everyone, we've got a bit of a change to the lunch schedule.",
+   "The kitchen won't be serving anything hot before half past twelve.",
+   "Cold sandwiches are available all morning."
+  ],
+  "signed": [
+   "Today's lunch schedule has changed.",
+   "You can get cold sandwiches throughout the morning, but hot food will only be available starting at 12:30."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q10",
+  "spoken": [
+   "My appointment for the bicycle fitting is on the twenty-third of April.",
+   "I booked it under my last name, Rivera."
+  ],
+  "signed": [
+   "The bicycle fitting is booked under my family name, Rivera.",
+   "My appointment is on April 22."
+  ],
+  "changed": true,
+  "what": "Appointment date changed from April 23 to April 22."
+ },
+ {
+  "id": "q11",
+  "spoken": [
+   "I was wondering if you could put the empty crates out back once the truck leaves.",
+   "Don't stack them more than three high.",
+   "We had trouble getting them down last week."
+  ],
+  "signed": [
+   "Last week it was hard to take the crates down.",
+   "After the truck leaves, put the empty ones outside at the back and stack no more than 3 at a time vertically."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q12",
+  "spoken": [
+   "The afternoon bus picks the children up at quarter to three.",
+   "They wait beside the school garden."
+  ],
+  "signed": [
+   "The children wait next to the school garden for the afternoon bus.",
+   "It picks them up at 3:15."
+  ],
+  "changed": true,
+  "what": "Pickup time changed from 2:45 to 3:15."
+ },
+ {
+  "id": "q13",
+  "spoken": [
+   "There's no charge for changing your mailing address.",
+   "If you want a replacement membership card, though, that'll be six dollars."
+  ],
+  "signed": [
+   "A new card to replace your membership card costs $6.",
+   "You can update your mailing address for free."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q14",
+  "spoken": [
+   "We're moving the accounting team into the east wing.",
+   "The move is scheduled for Tuesday.",
+   "Everyone should label their boxes with their initials."
+  ],
+  "signed": [
+   "The accounting staff will move to the east wing.",
+   "Each person should put their initials on their boxes."
+  ],
+  "changed": true,
+  "what": "The sentence specifying Tuesday was omitted."
+ },
+ {
+  "id": "q15",
+  "spoken": [
+   "Unless you've already paid for the semester, you'll need to pay for each swimming lesson separately.",
+   "We take cash and debit cards.",
+   "We don't take credit cards."
+  ],
+  "signed": [
+   "People who have paid for the whole semester do not need to pay again for individual swimming lessons.",
+   "Everyone else pays for each lesson with cash or a debit card.",
+   "Credit cards are not accepted."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q16",
+  "spoken": [
+   "For questions about your electricity bill, call eight zero zero, five five five, zero one nine six.",
+   "The billing team works from home on Fridays."
+  ],
+  "signed": [
+   "The people who handle electricity bills work from home every Friday.",
+   "You can call them with questions at 800-555-0198."
+  ],
+  "changed": true,
+  "what": "The last phone digit changed from 6 to 8."
+ },
+ {
+  "id": "q17",
+  "spoken": [
+   "Oh, before I forget, the music room is reserved for the choir every other Thursday.",
+   "On those days you can practice in the auditorium instead.",
+   "You'll find the key in the teacher's office."
+  ],
+  "signed": [
+   "Every second Thursday the choir has the music room booked.",
+   "You can use the auditorium for practice on those Thursdays.",
+   "The teacher's office has the key."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q18",
+  "spoken": [
+   "The new washing machines are ready to use.",
+   "Please don't use powdered detergent in them.",
+   "There's a vending machine for liquid detergent downstairs."
+  ],
+  "signed": [
+   "You can start using the new washing machines.",
+   "Use powdered detergent in them.",
+   "You can buy liquid detergent from the machine downstairs."
+  ],
+  "changed": true,
+  "what": "The instruction against powdered detergent was reversed."
+ },
+ {
+  "id": "q19",
+  "spoken": [
+   "We usually get somewhere between fifteen and twenty applications a week.",
+   "Last week we only got eight.",
+   "I think the holiday had something to do with it."
+  ],
+  "signed": [
+   "Only 8 applications came in last week, possibly because of the holiday.",
+   "Normally we receive 15 to 20 each week."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q20",
+  "spoken": [
+   "You can collect your uniform after the manager signs the form.",
+   "The uniforms are stored in the basement."
+  ],
+  "signed": [
+   "Your uniform is in the basement.",
+   "You can go and collect it."
+  ],
+  "changed": true,
+  "what": "The manager's signature condition was omitted."
+ },
+ {
+  "id": "q21",
+  "spoken": [
+   "Thanks for calling back about the sofa.",
+   "It's seventy-two inches wide and thirty-six inches deep.",
+   "The legs come off, so getting it through the doorway should be easier."
+  ],
+  "signed": [
+   "The sofa measures 72 inches across and 36 inches from front to back.",
+   "You can remove the legs to make it easier to get through the door."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q22",
+  "spoken": [
+   "The beginner's pottery class costs twenty-five dollars per person.",
+   "That includes the clay but not the firing fee."
+  ],
+  "signed": [
+   "Clay is included in the beginner pottery class, but firing costs extra.",
+   "Each person pays $35 for the class."
+  ],
+  "changed": true,
+  "what": "Class price changed from $25 to $35."
+ },
+ {
+  "id": "q23",
+  "spoken": [
+   "You won't be able to log in until you set a new password.",
+   "The link I sent you yesterday is still good.",
+   "It expires at midnight tonight."
+  ],
+  "signed": [
+   "Yesterday's link will work until midnight tonight.",
+   "You have to create a new password before you can sign in."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q24",
+  "spoken": [
+   "The grocery order has to be ready by six in the evening.",
+   "There are nine bags altogether.",
+   "Two of them need to stay in the freezer."
+  ],
+  "signed": [
+   "The grocery order needs to be ready by 6 p.m.",
+   "There are 9 bags in total, and 3 must be kept frozen."
+  ],
+  "changed": true,
+  "what": "The number of frozen bags changed from 2 to 3."
+ },
+ {
+  "id": "q25",
+  "spoken": [
+   "Okay, so your first shift will be on Sunday at a quarter past seven in the morning.",
+   "Come through the side entrance because the front doors won't be unlocked yet."
+  ],
+  "signed": [
+   "When you arrive for your first shift at 7:15 on Sunday morning, use the side entrance.",
+   "The front doors will still be locked."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q26",
+  "spoken": [
+   "The landlord allows cats in this building.",
+   "Dogs are allowed too, as long as they weigh less than thirty pounds."
+  ],
+  "signed": [
+   "The landlord lets tenants keep cats in the building.",
+   "Tenants can also keep dogs regardless of their weight."
+  ],
+  "changed": true,
+  "what": "The under-30-pound condition for dogs was removed."
+ },
+ {
+  "id": "q27",
+  "spoken": [
+   "Hey, could you remind your group that the history project is due on March the fifth?",
+   "They can work in pairs or on their own.",
+   "I'm not accepting groups of three this time."
+  ],
+  "signed": [
+   "Please remind your group to turn in the history project by March 5.",
+   "This time students may work alone or with one partner, but groups of 3 are not allowed."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q28",
+  "spoken": [
+   "The barber has an opening at ten thirty tomorrow morning.",
+   "The next available appointment after that is on Saturday."
+  ],
+  "signed": [
+   "You can get a haircut tomorrow morning at 10:30.",
+   "The next opening after that is on Sunday."
+  ],
+  "changed": true,
+  "what": "The next available day changed from Saturday to Sunday."
+ },
+ {
+  "id": "q29",
+  "spoken": [
+   "I'm afraid the discount doesn't apply to items that are already on sale.",
+   "You can use it on any full-price item in the store.",
+   "It ends on the last day of June."
+  ],
+  "signed": [
+   "Until the end of June, you can get the discount on anything in the store that costs the regular price.",
+   "Items with reduced prices are excluded."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q30",
+  "spoken": [
+   "We need the room dimensions before we can give you a quote for the carpet.",
+   "You can send them by email."
+  ],
+  "signed": [
+   "We can give you a price for the carpet.",
+   "You can email us the room measurements."
+  ],
+  "changed": true,
+  "what": "The requirement to provide measurements before getting a quote was omitted."
+ },
+ {
+  "id": "q31",
+  "spoken": [
+   "Just so you know, the daycare opens at seven and closes at half past five.",
+   "There's an extra charge of ten dollars for every fifteen minutes you're late picking up your child."
+  ],
+  "signed": [
+   "Daycare hours are from 7 a.m. to 5:30 p.m.",
+   "If you pick up your child late, each additional 15 minutes costs $10."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q32",
+  "spoken": [
+   "The warehouse is getting a shipment of folding chairs on the twelfth of August.",
+   "We've cleared a space for them near the loading bay."
+  ],
+  "signed": [
+   "There is space ready near the loading bay for the folding chairs.",
+   "They will arrive at the warehouse on August 20."
+  ],
+  "changed": true,
+  "what": "Shipment date changed from August 12 to August 20."
+ },
+ {
+  "id": "q33",
+  "spoken": [
+   "If the weather's nice, we'll have the class picnic in the courtyard.",
+   "Otherwise we'll eat in the gym.",
+   "Either way, everyone needs to bring their own lunch."
+  ],
+  "signed": [
+   "Everyone should bring lunch for the class picnic.",
+   "We will eat outside in the courtyard if the weather is good and inside the gym if it is not."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q34",
+  "spoken": [
+   "You can leave your car in the visitor area overnight.",
+   "You just have to display the temporary permit on the dashboard."
+  ],
+  "signed": [
+   "You cannot park overnight in the visitor area.",
+   "The temporary permit must be visible on your dashboard."
+  ],
+  "changed": true,
+  "what": "Overnight visitor parking permission was reversed."
+ },
+ {
+  "id": "q35",
+  "spoken": [
+   "Let me give you the number for the person who handles payroll.",
+   "It's two one two, five five five, zero one seven four.",
+   "She's usually away from her desk between noon and one."
+  ],
+  "signed": [
+   "The woman responsible for payroll is generally unavailable at her desk from 12 noon to 1 p.m.",
+   "Her phone number is 212-555-0174."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q36",
+  "spoken": [
+   "We're offering free delivery on orders over seventy-five dollars.",
+   "Smaller orders have a flat delivery fee of five dollars."
+  ],
+  "signed": [
+   "Orders over $65 qualify for free delivery.",
+   "The delivery charge for smaller orders is $5."
+  ],
+  "changed": true,
+  "what": "Free delivery threshold changed from $75 to $65."
+ },
+ {
+  "id": "q37",
+  "spoken": [
+   "The elevators will be out of service from eight to ten tomorrow morning while they're being inspected.",
+   "You can still use the stairs at either end of the hallway."
+  ],
+  "signed": [
+   "Tomorrow morning the elevators will be inspected, so you cannot use them between 8 and 10.",
+   "The stairs at both ends of the hall will remain open."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q38",
+  "spoken": [
+   "Please hang on to the old access card until your new one arrives.",
+   "Then you can drop the old one in the return box by the gate."
+  ],
+  "signed": [
+   "Please keep your old access card.",
+   "You can put it in the return box beside the gate whenever you want."
+  ],
+  "changed": true,
+  "what": "The requirement to wait for the new card was lost."
+ },
+ {
+  "id": "q39",
+  "spoken": [
+   "I know the form asks for two references, but we only need one from students who worked here last summer.",
+   "It can't be a family member.",
+   "A former teacher would be fine."
+  ],
+  "signed": [
+   "Students who worked here last summer only have to provide 1 reference even though the form requests 2.",
+   "A previous teacher is acceptable, but a relative is not."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q40",
+  "spoken": [
+   "The evening language course runs for twelve weeks.",
+   "Classes meet twice a week in the community center.",
+   "There's a short break halfway through each class."
+  ],
+  "signed": [
+   "The community center holds evening language classes twice a week for 10 weeks.",
+   "Each class has a brief break in the middle."
+  ],
+  "changed": true,
+  "what": "Course duration changed from 12 weeks to 10 weeks."
+ },
+ {
+  "id": "q41",
+  "spoken": [
+   "Oh, and there's one more thing about the keys.",
+   "We don't make spare copies here.",
+   "You'll have to go to the hardware store across the street if you need another set."
+  ],
+  "signed": [
+   "If you need extra keys, the hardware store across the street can make them for you.",
+   "We do not copy keys here."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q42",
+  "spoken": [
+   "Your internet installation is booked for Friday afternoon.",
+   "The technician will arrive sometime between one and three.",
+   "An adult needs to be home."
+  ],
+  "signed": [
+   "An adult must be at home for the internet installation on Friday afternoon.",
+   "The technician will come between 1 and 4."
+  ],
+  "changed": true,
+  "what": "The arrival window ends at 4 instead of 3."
+ },
+ {
+  "id": "q43",
+  "spoken": [
+   "We can hold the jacket for you until closing time tonight.",
+   "After that it'll go back on the rack unless you've paid for it.",
+   "We close at eight."
+  ],
+  "signed": [
+   "The store closes at 8 tonight, and we can reserve the jacket for you until then.",
+   "If you have not paid by that time, we will put it back out for sale."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q44",
+  "spoken": [
+   "The school trip includes a tour of the farm and lunch in the barn.",
+   "Parents need to return the permission slips by Monday.",
+   "The children should wear comfortable shoes."
+  ],
+  "signed": [
+   "On the school trip the children will tour the farm and eat lunch in the barn.",
+   "They should wear comfortable shoes."
+  ],
+  "changed": true,
+  "what": "The sentence requiring permission slips by Monday was omitted."
+ },
+ {
+  "id": "q45",
+  "spoken": [
+   "Would you mind checking whether the conference room has enough seats for eighteen people?",
+   "We're expecting sixteen guests and two members of our staff.",
+   "Nobody's attending remotely."
+  ],
+  "signed": [
+   "All 16 guests and 2 staff members will attend in person.",
+   "Please check whether the conference room can seat all 18 people."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q46",
+  "spoken": [
+   "The gym membership renews automatically every month.",
+   "You won't be charged a cancellation fee if you give us thirty days' notice."
+  ],
+  "signed": [
+   "Your gym membership automatically renews each month.",
+   "There is no fee for canceling."
+  ],
+  "changed": true,
+  "what": "The 30-day notice condition for avoiding a fee was omitted."
+ },
+ {
+  "id": "q47",
+  "spoken": [
+   "Good afternoon, I'm calling about the curtains you ordered.",
+   "They're ready two days earlier than we expected.",
+   "You can pick them up today after a quarter to four."
+  ],
+  "signed": [
+   "Your curtains are ready 2 days ahead of schedule.",
+   "You can collect your order today after 3:45 p.m."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q48",
+  "spoken": [
+   "The building has a shared storage area for bicycles.",
+   "Residents aren't allowed to keep bicycles in the hallways."
+  ],
+  "signed": [
+   "There is a common bicycle storage space in the building.",
+   "Residents may also keep their bicycles in the hallways."
+  ],
+  "changed": true,
+  "what": "The hallway bicycle restriction was reversed."
+ },
+ {
+  "id": "q49",
+  "spoken": [
+   "You know, the easiest way to get your transcript is to request it online.",
+   "It normally takes three to five business days to arrive by mail.",
+   "We don't send copies by email."
+  ],
+  "signed": [
+   "The simplest way to order a transcript is through the website.",
+   "We send it by regular mail, which usually takes 3 to 5 working days.",
+   "Email copies are unavailable."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q50",
+  "spoken": [
+   "Please call the tailoring shop at four one five, five five five, zero one two nine.",
+   "Ask for Daniel because he's the one who shortened your trousers."
+  ],
+  "signed": [
+   "Daniel shortened your trousers, so ask to speak with him at the tailoring shop.",
+   "You can reach the shop at 415-555-0219."
+  ],
+  "changed": true,
+  "what": "The final four phone digits changed from 0129 to 0219."
+ },
+ {
+  "id": "q51",
+  "spoken": [
+   "Before you leave for the day, make sure the coffee pots are empty and the counters are wiped down.",
+   "You don't have to mop the floor.",
+   "The cleaning crew handles that overnight."
+  ],
+  "signed": [
+   "The overnight cleaners will mop the floor, so you can leave that to them.",
+   "Empty the coffee pots and wipe the counters before you go home."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q52",
+  "spoken": [
+   "The neighborhood market is moving indoors for the winter.",
+   "Starting in November, it'll be held on the first Sunday of each month."
+  ],
+  "signed": [
+   "The neighborhood market will take place indoors during winter.",
+   "Beginning in November, it will be held on the second Sunday of every month."
+  ],
+  "changed": true,
+  "what": "The first Sunday changed to the second Sunday."
+ },
+ {
+  "id": "q53",
+  "spoken": [
+   "Well, the regular fare is two dollars and fifty cents each way.",
+   "Children under six ride for free as long as they're with a paying adult.",
+   "You can buy tickets right on the bus."
+  ],
+  "signed": [
+   "You can purchase tickets on the bus for $2.50 per trip.",
+   "A child younger than 6 does not need a ticket payment when traveling with an adult who pays the fare."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q54",
+  "spoken": [
+   "Your package is in locker number forty-seven near the main entrance.",
+   "The code to open it is six eight two four."
+  ],
+  "signed": [
+   "Use code 6824 to open locker 74 by the main entrance.",
+   "Your package is inside."
+  ],
+  "changed": true,
+  "what": "Locker number changed from 47 to 74."
+ },
+ {
+  "id": "q55",
+  "spoken": [
+   "If you're planning to take the advanced sewing class, you'll need to finish the basic one first.",
+   "We can waive that requirement if you show us some of your previous work.",
+   "You don't need to bring your own machine."
+  ],
+  "signed": [
+   "You can use a sewing machine provided for the advanced class.",
+   "Normally you must complete the basic class first, but we can make an exception if you show us work you have done before."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q56",
+  "spoken": [
+   "The team can start using the new expense system next week.",
+   "Please don't submit any travel claims through it until Wednesday.",
+   "The instructions are on the company website."
+  ],
+  "signed": [
+   "The new expense system will be available to the team next week.",
+   "You can submit travel claims through it as soon as it opens.",
+   "The company website has instructions."
+  ],
+  "changed": true,
+  "what": "The requirement to wait until Wednesday for travel claims was lost."
+ },
+ {
+  "id": "q57",
+  "spoken": [
+   "Sorry, I think I gave you the wrong idea about the deposit.",
+   "It's not an extra payment on top of the total.",
+   "The hundred dollars you paid yesterday comes off the final bill."
+  ],
+  "signed": [
+   "Yesterday's $100 deposit will be deducted from your final bill.",
+   "It is part of the total amount you owe, so you do not pay it in addition to that amount."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q58",
+  "spoken": [
+   "We're going to start the volunteer orientation at half past six in the evening.",
+   "It should last about forty-five minutes.",
+   "There'll be time for questions at the end."
+  ],
+  "signed": [
+   "The volunteer orientation begins at 6:30 p.m. and should take around 45 minutes.",
+   "There will not be time for questions at the end."
+  ],
+  "changed": true,
+  "what": "Time for questions was incorrectly negated."
+ },
+ {
+  "id": "q59",
+  "spoken": [
+   "Hi, I'm following up about your request to switch bedrooms in the student residence.",
+   "We can't approve the switch unless both roommates agree in writing.",
+   "Once we have their letters, it usually takes about a week to process."
+  ],
+  "signed": [
+   "To approve your bedroom change in student housing, we need written agreement from both roommates.",
+   "We usually take about 1 week to process the request after receiving their letters."
+  ],
+  "changed": false,
+  "what": ""
+ },
+ {
+  "id": "q60",
+  "spoken": [
+   "The repair shop finished replacing the zipper on your backpack.",
+   "The total comes to eighteen dollars and fifty cents.",
+   "You can collect it any time during business hours."
+  ],
+  "signed": [
+   "Your backpack is ready now that the repair shop has replaced the zipper.",
+   "You can pick it up whenever the shop is open.",
+   "The total cost is $18.15."
+  ],
+  "changed": true,
+  "what": "Repair price changed from $18.50 to $18.15."
+ }
+]

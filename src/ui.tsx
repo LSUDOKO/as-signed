@@ -1,33 +1,20 @@
-import { useEffect, useId, useRef, type ReactNode, type SVGProps } from "react";
+import { useEffect, useRef, type ReactNode, type SVGProps } from "react";
 import { acceptTerms, askTermsWith } from "./api";
 
 /** The mark: two lines run together, then one of them parts. */
-export function Mark({ busy, ...p }: SVGProps<SVGSVGElement> & { busy?: boolean }) {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" {...p}>
-      <defs>
-        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="56">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset=".45" stopColor="#dfe4f2" />
-          <stop offset=".62" stopColor="#8c94ad" />
-          <stop offset="1" stopColor="#f3f5fb" />
-        </linearGradient>
-      </defs>
-      <g stroke={`url(#${id})`} strokeWidth="7" strokeLinecap="round">
-        <path className={busy ? "b1" : undefined} d="M5 27h17c10 0 11-13 21-13h16" />
-        <path className={busy ? "b2" : undefined} d="M5 41h54" />
-      </g>
-    </svg>
-  );
-}
+export const Mark = ({ busy, ...p }: SVGProps<SVGSVGElement> & { busy?: boolean }) => (
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" aria-hidden="true" {...p}>
+    <path className={busy ? "b1" : undefined} d="M5 27h17c10 0 11-13 21-13h16" />
+    <path className={busy ? "b2" : undefined} d="M5 43h54" />
+  </svg>
+);
 
 /** The mark as a sign between two texts: together when they agree, parted when they do not. */
 export const Join = ({ apart }: { apart: boolean }) => (
   <svg viewBox="0 0 34 34" fill="none" role="img" aria-label={apart ? "is different from" : "matches"}>
-    <g strokeWidth="4" strokeLinecap="round">
-      <path stroke={apart ? "#a9b9ff" : "#eef1f8"} d={apart ? "M3 14h8c6 0 6-9 12-9h8" : "M4 13h26"} />
-      <path stroke={apart ? "#ffb27a" : "#eef1f8"} d={apart ? "M3 21h8c6 0 6 9 12 9h8" : "M4 21h26"} />
+    <g stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+      <path d={apart ? "M3 14h8c6 0 6-9 12-9h8" : "M4 13h26"} />
+      <path d={apart ? "M3 21h8c6 0 6 9 12 9h8" : "M4 21h26"} />
     </g>
   </svg>
 );
@@ -38,6 +25,7 @@ const PATHS = {
   mic: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
   live: "M12 12h.01M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8",
   play: "M7 4l13 8-13 8z",
+  pause: "M8 5v14M16 5v14",
   check: "M4 12l5 5L20 6",
   cross: "M6 6l12 12M18 6L6 18",
   alert: "M12 4l9 16H3zM12 10v4M12 17h.01",
@@ -61,7 +49,7 @@ export const Bar = ({ children }: { children?: ReactNode }) => (
   <header className="bar">
     <a className="brand" href="/" aria-label="As Signed, home">
       <Mark />
-      <span className="chrome">as signed</span>
+      <span>as signed</span>
     </a>
     <nav aria-label="Main">{children}</nav>
   </header>
@@ -71,7 +59,7 @@ export const Bar = ({ children }: { children?: ReactNode }) => (
 export const InAsl = ({ clip, label }: { clip: "about" | "result" | "consent" | "points"; label: string }) => (
   <details className="asl">
     <summary className="btn quiet"><Icon name="hands" /> {label}</summary>
-    <video src={`/asl/${clip}.mp4`} controls muted playsInline loop preload="none" style={{ borderRadius: 16, marginTop: 12, maxHeight: 320 }} />
+    <video src={`/asl/${clip}.mp4`} controls muted playsInline loop preload="none" />
     <p className="note">Signed by an avatar made with Sign-Speak, not by a person.</p>
   </details>
 );
@@ -87,7 +75,7 @@ export function Terms() {
   const say = (yes: boolean) => { if (yes) acceptTerms(); answer.current?.(yes); answer.current = undefined; box.current?.close(); };
   return (
     <dialog ref={box} className="ask" aria-labelledby="terms-title" onClose={() => say(false)}>
-      <div className="glass panel">
+      <div className="panel">
         <h2 id="terms-title">Before Sign-Speak reads anything</h2>
         <p>As Signed sends video, sound and text to Sign-Speak. Its terms let it keep them and use them to improve its AI.</p>
         <p>Please read the <a href="https://www.sign-speak.com/legal/customer" target="_blank" rel="noreferrer">End User License Agreement</a> and the <a href="https://www.sign-speak.com/legal/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</p>

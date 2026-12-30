@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { Line, Seg } from "../../shared/types";
-import { compareSides } from "../api";
+import { createPortal } from "react-dom";
+import { joined } from "../../shared/compare";
+import type { Line, Seg, Way } from "../../shared/types";
+import { compareSides, toAsl } from "../api";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
-import { why } from "./Lines";
-import { LAG, openLive, ready } from "./live";
-import { Points } from "./Result";
+import { RoomCard, why } from "./Lines";
+import { LAG, LAG_ASL, openLive, ready } from "./live";
+import { askFor, Points } from "./Result";
 import { recording } from "./webm";
+
+export type Source = "camera" | "tab";
+type Floating = { requestWindow(o: { width: number; height: number }): Promise<Window> };
+const floating = (window as { documentPictureInPicture?: Floating }).documentPictureInPicture;
 
 const ENDED: Record<string, string> = {
   hung_up: "The live session reached its 3 minute limit.",
@@ -15,16 +21,39 @@ const ENDED: Record<string, string> = {
   network: "The connection was lost.",
 };
 
-/** Eyes stay on the interpreter. The edge of the screen changes only when a line needs a check. */
-export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (recording: Blob) => void; onExit: () => void }) {
+const VIDEO = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
+async function capture(way: Way, source: Source): Promise<MediaStream> {
+  if (source === "camera") return navigator.mediaDevices.getUserMedia({ video: { ...VIDEO, facingMode: way === "to-asl" ? "environment" : "user" }, audio: true });
+  const options = { video: { width: { max: 960 }, height: { max: 720 }, frameRate: { ideal: 30 }, displaySurface: "browser" }, audio: true, monitorTypeSurfaces: "exclude", selfBrowserSurface: "exclude" };
+  const stream = await navigator.mediaDevices.getDisplayMedia(options as DisplayMediaStreamOptions).catch(() => { throw new Error("No call was shared. Go back and choose the tab with your call."); });
+  // One tab only. A whole screen or window could show private things, so it is refused before anything is sent.
+  if (stream.getVideoTracks()[0]?.getSettings().displaySurface !== "browser") {
+    stream.getTracks().forEach((t) => t.stop());
+    throw new Error("That was a whole screen or window, so we sent nothing. Go back and choose only the tab with your call.");
+  }
+  // Browsers treat a shared tab like slides and drop frames to keep it sharp. Signing needs the frames.
+  stream.getVideoTracks()[0]!.contentHint = "motion";
+  if (stream.getAudioTracks().length) return stream;
+  stream.getTracks().forEach((t) => t.stop());
+  throw new Error("The tab came without its sound. Go back, choose the tab again and turn on “Also share tab audio”.");
+}
+
+/** Eyes stay on the person signing. The whole screen changes only when a line needs a check. */
+export function Live({ way, source, points, onEnd, onExit }: { way: Way; source: Source; points: string[]; onEnd: (recording: Blob) => void; onExit: () => void }) {
+  const asl = way === "to-asl";
   const view = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<"start" | "queue" | "on" | "off">("start");
-  const [note, setNote] = useState("Opening the camera");
+  const [note, setNote] = useState(source === "tab" ? "Choose the tab with your call" : "Opening the camera");
   const [signing, setSigning] = useState(false);
   const [partial, setPartial] = useState({ signed: "", voiced: "" });
   const [voiced, setVoiced] = useState<Seg[]>([]);
   const [alerts, setAlerts] = useState<Line[]>([]);
   const alert = alerts[0];
+  const [avatar, setAvatar] = useState<{ of?: Line; url?: string; bad?: string }>({});
+  const [asking, setAsking] = useState<Line | null>(null);
+  const [copied, setCopied] = useState<Line | null>(null);
+  const [unseen, setUnseen] = useState(false);
+  const [pip, setPip] = useState<Window | null>(null);
   const all = useRef({ signed: [] as Seg[], voiced: [] as Seg[] });
   const shown = useRef(new Set<string>());
   const stop = useRef<() => void>(onExit);
@@ -39,8 +68,27 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
     let checking = false;
     let began = 0;
 
+    const raise = (line: Line) => { setAlerts((a) => [...a, line]); navigator.vibrate?.([200, 100, 200]); };
+    /** What was said aloud is judged once, after the interpreter has had time to sign it. */
+    const checkSpeech = async () => {
+      const now = Date.now() / 1000;
+      const key = (s: Seg) => s.id + s.text;
+      const due = joined(all.current.voiced).filter((s) => now - s.end > LAG_ASL && !shown.current.has(key(s))).slice(-6);
+      if (checking || !due.length) return;
+      // Nobody signing in the picture is a camera problem, not a missing fact.
+      setUnseen(!all.current.signed.length);
+      if (!all.current.signed.length) return;
+      checking = true;
+      const r = await compareSides(all.current.signed.slice(-12), due, way);
+      checking = false;
+      if (gone) return;
+      setTrouble(!r.ok);
+      if (!r.ok) return;
+      due.forEach((s) => shown.current.add(key(s)));
+      r.lines.filter((l) => l.kind !== "same").forEach(raise);
+    };
     let heard = -1;
-    const check = async () => {
+    const checkSigning = async () => {
       const now = Date.now() / 1000;
       const open = all.current.signed.filter((s) => !shown.current.has(s.id)).slice(-6);
       // Ask again only when something new was said, or when a line has waited long enough.
@@ -59,15 +107,15 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
         if (next.includes("wait")) continue;
         shown.current.add(s.id);
         const at = next.indexOf("show");
-        if (at >= 0) { setAlerts((a) => [...a, lines[at]!]); navigator.vibrate?.([200, 100, 200]); }
+        if (at >= 0) raise(lines[at]!);
       }
     };
-    const timer = setInterval(check, 2000);
+    const timer = setInterval(asl ? checkSpeech : checkSigning, asl ? 1000 : 2000);
 
     void (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: "user" }, audio: true });
-      } catch (e) { setPhase("off"); return setNote(mediaProblem(e)); }
+        stream = await capture(way, source);
+      } catch (e) { setPhase("off"); return setNote(source === "tab" ? (e as Error).message : mediaProblem(e)); }
       if (gone) return stream.getTracks().forEach((t) => t.stop());
       if (view.current) view.current.srcObject = stream;
       setNote("Connecting to Sign-Speak");
@@ -86,8 +134,10 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
         await stopped;
         onEnd(await recording(parts, recorder!.mimeType, lasted));
       };
+      // The browser's own "Stop sharing" button ends the session too.
+      if (source === "tab") stream.getVideoTracks()[0]!.onended = () => stop.current();
       try {
-        hang = await openLive(stream, (e) => {
+        hang = await openLive(stream, way, (e) => {
           if (gone) return;
           if (e.type === "queue") { setPhase("queue"); setNote(e.position ? `You are number ${e.position} in the queue` : "Waiting for a free place"); }
           if (e.type === "on") { setPhase("on"); recorder!.start(1000); began = Date.now(); }
@@ -95,8 +145,9 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
           if (e.type === "partial") setPartial((p) => ({ ...p, [e.side]: e.text }));
           if (e.type === "final") {
             all.current[e.side].push(...e.segs);
-            setPartial((p) => ({ ...p, [e.side]: e.segs.map((s) => s.text).join(" ") || p[e.side] }));
+            if (!asl || e.side === "voiced") setPartial((p) => ({ ...p, [e.side]: e.segs.map((s) => s.text).join(" ") || p[e.side] }));
             if (e.side === "voiced") setVoiced([...all.current.voiced]);
+            else setUnseen(false);
           }
           if (e.type === "end" && e.reason !== "closed") { finish(); setAlerts([]); setPhase("off"); setNote(ENDED[e.reason] ?? "The live session ended."); }
         });
@@ -105,37 +156,74 @@ export function Live({ points, onEnd, onExit }: { points: string[]; onEnd: (reco
     })();
     return () => { gone = true; clearInterval(timer); hang(); stream?.getTracks().forEach((t) => t.stop()); };
   }, []);
+  useEffect(() => () => pip?.close(), [pip]);
 
-  return (
-    <div className={`live ${alert ? "alert" : ""}`}>
-      <div className="edge" />
+  /** A small window that stays on top of the call, so nobody has to leave it. */
+  const float = async () => {
+    const w = await floating!.requestWindow({ width: 440, height: 400 });
+    document.querySelectorAll('style, link[rel="stylesheet"]').forEach((s) => w.document.head.appendChild(s.cloneNode(true)));
+    w.document.documentElement.lang = "en";
+    w.document.title = "As Signed";
+    w.addEventListener("pagehide", () => setPip(null));
+    setPip(w);
+  };
+  const sign = (line: Line) => {
+    setAvatar({ of: line });
+    toAsl(line.voiced).then((url) => setAvatar({ of: line, url }), (e: Error) => setAvatar({ of: line, bad: e.message }));
+  };
+  /** In a room the words go on a card. In a call they go into the chat. */
+  const ask = async (line: Line) => {
+    if (source === "camera") return setAsking(line);
+    await (pip ?? window).navigator.clipboard.writeText(askFor(line)).then(() => setCopied(line), () => setAsking(line));
+  };
+  const next = () => { setAsking(null); setAlerts((a) => a.slice(1)); };
+  const mine = avatar.of === alert ? avatar : {};
+  const head = alert && (asl ? alert.voicedKey || alert.voiced : alert.signedKey || alert.signed);
+
+  const screen = (
+    <div className={`live ${alert ? "alert" : ""} ${pip ? "float" : ""}`}>
       <div className="now">
         {phase !== "on" ? (
-          <><Mark busy={phase !== "off"} style={{ width: 110 }} /><h1 role="status">{note}</h1></>
-        ) : alert ? (
+          <><Mark busy={phase !== "off"} width="110" /><h1 role="status" className="big long">{note}</h1></>
+        ) : alert && head ? (
           <>
-            <p role="alert" style={{ fontSize: "1.5rem" }}>{why(alert)}</p>
-            <p className={`big c-signed ${(alert.signedKey || alert.signed).length > 22 ? "long" : ""}`}>{alert.signedKey || alert.signed}</p>
-            <p className="big long c-voiced">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>
-            <button className="btn warm" onClick={() => setAlerts((a) => a.slice(1))}><Icon name="check" /> I saw it{alerts.length > 1 ? `, ${alerts.length - 1} more` : ""}</button>
+            <p role="alert" className="lead">{asl ? "Said aloud. We did not see it signed." : why(alert)}</p>
+            <p className={`big ${head.length > 14 ? "long" : ""}`}>{head}</p>
+            {asl ? <p className="lead">“{alert.voiced}”</p> : <p className="big long">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>}
+            {mine.url && <video className="clip" src={mine.url} autoPlay loop muted playsInline aria-label={`An avatar signs: ${alert.voiced}`} />}
+            {mine.bad && <p role="status">{mine.bad}</p>}
+            <div className="row">
+              {asl && <button className="btn main" onClick={() => void ask(alert)}><Icon name="card" /> {copied === alert ? "Copied. Paste it in the call chat" : "Ask again"}</button>}
+              {asl && !mine.url && <button className="btn" disabled={!!mine.of && !mine.bad} onClick={() => sign(alert)}><Icon name="hands" /> {mine.of && !mine.bad ? "Signing it, about 20 seconds" : "See it in ASL"}</button>}
+              <button className={asl ? "btn" : "btn main"} onClick={next}><Icon name="check" /> I saw it{alerts.length > 1 ? `, ${alerts.length - 1} more` : ""}</button>
+            </div>
           </>
         ) : (
           <>
-            <Mark style={{ width: 90 }} />
-            <h1 className="big" style={{ fontSize: "clamp(2.4rem, 7vw, 6rem)" }}>{signing ? "Reading your signing" : "Watching and listening"}</h1>
+            <h1 className="big long">{asl ? "Keep your eyes on your interpreter" : signing ? "Reading your signing" : "Watching and listening"}</h1>
+            {unseen && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
+            {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
             <div className="caps">
-              <p><small className="c-signed">Signed</small><br />{partial.signed}</p>
-              <p><small className="c-voiced">Voiced</small><br />{partial.voiced}</p>
+              {(asl ? (["voiced", "signed"] as const) : (["signed", "voiced"] as const)).map((side) => (
+                <p key={side}><small>{side === "signed" ? (asl ? "Signed to you" : "Signed") : asl ? "Said aloud" : "Voiced"}</small><br />{partial[side]}</p>
+              ))}
+              {!asl && <Points points={points} voiced={voiced} live />}
             </div>
-            {trouble && <p role="status" className="c-voiced">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
-            <div className="caps"><Points points={points} voiced={voiced} live /></div>
           </>
         )}
       </div>
       <div className="foot">
-        <video ref={view} autoPlay muted playsInline aria-label="Your camera" />
-        <button className="btn main" onClick={() => stop.current()}>{all.current.signed.length || phase === "on" ? "End and review" : "Close"}</button>
+        <button className="btn" onClick={() => stop.current()}>{phase === "on" || all.current.signed.length ? "End and review" : "Close"}</button>
+        {phase === "on" && floating && !pip && <button className="btn" onClick={() => void float().catch(() => {})}>Float over my call</button>}
       </div>
     </div>
+  );
+  return (
+    <>
+      {pip ? createPortal(screen, pip.document.body) : screen}
+      {pip && <div className="live"><div className="now"><h1 className="big long">As Signed is floating over your call</h1><button className="btn main" onClick={() => setPip(null)}>Bring it back here</button></div></div>}
+      <video ref={view} className={`me ${asl ? "" : "mirror"}`} autoPlay muted playsInline aria-label={source === "tab" ? "The call we are watching" : "Your camera"} />
+      {asking && <RoomCard text={askFor(asking)} title="From the person who is Deaf:" onClose={next} />}
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import type { Compared, Seg } from "../shared/types";
+import type { Compared, Seg, Way } from "../shared/types";
 
 export type Side = { status: string; model: string; confidence: number | null; segments: Seg[]; error: string | null };
 export type Session = {
@@ -8,6 +8,8 @@ export type Session = {
   /** An avatar signed this, not a person. */
   avatar: boolean;
   scene: string;
+  /** Which side the interpreter was working towards. */
+  way: Way;
   signed: Side;
   voiced: Side;
   compared: Compared;
@@ -39,8 +41,8 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const getSample = async (id: string): Promise<Sample> => (await call(`/samples/${id}.json`)).json();
 /** A failed comparison must not lose a finished reading, so it comes back as an answer and both sides are still shown. */
-export const compareSides = (signed: Seg[], voiced: Seg[]): Promise<Compared> =>
-  post("/api/compare", { signed, voiced }).then((r) => r.json() as Promise<Compared>).catch((e: Error) => ({ ok: false, reason: e.message }));
+export const compareSides = (signed: Seg[], voiced: Seg[], way: Way = "to-voice"): Promise<Compared> =>
+  post("/api/compare", { signed, voiced, way }).then((r) => r.json() as Promise<Compared>).catch((e: Error) => ({ ok: false, reason: e.message }));
 
 /** Upload one recording and wait until the wanted sides have been read. */
 export async function read(file: Blob, want: "both" | "signed" | "voiced", hint: string): Promise<{ signed: Side | null; voiced: Side | null }> {

@@ -103,6 +103,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     if (want !== "voiced") await credit();
     const hint = url.searchParams.get("hint")?.slice(0, 200) || undefined;
     const file = await upload(req, key);
+    await env.CALL.get(env.CALL.idFromName(file)).forget(file);
     const start = async (path: string, model: string) => ((await (await api(key, "POST", path, { model, input: { file_id: file }, hint })).json()) as Job).id;
     const [signed, voiced] = await Promise.all([
       want !== "voiced" ? start("/sign/translations", want === "signed" ? "iris.5.glance" : "iris.5.gaze") : null,
@@ -125,7 +126,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (at === "POST /api/compare") {
     await take("compare");
     const b = await body();
-    return Response.json(await compare(segs(b.signed, "Signed text"), segs(b.voiced, "Voiced text"), chatWith(env)));
+    return Response.json(await compare(segs(b.signed, "Signed text"), segs(b.voiced, "Voiced text"), chatWith(env), b.way === "to-asl" ? "to-asl" : "to-voice"));
   }
 
   // An avatar signs a piece of English. A solid background makes the video about forty times smaller.
@@ -159,7 +160,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     await credit();
     await take("live");
     const call = crypto.randomUUID();
-    return Response.json({ call, iceServers: await env.CALL.get(env.CALL.idFromName(call)).open() });
+    return Response.json({ call, iceServers: await env.CALL.get(env.CALL.idFromName(call)).open(url.searchParams.get("way") === "to-asl" ? "to-asl" : "to-voice") });
   }
   const live = url.pathname.match(/^\/api\/live\/([0-9a-f-]{36})$/)?.[1];
   if (live) {

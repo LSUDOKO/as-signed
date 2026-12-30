@@ -4,7 +4,7 @@ A conversation through an interpreter can be about health, work or the law. So t
 
 | What | Where it goes | How long |
 | --- | --- | --- |
-| Your recording | From your browser through our Worker to Sign-Speak, to be read | We delete the upload when both sides have been read. If you close the page before that, it stays with Sign-Speak until it expires there |
+| Your recording | From your browser through our Worker to Sign-Speak, to be read | We delete the upload when both sides have been read. If you close the page before that, our Worker deletes it after 15 minutes |
 | The text read from it | Sign-Speak keeps the result of each job | 30 days, by their rules |
 | Anything sent to Sign-Speak | Their [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve their AI | By their rules |
 | The two texts, to compare them | Sarvam, or Cloudflare Workers AI if Sarvam is busy | By their own rules |
