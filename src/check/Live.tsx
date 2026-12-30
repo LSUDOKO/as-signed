@@ -5,6 +5,7 @@ import type { Line, Seg, Way } from "../../shared/types";
 import { compareSides, toAsl } from "../api";
 import { phone, stayAwake } from "../phone";
 import { BLANK, Icon, Mark } from "../ui";
+import { tell } from "../watch";
 import { mediaProblem } from "./Capture";
 import { RoomCard, why } from "./Lines";
 import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
@@ -90,6 +91,8 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
   /** Until when the picture was too weak to judge anything. An interpreter signs a few seconds behind, so it lasts a little longer. */
   const weakUntil = useRef(0);
   const [weak, setWeak] = useState(false);
+  /** False when a linked watch is not listening. */
+  const [wrist, setWrist] = useState(true);
 
   useEffect(() => {
     let gone = false;
@@ -219,6 +222,24 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
     return () => { gone = true; clearInterval(timer); hang(); stream?.getTracks().forEach((t) => t.stop()); };
   }, []);
   useEffect(() => { if (phase === "on") return stayAwake(); }, [phase]);
+  // A linked watch always shows what this screen shows.
+  useEffect(() => {
+    const word = phase !== "on" ? null : alert ? { about: asl ? "Said aloud. We did not see it signed." : why(alert), title: headOf(alert, asl), text: asl ? `“${alert.voiced}”` : alert.voicedKey || alert.voiced || "Not voiced yet" }
+      : weak ? { about: "We raise nothing for now.", title: "Weak connection", text: "We cannot see the signing well enough." }
+      : { quiet: true, about: "Live now", title: asl ? "Eyes on your interpreter" : "Watching and listening", text: "This watch buzzes when we catch something. We can miss things." };
+    const say = () => void tell(word).then(setWrist);
+    say();
+    if (!word) return;
+    // Repeated, so that the watch knows we are still here, and we know that the watch is.
+    const again = setInterval(say, 20_000);
+    return () => clearInterval(again);
+  }, [phase, alert, weak]);
+  // Without this, a watch would look as if we were still watching after the page is closed.
+  useEffect(() => {
+    const end = () => void tell(null);
+    addEventListener("pagehide", end);
+    return () => { removeEventListener("pagehide", end); end(); };
+  }, []);
   useEffect(() => () => pip?.close(), [pip]);
 
   /** A small window that stays on top of the call, so nobody has to leave it. */
@@ -268,6 +289,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
             {weak && <p role="status" className="lead">{WEAK} The recording is checked again when you end.</p>}
             {unseen && !weak && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
             {unheard && !weak && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
+            {!wrist && <p role="status">Your watch is not listening. Open As Signed on it. If it shows a code, link it again before the next session.</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
             {maybe && !weak && <p role="status" className="lead">Said aloud: “{maybe.voiced}” We read “{readAs(maybe)}”, but we often misread this one. <button className="btn" onClick={() => setMaybe(null)}>I saw it</button></p>}
             {asl && !weak && !maybe && !unseen && !trouble && <p>A quiet screen is not a promise. We miss some things, so ask when you are not sure.</p>}

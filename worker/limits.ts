@@ -9,6 +9,7 @@ export const LIMITS = {
   say: { each: 40, all: 400 },
   compare: { each: 400, all: 6000 },
   live: { each: 6, all: 80 },
+  watch: { each: 400, all: 6000 },
 } as const;
 export type Meterable = keyof typeof LIMITS;
 

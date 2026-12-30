@@ -7,3 +7,4 @@ dist
 .jury
 test-results
 playwright-report
+/out
