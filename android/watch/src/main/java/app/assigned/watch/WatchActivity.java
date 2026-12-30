@@ -124,6 +124,7 @@ public class WatchActivity extends Activity {
 
     private void listen() {
         boolean lost = false;
+        int failed = 0;
         while (listener == Thread.currentThread()) {
             try {
                 if (code == null) {
@@ -136,6 +137,7 @@ public class WatchActivity extends Activity {
                 if (lost && after == 0) ui(() -> quiet("Open As Signed, press Go live, and type", code, "under “Show alerts on a watch too”"));
                 lost = false;
                 JSONObject news = ask("GET", "/api/watch/" + code + "?after=" + after);
+                failed = 0;
                 long seq = news.getLong("seq");
                 if (seq == after) continue;
                 after = seq;
@@ -144,6 +146,8 @@ public class WatchActivity extends Activity {
             } catch (Ended e) {
                 code = null;
             } catch (IOException | JSONException e) {
+                // Networks cut a request that waits. That is normal, so the first time it only asks again.
+                if (++failed == 1) continue;
                 lost = true;
                 after = Math.min(after, 1); // Ask for the current word again, whatever it is.
                 ui(() -> quiet("No connection. Trying again.", "", "Nothing can reach this watch now."));
@@ -160,7 +164,7 @@ public class WatchActivity extends Activity {
         try {
             c.setRequestMethod(method);
             c.setConnectTimeout(10_000);
-            c.setReadTimeout(40_000); // The server answers after 25 seconds at the latest.
+            c.setReadTimeout(40_000); // The server answers after 15 seconds at the latest.
             if (key != null) c.setRequestProperty("x-watch-key", key);
             int status = c.getResponseCode();
             if (status == 404) throw new Ended();

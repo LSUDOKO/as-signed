@@ -6,8 +6,8 @@ const LETTERS = "ACDEFHJKLMNPQRTUVWXY3479";
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => LETTERS[b % LETTERS.length]).join("");
 
 const HOURS = 4;
-/** How long one request waits for news. Shorter than the time after which a network drops a silent connection. */
-export const WAIT = 25_000;
+/** How long one request waits for news. Some networks cut a silent connection after 20 seconds. */
+export const WAIT = 15_000;
 
 /**
  * One watch. Whoever knows the code can send to it, and only the watch, with its own secret, can read.

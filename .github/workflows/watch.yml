@@ -39,7 +39,7 @@ jobs:
           adb shell svc wifi enable; adb shell cmd wifi connect-network AndroidWifi open || true
           online || { echo "no Wi-Fi, trying mobile data"; adb shell svc data enable; online; } || {
             echo "no network, using the runner's"; adb shell dumpsys connectivity | head -40; adb shell cmd wifi status
-            pip install -q proxy.py; nohup proxy --port 3128 > proxy.log 2>&1 & sleep 5
+            pip install -q proxy.py; nohup proxy --port 3128 --timeout 60 > proxy.log 2>&1 & sleep 5
             adb reverse tcp:3128 tcp:3128; adb shell settings put global http_proxy localhost:3128; }
           adb install android/watch/build/outputs/apk/release/watch-release.apk
           adb shell am start -W -n app.assigned.watch/.WatchActivity
