@@ -1,0 +1,21 @@
+{
+  "file": "eval/asl-blind-2.json",
+  "date": "2026-12-30",
+  "caught": 24,
+  "ofChanged": 30,
+  "falseAlarms": 2,
+  "ofFaithful": 30,
+  "noAnswer": 0,
+  "missedIds": [
+    "q04",
+    "q20",
+    "q26",
+    "q30",
+    "q34",
+    "q58"
+  ],
+  "falseAlarmIds": [
+    "q53",
+    "q55"
+  ]
+}
