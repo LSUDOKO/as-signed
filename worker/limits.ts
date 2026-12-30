@@ -3,11 +3,11 @@ import { api } from "./signspeak";
 
 /** What one visitor and all visitors together may use in a day. The credit is finite and the site is open. */
 export const LIMITS = {
-  read: { each: 40, all: 500 },
+  read: { each: 15, all: 500 },
   sign: { each: 40, all: 300 },
   say: { each: 40, all: 400 },
   compare: { each: 400, all: 6000 },
-  live: { each: 10, all: 80 },
+  live: { each: 3, all: 80 },
 } as const;
 export type Meterable = keyof typeof LIMITS;
 
