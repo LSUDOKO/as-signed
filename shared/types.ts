@@ -33,5 +33,5 @@ export type Way = "to-voice" | "to-asl";
 
 export type Chat = (system: string, user: string) => Promise<string>;
 
-/** What an alert says on a watch. */
-export type Word = { about: string; title: string; text: string };
+/** What the watch shows. A quiet one stays dark and does not buzz. */
+export type Word = { about: string; title: string; text: string; quiet?: boolean };

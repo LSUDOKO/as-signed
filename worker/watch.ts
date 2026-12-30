@@ -42,7 +42,7 @@ export class Watch extends DurableObject<Env> {
     return { seq: this.seq, word: this.word };
   }
 
-  /** Null takes the word off the watch. Answers whether the watch is listening, or null when no watch has this code. */
+  /** Null means that no session runs. Answers whether the watch is listening, or null when no watch has this code. */
   async send(word: Word | null): Promise<boolean | null> {
     if (!(await this.ctx.storage.get("key"))) return null;
     // Between two requests a watch is away for a moment.

@@ -224,12 +224,17 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
   useEffect(() => { if (phase === "on") return stayAwake(); }, [phase]);
   // A linked watch always shows what this screen shows.
   useEffect(() => {
-    if (phase === "start" || phase === "queue") return;
-    const word = alert ? { about: asl ? "Said aloud. We did not see it signed." : why(alert), title: headOf(alert, asl), text: asl ? `“${alert.voiced}”` : alert.voicedKey || alert.voiced || "Not voiced yet" }
-      : weak ? { about: "We raise nothing for now.", title: "Weak connection", text: "We cannot see the signing well enough." } : null;
+    const word = phase !== "on" ? null : alert ? { about: asl ? "Said aloud. We did not see it signed." : why(alert), title: headOf(alert, asl), text: asl ? `“${alert.voiced}”` : alert.voicedKey || alert.voiced || "Not voiced yet" }
+      : weak ? { about: "We raise nothing for now.", title: "Weak connection", text: "We cannot see the signing well enough." }
+      : { quiet: true, about: "Live now", title: asl ? "Eyes on your interpreter" : "Watching and listening", text: "This watch buzzes when we catch something. We can miss things." };
     void tell(word).then(setWrist);
   }, [phase, alert, weak]);
-  useEffect(() => () => void tell(null), []);
+  // Without this, a watch would look as if we were still watching after the page is closed.
+  useEffect(() => {
+    const end = () => void tell(null);
+    addEventListener("pagehide", end);
+    return () => { removeEventListener("pagehide", end); end(); };
+  }, []);
   useEffect(() => () => pip?.close(), [pip]);
 
   /** A small window that stays on top of the call, so nobody has to leave it. */

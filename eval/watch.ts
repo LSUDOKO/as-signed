@@ -30,8 +30,10 @@ await wait(3000);
 
 if (process.argv.includes("--word")) {
   const word = { about: "Said aloud. We did not see it signed.", title: "Thursday", text: "“The team meeting moves to Thursday at ten.”" };
+  const live = { quiet: true, about: "Live now", title: "Eyes on your interpreter", text: "This watch buzzes when we catch something. We can miss things." };
   const send = (w: unknown) => fetch(`${base}/api/watch/${code}`, { method: "POST", body: JSON.stringify({ word: w }) }).then((r) => r.json());
-  mark(JSON.stringify(await send(null))); await wait(3000); await shot("watch-2-quiet");
+  mark(JSON.stringify(await send(null))); await wait(2500); await shot("watch-2-linked");
+  mark(JSON.stringify(await send(live))); await wait(2500); await shot("watch-2-quiet");
   mark(JSON.stringify(await send(word))); await wait(3000); await shot("watch-3-alert");
   await $`adb shell input tap 227 227`; await wait(2000); await shot("watch-4-seen");
 } else {
@@ -56,12 +58,14 @@ if (process.argv.includes("--word")) {
   await page.getByText("Your watch is linked.").waitFor();
   mark("linked");
   await wait(1500);
-  await shot("watch-2-quiet");
+  await shot("watch-2-linked");
   await page.getByRole("checkbox").check();
   await wait(600);
   await page.getByRole("button", { name: "Use the camera" }).click();
   await page.getByRole("heading", { name: "Keep your eyes on your interpreter" }).waitFor({ timeout: 75_000 });
   mark("live");
+  await wait(1000);
+  await shot("watch-2-quiet");
   const alert = page.locator(".live.alert");
   await alert.waitFor({ timeout: 60_000 }).catch(() => mark("no alert"));
   if (await alert.isVisible()) {

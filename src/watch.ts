@@ -21,7 +21,7 @@ export async function link(typed: string): Promise<void> {
 }
 
 let last: Promise<unknown> = Promise.resolve();
-/** Shows a word on the linked watch, or takes it off. One after the other, so the newest wins. False when the watch did not get it. */
+/** Shows a word on the linked watch, or null when no session runs. One after the other, so the newest wins. False when the watch did not get it. */
 export function tell(word: Word | null): Promise<boolean> {
   const code = watchCode();
   if (!code) return Promise.resolve(true);

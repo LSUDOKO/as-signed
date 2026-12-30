@@ -21,7 +21,7 @@ import java.util.Scanner;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Shows a code to type on the live page. After that it stays dark, and turns gold when a word was said and not seen signed. */
+/** Shows a code to type on the live page. During a session it stays dark, and turns gold when a word was said and not seen signed. */
 public class WatchActivity extends Activity {
     private static final int NIGHT = Color.rgb(5, 7, 13), INK = Color.rgb(23, 16, 3), CHROME = Color.rgb(238, 241, 251), GOLD = Color.rgb(255, 197, 61);
     /** The same three pulses as on the phone. */
@@ -87,14 +87,19 @@ public class WatchActivity extends Activity {
         show(CHROME, small, big, sentence, "");
     }
 
-    private void watching() { quiet("", "Eyes on your interpreter", "This watch buzzes when something needs you."); }
+    /** No word means that no session runs. Saying so matters: a dark watch must not look like "nothing was missed". */
+    private void news(JSONObject word) {
+        if (word == null) quiet("Linked", "Not live", "Go live on the page. Then alerts come here.");
+        else if (word.optBoolean("quiet")) quiet(word.optString("about"), word.optString("title"), word.optString("text"));
+        else alert(word);
+    }
 
     private void alert(JSONObject word) {
         GradientDrawable gold = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] { Color.rgb(255, 222, 128), GOLD, Color.rgb(247, 176, 36) });
         face.setBackground(gold);
         show(INK, word.optString("about"), word.optString("title"), word.optString("text"), "Tap when you saw it");
         // The page keeps its own copy, so a tap here only clears the watch.
-        face.setOnClickListener(v -> watching());
+        face.setOnClickListener(v -> quiet("", "Seen", "The page keeps it until you press “I saw it” there."));
         // As an alarm, so that a silenced watch still buzzes.
         getSystemService(Vibrator.class).vibrate(VibrationEffect.createWaveform(PULSES, -1),
             new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
@@ -128,14 +133,14 @@ public class WatchActivity extends Activity {
                     code = made.getString("code");
                     lost = true;
                 }
-                if (lost && after == 0) ui(() -> quiet("Type this code on the live page", code, "as-signed.adoranto737.workers.dev"));
+                if (lost && after == 0) ui(() -> quiet("Open As Signed, press Go live, and type", code, "under “Show alerts on a watch too”"));
                 lost = false;
                 JSONObject news = ask("GET", "/api/watch/" + code + "?after=" + after);
                 long seq = news.getLong("seq");
                 if (seq == after) continue;
                 after = seq;
                 JSONObject word = news.optJSONObject("word");
-                ui(() -> { if (word != null) alert(word); else watching(); });
+                ui(() -> news(word));
             } catch (Ended e) {
                 code = null;
             } catch (IOException | JSONException e) {

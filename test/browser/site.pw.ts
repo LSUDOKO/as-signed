@@ -97,7 +97,10 @@ test("live: a linked watch gets the word, and loses it when it was seen", async 
   await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The team meeting moves to Thursday at ten." });
   await expect(page.locator(".live .big")).toHaveText("Thursday", { timeout: 20_000 });
   await page.getByRole("button", { name: "I saw it" }).click();
-  await expect.poll(() => sent.map((w) => (w as { title: string } | null)?.title ?? null)).toEqual([null, null, "Thursday", null]);
+  // Closing the page must not leave a watch that looks as if we were still watching.
+  await expect.poll(() => sent.map((w) => (w as { title: string } | null)?.title ?? null)).toEqual([null, null, "Eyes on your interpreter", "Thursday", "Eyes on your interpreter"]);
+  await page.evaluate(() => dispatchEvent(new Event("pagehide")));
+  await expect.poll(() => sent.at(-1)).toBeNull();
 });
 
 test("the card to show the room opens without the keyboard", async ({ page }) => {

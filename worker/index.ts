@@ -195,7 +195,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (code && req.method === "POST") {
     await take("watch");
     const { word } = await body() as { word?: Record<string, unknown> | null };
-    const heard = await watch(code).send(word ? { about: text(word.about, 200, "About"), title: text(word.title, 200, "Title"), text: text(word.text, 600, "Text") } : null);
+    const heard = await watch(code).send(word ? { about: text(word.about, 200, "About"), title: text(word.title, 200, "Title"), text: text(word.text, 600, "Text"), ...(word.quiet === true && { quiet: true }) } : null);
     if (heard === null) throw new Refused(404, "No watch shows this code. Check the letters, or open the watch app again.");
     return Response.json({ listening: heard });
   }
