@@ -37,11 +37,11 @@ These are typed texts, so they measure the comparison alone. No interpreter has 
 
 ### Live, with IRIS 5
 
-A script opens the real page in a browser. The meeting clip is its camera and a spoken track is its microphone. Both loop, so a session starts in the middle of a conversation. It watches for 36 seconds and keeps every event ([`eval/live.ts`](../eval/live.ts), [`eval/live/`](../eval/live)). These eight ran one after another on 30 December 2026 with the version that is live now. The picture that was really sent stayed at 640 x 480 in all of them:
+A script opens the real page in a browser. The meeting clip is its camera and a spoken track is its microphone. Both loop, so a session starts in the middle of a conversation. It watches for 36 seconds and keeps what IRIS 5 and speech-to-text returned, the alerts and the size of the picture ([`eval/live.ts`](../eval/live.ts), [`eval/live/`](../eval/live)). These twelve ran one after another on 30 December 2026. The picture that was really sent stayed at 640 x 480 in all of them:
 
 | Session | Frames per second | What the screen did |
 | --- | --- | --- |
-| Left out 1 | 30 | "Thursday" raised, 11 seconds after it was said. Nothing else |
+| Left out 1 | 30 | "Thursday" raised, 11 seconds after it was said. Nothing else. In the round before, speech-to-text heard "The team meeting moved **again**", so the day never reached the comparison |
 | Left out 2 | 30 | "Thursday" raised after 11 seconds. Nothing else |
 | Left out 3 | 29 | "Thursday" raised after 10 seconds. The second time it was said, 13 seconds before the end, it was **not raised**. The connection dipped at that moment, so the page most likely held back |
 | Left out 4 | 30 | "Thursday" raised in both rounds, after 10 and 11 seconds. Nothing else |
@@ -49,8 +49,12 @@ A script opens the real page in a browser. The meeting clip is its camera and a 
 | Faithful 2 | 30 | Quiet |
 | Faithful 3 | 12 | Quiet, but on a poor connection. It says little about the reading |
 | Faithful 4 | 24, with dips to 3 | "Weak connection" for much of the time, and nothing raised |
+| Left out 5 | 24, with dips to 6 | "Thursday" raised after 10 seconds. Then "Weak connection" |
+| Faithful 5 | 16, with dips to 2 | **One false alarm:** "10". The connection failed while the comparison was running, so the signing had been cut short. We fixed this: the page now checks the connection again before it raises anything, and a test covers it |
+| Faithful 6 | 10, with dips to 2 | "Weak connection" for most of the time, and nothing raised |
+| Left out 6 | 7, with dips to 2 | "Weak connection" from the fifth second on, so "Thursday" was not judged |
 
-So the left-out day was raised in **4 of 4** sessions, and in 5 of the 6 times it was said with enough time left to judge it. There were **no false alarms**. Two of the four faithful sessions had a poor connection, so only two really tested for false alarms. We changed the rules after watching this same clip, so this shows that the fixes work here and not how often it would be right with other people. It is one clip with one avatar on one connection from India. It does not give a rate. No real meeting has been tried.
+So the left-out day was raised in **5 of 6** sessions, and the sixth had no usable connection. There was **1 false alarm** in the twelve sessions. The faithful sessions say less than we would like: only two of the six had a good connection from start to end. Sessions 5 and 6 ran after we had also limited how far back signing counts, and session 6 after the fix for the false alarm. Once, in Left out 1, speech-to-text missed the word itself. We changed the rules after watching this same clip, so this shows that the fixes work here and not how often it would be right with other people. It is one clip with one avatar on one connection from India. It does not give a rate. No real meeting has been tried.
 
 **What the sessions before taught us.** The first seven ([`eval/live/before/`](../eval/live/before)) went badly. Four raised one to three false alarms each, one stayed quiet, and two raised nothing because hardly any reading arrived, so one of those missed "Thursday". Six of the seven ran two or more at a time on one computer, so they are not a fair test of IRIS 5. The one that ran alone showed the cause: the browser had shrunk the picture to 320 x 240 because the connection to Sign-Speak was losing data, and IRIS 5 then read sentences that nobody signed, such as "Thank you for watching this video". So we made the page measure what it really sends and say "Weak connection".
 

@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-5b78ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-96%20unit%20%2B%2016%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-97%20unit%20%2B%2017%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-5b78ff?style=for-the-badge&labelColor=05070d">
 </p>
@@ -33,7 +33,7 @@
 
 **The idea:** most sign language tools step in when there is no interpreter. As Signed is for when there **is** one. It reads the interpreter's signing with IRIS 5, hears the room, compares the two **by meaning**, and speaks up only when a fact went missing. The Deaf person learns it while they can still ask.
 
-**It is measured, and the misses are published.** On 60 unseen sentences it raised **24 of 30** missing facts and **2 of 30** faithful ones by mistake, on the first try. Live sessions with IRIS 5 are recorded event by event, bad ones included. [All results](docs/RESULTS.md)
+**It is measured, and the misses are published.** On 60 unseen sentences it raised **24 of 30** missing facts and **2 of 30** faithful ones by mistake, on the first try. The logs of the live sessions with IRIS 5 are in the repository, bad ones included. [All results](docs/RESULTS.md)
 
 **It works today** in a room through the camera, over a browser tab that you share, on a recording, and as an Android app that buzzes. No account, no camera and no signer needed to try it.
 
@@ -125,7 +125,7 @@ Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those 
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/float.jpg" alt="A small yellow window over a video call: said aloud, we did not see it signed, Thursday"><br><b>In a video call.</b> Share one browser tab. A small window floats over Google Meet, Zoom or Teams. Nothing to install. (Illustration)</td>
+<td width="50%"><img src="docs/images/float.jpg" alt="A small yellow window over a video call: said aloud, we did not see it signed, Thursday"><br><b>In a video call.</b> Share one browser tab. A small window floats over Google Meet, Zoom or Teams. Nothing to install. (Illustration. A real call has not been tested yet)</td>
 <td width="50%"><img src="docs/images/result.jpg" alt="The result screen: the signing video with a timeline of both sides, next to one yellow line to check"><br><b>Record or upload.</b> Lines to check come first. Both sides share one timeline.</td>
 </tr>
 <tr>
@@ -190,7 +190,7 @@ The comparison has three steps, because a language model alone raised too much:
 2. **Settle.** Code reads the numbers, days and months on both sides. "Twelve hundred dollars" equals "$1,200", and "half past six" equals "6:30". A spoken number that is nowhere in the signing we read is raised, unless the second look finds it said another way.
 3. **Read again.** The model reads each remaining line as someone who got only the other side. A reworded line stays raised only when both readings agree.
 
-If the comparison fails, the app shows both sides and claims nothing. A live alert also shows what we read in the signing, because the person watching saw it and can judge better than we can. More in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
+A quiet screen is not a promise: the unseen test missed 6 of 30 changes. The live screen says so all the time, and "What did I miss?" shows the last spoken sentences whether they were raised or not. If the comparison fails, the app shows both sides and claims nothing. A live alert also shows what we read in the signing, because the person watching saw it and can judge better than we can. More in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 ## What we measured
 
@@ -200,7 +200,7 @@ If the comparison fails, the app shows both sides and claims nothing. A live ale
 | Said to you, unseen test: faithful signing raised by mistake | **2 of 30** | An earlier unseen set gave 9 of 30, with 23 of 30 raised. We fixed the cause and then used this new set |
 | Said for you, unseen test: changes it raised | **36, 39, 38 of 40** | Three runs, first try |
 | Said for you, unseen test: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same run |
-| Live IRIS 5, eight recorded sessions with every event kept | The left-out day was raised in **4 of 4** sessions, 10 to 11 seconds after it was said. **No false alarms**. One repeat of the day was missed when the connection dipped | One avatar clip, and we fixed the rules on that same clip, so this is not a rate. Two of the four faithful sessions had a poor connection. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had false alarms, and they are published too |
+| Live IRIS 5, twelve recorded sessions, logs in the repository | The left-out day was raised in **5 of 6** sessions, 10 to 11 seconds after it was said. The sixth had no usable connection, and the page said so. **1 false alarm** in all twelve, when the connection failed in the middle of a comparison. That is fixed, with a test | One avatar clip, and we fixed the rules on that same clip, so this is not a rate. Only two of the six faithful sessions had a good connection all the time. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
 | Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). Everything, live mode included: Chrome on Linux | Live mode on a phone, and a real Google Meet, Zoom or Teams call, are not tested yet |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations**: five pages at phone and computer size, the gold first screen and a live alert | Runs in CI on every change ([`test/browser`](test/browser)). A machine finds only some problems, and it cannot judge text over a gradient |

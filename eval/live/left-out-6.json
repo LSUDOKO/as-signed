@@ -1,0 +1,208 @@
+{
+ "kind": "left-out",
+ "date": "2026-12-30T10:37:58.964Z",
+ "watched": 36.1,
+ "video": {
+  "fps": 6.6,
+  "size": "640x480",
+  "limit": "bandwidth"
+ },
+ "picture": [
+  {
+   "t": 0.1,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 2.2,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 4.5,
+   "height": 480,
+   "fps": 2,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 6.8,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 8.8,
+   "height": 480,
+   "fps": 2,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 10.9,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 13.1,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 15.2,
+   "height": 480,
+   "fps": 7,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 17.5,
+   "height": 480,
+   "fps": 11,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 19.8,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 22.1,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 24.4,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 26.7,
+   "height": 480,
+   "fps": 4,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 28.9,
+   "height": 480,
+   "fps": 8,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 31,
+   "height": 480,
+   "fps": 10,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 33.3,
+   "height": 480,
+   "fps": 4,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 35.6,
+   "height": 480,
+   "fps": 2,
+   "limit": "bandwidth",
+   "said": true
+  }
+ ],
+ "weak": 15,
+ "alerts": [],
+ "quiet": [],
+ "events": [
+  {
+   "t": 10.7,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 0.8,
+   "type": "slr.started"
+  },
+  {
+   "t": 0.8,
+   "type": "asr.transcript.done",
+   "text": "The report."
+  },
+  {
+   "t": 9.7,
+   "type": "asr.transcript.done",
+   "text": "The team meeting moved to Thursday at 10:00."
+  },
+  {
+   "t": 11.4,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 13.8,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 21.9,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 22.4,
+   "type": "asr.transcript.done",
+   "text": "The team meeting moved to Thursday at 10:00."
+  },
+  {
+   "t": 25.2,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 27.4,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 29.6,
+   "type": "slr.transcript.delta",
+   "text": "(I don't know.)"
+  },
+  {
+   "t": 32.6,
+   "type": "slr.transcript.delta",
+   "text": "(I'm not interested in this.)"
+  },
+  {
+   "t": 34,
+   "type": "slr.transcript.delta",
+   "text": "I'm | (looking forward to seeing you in the next video.)"
+  },
+  {
+   "t": 34.1,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  }
+ ]
+}

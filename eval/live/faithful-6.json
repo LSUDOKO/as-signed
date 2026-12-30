@@ -1,0 +1,246 @@
+{
+ "kind": "faithful",
+ "date": "2026-12-30T10:35:41.909Z",
+ "watched": 36,
+ "video": {
+  "fps": 10.1,
+  "size": "640x480",
+  "limit": "bandwidth"
+ },
+ "picture": [
+  {
+   "t": 0.2,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 2.3,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 4.6,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 6.9,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 9.2,
+   "height": 480,
+   "fps": 13,
+   "limit": "bandwidth",
+   "said": false
+  },
+  {
+   "t": 11.5,
+   "height": 480,
+   "fps": 2,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 13.8,
+   "height": 480,
+   "fps": 5,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 16.1,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 18.4,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 20.7,
+   "height": 480,
+   "fps": 4,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 23,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 25.3,
+   "height": 480,
+   "fps": 10,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 27.6,
+   "height": 480,
+   "fps": 9,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 29.9,
+   "height": 480,
+   "fps": 2,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 32.1,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 34.2,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  }
+ ],
+ "weak": 11,
+ "alerts": [],
+ "quiet": [],
+ "events": [
+  {
+   "t": 14.7,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 0.4,
+   "type": "slr.started"
+  },
+  {
+   "t": 2.2,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 4.2,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is at 10."
+  },
+  {
+   "t": 4.3,
+   "type": "slr.transcript.delta",
+   "text": "(Thank you.)"
+  },
+  {
+   "t": 5.1,
+   "type": "slr.transcript.delta",
+   "text": "Thank | (you for coming.)"
+  },
+  {
+   "t": 6.4,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to the team.)"
+  },
+  {
+   "t": 7.8,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | to that team | (meeting.)"
+  },
+  {
+   "t": 12.8,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | to that team | (meeting tomorrow at 10am.)"
+  },
+  {
+   "t": 12.8,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send a note."
+  },
+  {
+   "t": 14.6,
+   "type": "slr.transcript.delta",
+   "text": "to that team | meeting. | (It will be at 10:00.)"
+  },
+  {
+   "t": 16.5,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 17.6,
+   "type": "slr.transcript.delta",
+   "text": "to that team | meeting. | (at 10:00 p.m.)"
+  },
+  {
+   "t": 17.8,
+   "type": "asr.transcript.done",
+   "text": "It's at 10."
+  },
+  {
+   "t": 21.2,
+   "type": "slr.transcript.delta",
+   "text": "to that team | meeting. | (It will be at 10am.)"
+  },
+  {
+   "t": 21.2,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 23.4,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 27.9,
+   "type": "slr.transcript.delta",
+   "text": "to that team | meeting. | (It will be at 10 o'clock.)"
+  },
+  {
+   "t": 29.9,
+   "type": "asr.transcript.done",
+   "text": "Everyone."
+  },
+  {
+   "t": 31.2,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is in."
+  },
+  {
+   "t": 32.6,
+   "type": "slr.transcript.delta",
+   "text": "meeting. | It will be at 10 o'clock if you're | (free.)"
+  },
+  {
+   "t": 34.5,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 35.9,
+   "type": "slr.transcript.delta",
+   "text": "to that team | meeting. | It will be at 10 o'clock if you're"
+  }
+ ]
+}

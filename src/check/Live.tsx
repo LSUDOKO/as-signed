@@ -7,7 +7,7 @@ import { phone, stayAwake } from "../phone";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
 import { RoomCard, why } from "./Lines";
-import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE } from "./live";
+import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
 import { askFor, Points } from "./Result";
 import { recording } from "./webm";
 
@@ -118,12 +118,14 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       if (!all.current.signed.length) return;
       checking = true;
       const open: Seg[] = draft.current ? [{ id: "draft", start: now, end: now, text: draft.current }] : [];
-      const r = await compareSides([...all.current.signed.slice(-12), ...open], due, way);
+      const r = await compareSides([...since(all.current.signed, due), ...open], due, way);
       checking = false;
       if (gone) return;
       setTrouble(!r.ok);
       if (!r.ok) return;
       due.forEach((s) => shown.current.add(key(s)));
+      // The connection can fail while the comparison runs. Then the signing was cut short before we knew it.
+      if (weakUntil.current > Date.now() / 1000) return;
       for (const l of oncePerSentence(r.lines)) if (faint(l)) setMaybe(l); else raise(l);
     };
     let heard = -1;
@@ -143,6 +145,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       if (gone) return;
       setTrouble(!r.ok);
       if (!r.ok) { heard = -1; return; }
+      if (weakUntil.current > Date.now() / 1000) return open.forEach((s) => shown.current.add(s.id));
       for (const s of open) {
         const lines = r.lines.filter((l) => l.signedId === s.id);
         const next = lines.map((l) => ready(l.near ? "missing" : l.kind, now - s.end));
@@ -267,6 +270,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
             {unheard && !weak && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
             {maybe && !weak && <p role="status" className="lead">Said aloud: “{maybe.voiced}” We read “{readAs(maybe)}”, but we often misread this one. <button className="btn" onClick={() => setMaybe(null)}>I saw it</button></p>}
+            {asl && !weak && !maybe && !unseen && !trouble && <p>A quiet screen is not a promise. We miss some things, so ask when you are not sure.</p>}
             {recent ? <Said lines={said} /> : <div className="caps">
               {(asl ? (["voiced", "signed"] as const) : (["signed", "voiced"] as const)).map((side) => (
                 <p key={side}><small>{side === "signed" ? (asl ? "Signed to you" : "Signed") : asl ? "Said aloud" : "Voiced"}</small><br />{partial[side]}</p>

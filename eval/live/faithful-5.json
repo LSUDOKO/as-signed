@@ -1,0 +1,231 @@
+{
+ "kind": "faithful",
+ "date": "2026-12-30T10:33:13.559Z",
+ "watched": 36.2,
+ "video": {
+  "fps": 16,
+  "size": "640x480",
+  "limit": "bandwidth"
+ },
+ "picture": [
+  {
+   "t": 0.4,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 2.5,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 4.8,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 7.1,
+   "height": 480,
+   "fps": 28,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 9.4,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 11.7,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 14,
+   "height": 480,
+   "fps": 17,
+   "limit": "bandwidth",
+   "said": false
+  },
+  {
+   "t": 16.3,
+   "height": 480,
+   "fps": 2,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 18.5,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 20.6,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 22.9,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 25.2,
+   "height": 480,
+   "fps": 19,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 27.5,
+   "height": 480,
+   "fps": 20,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 29.8,
+   "height": 480,
+   "fps": 7,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 32.1,
+   "height": 480,
+   "fps": 8,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 34.4,
+   "height": 480,
+   "fps": 9,
+   "limit": "bandwidth",
+   "said": true
+  }
+ ],
+ "weak": 9,
+ "alerts": [
+  {
+   "t": 19.1,
+   "text": "Said aloud. We did not see it signed. / 10 / “The team meeting is at 10.” / We read the signing as: “Thank Thank you for coming.”. You saw it, so you decide."
+  }
+ ],
+ "quiet": [],
+ "events": [
+  {
+   "t": 16,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 0.4,
+   "type": "slr.started"
+  },
+  {
+   "t": 0.9,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 3.3,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is at 10."
+  },
+  {
+   "t": 5.3,
+   "type": "slr.transcript.delta",
+   "text": "Thank | (you for coming.)"
+  },
+  {
+   "t": 17.5,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to the team meeting.)"
+  },
+  {
+   "t": 17.5,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 17.5,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to the team meeting.)"
+  },
+  {
+   "t": 17.9,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | The team meeting | (will be at 10 o'clock.)"
+  },
+  {
+   "t": 18.3,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | The team meeting | It will be at 10 o'clock."
+  },
+  {
+   "t": 18.3,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 18.3,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10 o'clock. | If you can't come, please send | (me an email.)"
+  },
+  {
+   "t": 18.7,
+   "type": "asr.transcript.done",
+   "text": "10."
+  },
+  {
+   "t": 19.5,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 19.7,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10 o'clock. | If you can't come, please send | me an email."
+  },
+  {
+   "t": 21.9,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 23.5,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10 o'clock. | If you can't come, please send | me an email."
+  },
+  {
+   "t": 27.9,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 27.9,
+   "type": "slr.transcript.delta",
+   "text": "If you can't come, please send | me an email. | (I look forward to seeing you all. - Tom)"
+  }
+ ]
+}
