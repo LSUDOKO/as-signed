@@ -174,8 +174,25 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   throw new Refused(404, "There is nothing here.");
 }
 
+/** Safari plays a video only when it can ask for a part of it, and static assets always answer with the whole file. */
+export async function part(req: Request, whole: Response): Promise<Response> {
+  const range = req.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
+  if (!range || whole.status !== 200 || (!range[1] && !range[2])) return whole;
+  const bytes = await whole.arrayBuffer();
+  const size = bytes.byteLength;
+  const from = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+  const to = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  const headers = new Headers(whole.headers);
+  if (from > to) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+  headers.set("content-range", `bytes ${from}-${to}/${size}`);
+  headers.set("content-length", String(to - from + 1));
+  headers.set("accept-ranges", "bytes");
+  return new Response(bytes.slice(from, to + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(req, env, ctx) {
+    if (!new URL(req.url).pathname.startsWith("/api/")) return part(req, await env.ASSETS.fetch(req));
     // The page and the API share one address, so another site has no reason to call this.
     const origin = req.headers.get("origin");
     if (origin && new URL(origin).host !== new URL(req.url).host && new URL(origin).hostname !== "localhost") return Response.json({ error: "Not from this site." }, { status: 403 });
