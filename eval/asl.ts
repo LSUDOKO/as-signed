@@ -1,10 +1,10 @@
-/** Speech into signing: quiet on a faithful interpretation, and a note when a fact was changed or left out.  bun eval/asl.ts */
+/** Speech into signing: quiet on a faithful interpretation, and a note when a fact was changed or left out.  bun eval/asl.ts eval/asl-blind-2.json */
 import { compare } from "../shared/compare";
 import { sarvam } from "../shared/sarvam";
 import type { Seg } from "../shared/types";
 
 type Case = { id: string; spoken: string[]; signed: string[]; changed: boolean; what: string };
-const file = "eval/asl-blind.json";
+const file = process.argv[2] ?? "eval/asl-blind-2.json";
 const cases: Case[] = await Bun.file(file).json();
 const chat = sarvam(process.env.SARVAM_API_KEY!, 50_000);
 const segs = (p: string, t: string[]): Seg[] => t.map((text, i) => ({ id: `${p}${i + 1}`, start: i * 4, end: i * 4 + 3, text }));
@@ -30,4 +30,4 @@ const summary = {
   missedIds: changed.filter((r) => !r.raised.length).map((r) => r.c.id), falseAlarmIds: faithful.filter((r) => r.raised.length).map((r) => r.c.id),
 };
 console.log(summary);
-await Bun.write(process.argv[2] ?? "eval/asl-blind.result.json", JSON.stringify(summary, null, 2) + "\n");
+await Bun.write(process.argv[3] ?? file.replace(".json", ".result.json"), JSON.stringify(summary, null, 2) + "\n");

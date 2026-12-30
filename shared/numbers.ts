@@ -1,6 +1,7 @@
 const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 const ORDINALS = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(" ");
+const TENTHS = "twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth".split(" ");
 const DAYS = "monday tuesday wednesday thursday friday saturday sunday".split(" ");
 const MONTHS = "january february march april may june july august september october november december".split(" ");
 
@@ -12,7 +13,7 @@ const small = (w: string): number | undefined => {
   if (one >= 0) return one;
   const ord = ORDINALS.indexOf(w);
   if (ord >= 0) return ord;
-  const ten = TENS.indexOf(w);
+  const ten = Math.max(TENS.indexOf(w), TENTHS.indexOf(w));
   return ten >= 0 ? (ten + 2) * 10 : undefined;
 };
 
@@ -27,6 +28,8 @@ const phones = (text: string) =>
       (free ? `${ONES.indexOf(free)}00` : "") + rest.split(/[-, ]+/).map((w) => (/\d/.test(w) ? w : DIGITS.findIndex((d) => d.split("|").includes(w)))).join(""));
 
 const HOURS = [...ONES.slice(1, 13), ...Array.from({ length: 12 }, (_, i) => String(i + 1))];
+/** "Six thirty" is a clock time: said in words, it would be two numbers. */
+const SAID_TIME = new RegExp(`\\b(${ONES.slice(1, 13).join("|")}) (fifteen|thirty|forty[- ]five)\\b(?! (?:hundred|thousand))`, "g");
 /** "Quarter to two" is 1:45, "half past nine" is 9:30 and a fortnight is two weeks. */
 const spoken = (text: string) =>
   text
@@ -34,15 +37,16 @@ const spoken = (text: string) =>
       const at = HOURS.indexOf(hour);
       if (at < 0) return all;
       const h = (at % 12) + 1;
-      return way === "to" || way === "of" ? `${h === 1 ? 12 : h - 1} 45` : `${h} ${part === "half" ? 30 : 15}`;
+      return way === "to" || way === "of" ? `${h === 1 ? 12 : h - 1}:45` : `${h}:${part === "half" ? 30 : 15}`;
     })
+    .replace(SAID_TIME, (_, hour: string, minutes: string) => `${(HOURS.indexOf(hour) % 12) + 1}:${{ fifteen: 15, thirty: 30 }[minutes] ?? 45}`)
     .replace(/\b(\w+) and a half\b/g, (all, n: string) => {
       const whole = /^\d+$/.test(n) ? Number(n) : ONES.indexOf(n);
       return whole < 0 ? all : `${whole}.5`;
     })
     .replace(/\bhalf an?\b/g, "0.5")
     .replace(/\ba fortnight\b/g, "2 weeks")
-    .replace(/\ba dozen\b/g, "12");
+    .replace(/\b(a dozen|noon|midnight|midday)\b/g, "12");
 
 /**
  * Every number, weekday and month in a sentence, in a form that can be compared:
@@ -54,9 +58,10 @@ export function facts(text: string): string[] {
     .replace(/(\d)(?:st|nd|rd|th)\b/g, "$1")
     .replace(/(\d)([a-z])/g, "$1 $2")
     .replace(/(\d+):00\b/g, "$1")
-    .replace(/[^a-z0-9.\s]/g, " ")
+    .replace(/[^a-z0-9.:\s]/g, " ")
     .split(/\s+/)
-    .map((w) => w.replace(/\.+$/, ""))
+    .map((w) => w.replace(/[.:]+$/, ""))
+    .map((w) => (/^\d+:\d\d$/.test(w) ? w : w.replace(/:/g, " "))).flatMap((w) => w.split(" "))
     .filter(Boolean);
   const out: string[] = [];
   let total = 0;
@@ -68,6 +73,12 @@ export function facts(text: string): string[] {
   };
   words.forEach((w, i) => {
     const next = words[i + 1] ?? "";
+    // A clock time is one fact. Otherwise 7:30 looks right next to any other 6 and 30.
+    if (/^\d+:\d\d$/.test(w)) {
+      flush();
+      out.push(w);
+      return;
+    }
     if (/^\d+(\.\d+)?$/.test(w)) {
       flush();
       if (w === "1" && /^[a-z]/.test(next) && !COUNTED.test(next)) return;

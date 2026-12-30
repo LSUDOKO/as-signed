@@ -183,9 +183,14 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
       const near = l.kind === "missing" && !l.voiced ? nearby(l.signed, voiced) : undefined;
       if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, near: true, settled: true };
       if (way === "to-asl" && l.voiced) {
-        // Our reading of signs slips on small words. So a number counts only if it was signed nowhere, and a condition only if nothing in the signing keeps one.
-        if (l.kind === "number" && facts(l.signed).every((f) => facts(everything).includes(f))) return { ...l, kind: "same" as const };
+        // Our reading of signs slips on small words, so a number that was signed is settled here.
+        const has = (text: string) => facts(l.signed).every((f) => facts(text).includes(f));
+        if (l.kind === "number" && has(l.voiced) && !otherPart(l.signed, l.voiced)) return { ...l, kind: "same" as const };
+        if (l.kind === "number" && has(everything)) return { ...l, unsure: true };
+        // ASL can show a condition on the face, with no word for "if". So a missing word proves nothing here.
         if (l.kind === "condition" && (keeps(l.voiced) || !conditional(l.signed))) return { ...l, kind: "same" as const };
+        if (l.kind === "same" && facts(l.signed).every((f) => facts(everything).includes(f))) return otherPart(l.signed, l.voiced) ? { ...l, kind: "number" as const, unsure: true } : l;
+        if (l.kind === "condition") return l;
         // "Expected" and "possible" are not opposites. A "not" on one side only may be.
         if (l.kind === "opposite" && NOT.test(l.signed) === NOT.test(l.voiced)) return { ...l, kind: "same" as const };
       }
@@ -193,7 +198,7 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
       if (l.kind === "thing" && otherRelative(l.signed, l.voiced)) return { ...l, settled: true };
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
-      if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && (way === "to-asl" ? conditional(l.signed) : DEPENDS.test(l.signed)) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
+      if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && DEPENDS.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
       if (l.voiced && l.kind === "same" && ORDER.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const };
       const mine = facts(l.signed);
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
@@ -230,6 +235,9 @@ export function joined(segs: Seg[]): Seg[] {
   return out;
 }
 
+/** Morning and afternoon are as good as a number. A side that names neither is not wrong. */
+const dayPart = (text: string) => (/\b(morning|a\.?m\b)/i.test(text) ? "am" : /\b(afternoon|evening|tonight|night|p\.?m\b)/i.test(text) ? "pm" : "");
+const otherPart = (a: string, b: string) => !!dayPart(a) && !!dayPart(b) && dayPart(a) !== dayPart(b);
 /** "See if it works" asks a question. It sets no condition. */
 const conditional = (text: string) => DEPENDS.test(text.replace(/\b(see|know|determine|decide|check|find out|ask|tell|wonder|sure|remember|learn) if\b/gi, ""));
 const NOT = /\b(not|never|no|none|nobody|nothing|without|cannot|\w+n't)\b/i;
