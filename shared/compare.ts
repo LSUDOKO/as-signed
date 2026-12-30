@@ -1,5 +1,5 @@
 import { facts } from "./numbers";
-import type { Chat, Compared, Kind, Line, Seg } from "./types";
+import type { Chat, Compared, Kind, Line, Seg, Way } from "./types";
 
 const KINDS: Kind[] = ["same", "number", "opposite", "condition", "thing", "missing"];
 
@@ -20,6 +20,30 @@ First write in a few words what that listener now believes about the point in SI
 - "differs" if the listener believes something false about it, or never heard it. A wrong name, medicine, food, person, place or time of day makes it false
 Two negatives in different words agree: "isn't a problem" and "does not have a problem" are the same. "Speak with my wife before I agree" and "not until I have talked with my wife" are the same.
 Reply with JSON only: {"items":[{"n":1,"listener_believes":"...","answer":"same"}]}`;
+
+/** The same two readings for the other way: speech into signing. Here SPOKEN is the source, and SIGNED is our reading of the interpreter. */
+export const ALIGN_ASL = `You line up two English texts from one interpreted conversation. SPOKEN is what a hearing person said aloud. SIGNED is a rough English reading of what an interpreter signed in ASL for a Deaf person. Both are lists of numbered lines.
+ASL has its own grammar. Interpreters change the order, merge or split sentences, name the topic first, use plainer words, and drop greetings, headings and filler. None of these are differences. Signing comes a few seconds after the speech.
+Split each SPOKEN line into its separate statements. For each statement find the SIGNED words that carry it, anywhere in SIGNED, and choose one kind:
+- "same": a viewer learns the same fact
+- "number": a number, date, day, time, price or amount is different or was left out
+- "opposite": yes became no, "not" was lost or added
+- "condition": an if, until, before, after or unless was lost, or changed what must happen first
+- "thing": a different person, place or thing was named. Another word for the same thing is "same"
+- "missing": the statement does not appear in SIGNED at all
+Reply with JSON only: {"lines":[{"spoken_line":"s1","spoken":"exact words copied from that line","signed_lines":["v1"],"signed":"exact words copied from SIGNED, or empty","kind":"same","spoken_key":"the few spoken words that matter","signed_key":"the matching signed words, or empty"}]}`;
+
+export const VERIFY_ASL = `A hearing person said something and an interpreter signed it in ASL. SIGNED is a rough English reading of that signing. For each numbered item, imagine a Deaf viewer who saw only SIGNED.
+First write in a few words what that viewer now believes about the point in SPOKEN. Then answer:
+- "same" if the viewer learned that fact, even from very different words, another order or a longer sentence
+- "differs" if the viewer believes something false about it, or never saw it
+Two negatives in different words agree: "isn't a problem" and "does not have a problem" are the same. "Only with a permit" and "you need a permit first" are the same.
+Reply with JSON only: {"items":[{"n":1,"viewer_believes":"...","answer":"same"}]}`;
+
+const WAYS: Record<Way, { from: "signed" | "spoken"; to: "voiced" | "signed"; align: string; verify: string; nothing: string }> = {
+  "to-voice": { from: "signed", to: "voiced", align: ALIGN, verify: VERIFY, nothing: "(nothing was voiced)" },
+  "to-asl": { from: "spoken", to: "signed", align: ALIGN_ASL, verify: VERIFY_ASL, nothing: "(nothing was signed)" },
+};
 
 /** Words that make a statement depend on something, and every common way to keep that when voicing it. */
 const DEPENDS = /\b(if|until|unless|as long as|except)\b/i;
@@ -58,7 +82,16 @@ function point(l: Line, side: "signed" | "voiced"): string {
   const other = facts(side === "signed" ? l.voiced : l.signed);
   const differs = (s: string) => facts(s).some((f) => !other.includes(f));
   if (differs(key) && key.split(" ").length < 4) return key;
-  return text.split(/\s+/).find(differs)?.replace(/[.,!?]+$/, "") ?? key;
+  // The shortest run of words that holds the whole number: "thirty six", not "thirty".
+  const words = text.split(/\s+/);
+  const wanted = facts(text).filter((f) => !other.includes(f));
+  for (let size = 1; size < 6; size++) {
+    for (let i = 0; i + size <= words.length; i++) {
+      const run = words.slice(i, i + size).join(" ");
+      if (facts(run).length === 1 && wanted.includes(facts(run)[0]!)) return run.replace(/[.,!?]+$/, "");
+    }
+  }
+  return key;
 }
 
 /** Marks a signed statement the first reading left out of its answer. */
@@ -82,33 +115,33 @@ const groups = <T>(all: T[], size = 12): T[][] => Array.from({ length: Math.ceil
 /** One item per sentence. The model tends to judge two sentences in one line as a single statement. */
 const sentences = (segs: Seg[]) => segs.flatMap((s) => s.text.split(/(?<=[.!?])\s+/).filter(Boolean).map((text) => ({ ...s, text })));
 
-function read(reply: string, signed: Seg[], voiced: Seg[]): Line[] {
+function read(reply: string, signed: Seg[], voiced: Seg[], from = "signed", to = "voiced"): Line[] {
   const raw = json(reply).lines;
   if (!Array.isArray(raw)) throw new Error("no lines in the reply");
   const lines: (Line & { at: number })[] = [];
   const seen = new Set<number>();
   for (const r of raw) {
-    const at = Number(String(r?.signed_line).replace(/\D/g, "")) - 1;
-    const from = signed[at];
-    const quote = from && inside(from.text, r.signed);
-    if (!from || !quote) continue;
+    const at = Number(String(r?.[`${from}_line`]).replace(/\D/g, "")) - 1;
+    const source = signed[at];
+    const quote = source && inside(source.text, r[from]);
+    if (!source || !quote) continue;
     seen.add(at);
-    const to = (Array.isArray(r.voiced_lines) ? r.voiced_lines : [])
+    const found = (Array.isArray(r[`${to}_lines`]) ? r[`${to}_lines`] : [])
       .map((v: unknown) => voiced[Number(String(v).replace(/\D/g, "")) - 1])
       .filter(Boolean) as Seg[];
-    const all = to.map((v) => v.text).join(" ");
-    const said = inside(all, r.voiced) || all;
+    const all = found.map((v) => v.text).join(" ");
+    const said = inside(all, r[to]) || all;
     const kind: Kind = !said ? "missing" : KINDS.includes(r.kind) ? r.kind : "same";
     lines.push({
       at,
       id: `l${lines.length + 1}`,
-      signedId: from.id,
+      signedId: source.id,
       signed: quote,
-      voicedIds: to.map((v) => v.id),
+      voicedIds: found.map((v) => v.id),
       voiced: said,
       kind,
-      signedKey: inside(quote, r.signed_key),
-      voicedKey: inside(said, r.voiced_key),
+      signedKey: inside(quote, r[`${from}_key`]),
+      voicedKey: inside(said, r[`${to}_key`]),
     });
   }
   // A sentence the model skipped is still shown, and is judged by the second reading.
@@ -128,10 +161,12 @@ function read(reply: string, signed: Seg[], voiced: Seg[]): Line[] {
  * 3. The model reads every reworded line a second time, as a listener. Only lines both readings raise stay.
  *    A statement the first reading found nowhere in the voicing stays raised: there are no words to read again.
  */
-export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise<Compared> {
+async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<Compared> {
+  const { from, to, align: ALIGNING, verify: VERIFYING, nothing } = WAYS[way];
+  const [FROM, TO] = [from.toUpperCase(), to.toUpperCase()];
   if (!signed.length) return { ok: true, lines: [] };
   const said = sentences(signed);
-  const list = (p: string, segs: Seg[]) => segs.map((s, i) => `${p}${i + 1}: ${s.text}`).join("\n") || "(nothing was voiced)";
+  const list = (p: string, segs: Seg[]) => segs.map((s, i) => `${p}${i + 1}: ${s.text}`).join("\n") || nothing;
   const everything = voiced.map((v) => v.text).join(" ");
   const ask = async <T>(system: string, user: string, parse: (reply: string) => T): Promise<T> => {
     const first = await chat(system, user);
@@ -142,16 +177,23 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     }
   };
   try {
-    const align = (part: Seg[]) => ask(ALIGN, `SIGNED\n${list("s", part)}\n\nVOICED\n${list("v", voiced)}`, (r) => read(r, part, voiced));
+    const align = (part: Seg[]) => ask(ALIGNING, `${FROM}\n${list("s", part)}\n\n${TO}\n${list("v", voiced)}`, (r) => read(r, part, voiced, from, to));
     let lines: (Line & { settled?: boolean; unsure?: boolean })[] = (await Promise.all(groups(said).map(align))).flat();
     lines = lines.map((l) => {
       const near = l.kind === "missing" && !l.voiced ? nearby(l.signed, voiced) : undefined;
       if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, near: true, settled: true };
+      if (way === "to-asl" && l.voiced) {
+        // Our reading of signs slips on small words. So a number counts only if it was signed nowhere, and a condition only if nothing in the signing keeps one.
+        if (l.kind === "number" && facts(l.signed).every((f) => facts(everything).includes(f))) return { ...l, kind: "same" as const };
+        if (l.kind === "condition" && (keeps(l.voiced) || !conditional(l.signed))) return { ...l, kind: "same" as const };
+        // "Expected" and "possible" are not opposites. A "not" on one side only may be.
+        if (l.kind === "opposite" && NOT.test(l.signed) === NOT.test(l.voiced)) return { ...l, kind: "same" as const };
+      }
       if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
       if (l.kind === "thing" && otherRelative(l.signed, l.voiced)) return { ...l, settled: true };
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
-      if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && DEPENDS.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
+      if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && (way === "to-asl" ? conditional(l.signed) : DEPENDS.test(l.signed)) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };
       if (l.voiced && l.kind === "same" && ORDER.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const };
       const mine = facts(l.signed);
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
@@ -159,9 +201,9 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
     });
     const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || l.kind === "thing" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
     await Promise.all(groups(doubt).map(async (part) => {
-      const items = part.map((l, i) => `${i + 1}. SIGNED: ${l.signed}\n   VOICED: ${l.voiced || everything || "(nothing)"}`).join("\n");
+      const items = part.map((l, i) => `${i + 1}. ${FROM}: ${l.signed}\n   ${TO}: ${l.voiced || everything || "(nothing)"}`).join("\n");
       // The model may answer an item in several parts, or skip one. Only a clear "same" takes a line down.
-      const answers = await ask(VERIFY, items, (r) => {
+      const answers = await ask(VERIFYING, items, (r) => {
         const list = json(r).items;
         if (!Array.isArray(list)) throw new Error("the second reading was incomplete");
         return list as { n: number; answer: string }[];
@@ -175,4 +217,37 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
   }
+}
+
+/** Speech-to-text cuts where the speaker breathes. Judge whole sentences, or half of one looks like something left out. */
+export function joined(segs: Seg[]): Seg[] {
+  const out: Seg[] = [];
+  for (const s of segs) {
+    const last = out.at(-1);
+    if (last && !/[.!?]$/.test(last.text) && last.text.length < 240) out[out.length - 1] = { ...last, end: s.end, text: `${last.text} ${s.text}` };
+    else out.push({ ...s });
+  }
+  return out;
+}
+
+/** "See if it works" asks a question. It sets no condition. */
+const conditional = (text: string) => DEPENDS.test(text.replace(/\b(see|know|determine|decide|check|find out|ask|tell|wonder|sure|remember|learn) if\b/gi, ""));
+const NOT = /\b(not|never|no|none|nobody|nothing|without|cannot|\w+n't)\b/i;
+/** A fact a Deaf person would act on: a number, day or month, a "not", or a condition. */
+export const weighty = (text: string) => facts(text).length > 0 || NOT.test(text) || conditional(text);
+
+/** Compare a conversation the way the interpreter worked. Lines always hold the signing in `signed` and the speech in `voiced`. */
+export async function compare(signed: Seg[], voiced: Seg[], chat: Chat, way: Way = "to-voice"): Promise<Compared> {
+  if (way === "to-voice") return run(signed, voiced, chat, way);
+  const r = await run(joined(voiced), signed, chat, way);
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    lines: r.lines.map((l): Line => {
+      const turned = { ...l, signed: l.voiced, voiced: l.signed, signedKey: l.voicedKey, voicedKey: l.signedKey, signedId: l.voicedIds[0] ?? "", voicedIds: [l.signedId] };
+      // Interpreters may rename, merge and drop. Only what someone would act on is worth a second look.
+      if (l.kind === "same" || (l.kind !== "thing" && weighty(l.signed))) return turned;
+      return { ...turned, kind: "same", quiet: true };
+    }),
+  };
 }

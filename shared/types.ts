@@ -19,11 +19,16 @@ export type Line = {
   voicedKey: string;
   /** Nothing was matched, and `voiced` is only the sentence that comes closest. In live mode the right one may still be on its way. */
   near?: boolean;
+  /** The two sides differ, but not in a number, a "not" or a condition, so it is listed and not raised. */
+  quiet?: boolean;
 };
 
 export type Compared =
   | { ok: true; lines: Line[] }
   /** The comparison could not run. Show both sides and claim nothing. */
   | { ok: false; reason: string };
+
+/** Which way the interpreter worked: signing into a voice, or speech into signing. */
+export type Way = "to-voice" | "to-asl";
 
 export type Chat = (system: string, user: string) => Promise<string>;

@@ -16,6 +16,16 @@ const small = (w: string): number | undefined => {
   return ten >= 0 ? (ten + 2) * 10 : undefined;
 };
 
+const DIGITS = ["zero|oh", ...ONES.slice(1, 10)];
+const DIGIT = `(?:${DIGITS.join("|")}|\\d)`;
+/** "Eight hundred, six two one, three three six two" and "800-621-3362" are the same phone number. */
+const phones = (text: string) =>
+  text
+    .replace(/\b\(?(\d{3})\)?[-. ]+(\d{3})[-. ]+(\d{4})\b/g, "$1$2$3")
+    .replace(/\b(\d{3})[-.](\d{4})\b/g, "$1$2")
+    .replace(new RegExp(`\\b(?:(eight|nine) hundred[, ]+)?(${DIGIT}(?:[-, ]+${DIGIT}){6,})\\b`, "g"), (_, free: string | undefined, rest: string) =>
+      (free ? `${ONES.indexOf(free)}00` : "") + rest.split(/[-, ]+/).map((w) => (/\d/.test(w) ? w : DIGITS.findIndex((d) => d.split("|").includes(w)))).join(""));
+
 const HOURS = [...ONES.slice(1, 13), ...Array.from({ length: 12 }, (_, i) => String(i + 1))];
 /** "Quarter to two" is 1:45, "half past nine" is 9:30 and a fortnight is two weeks. */
 const spoken = (text: string) =>
@@ -39,7 +49,7 @@ const spoken = (text: string) =>
  * "twelve hundred dollars", "$1,200" and "one thousand two hundred" all give "1200".
  */
 export function facts(text: string): string[] {
-  const words = spoken(text.toLowerCase())
+  const words = spoken(phones(text.toLowerCase()))
     .replace(/(\d),(?=\d{3})/g, "$1")
     .replace(/(\d)(?:st|nd|rd|th)\b/g, "$1")
     .replace(/(\d)([a-z])/g, "$1 $2")
