@@ -47,7 +47,8 @@ export class Call extends DurableObject<Env> {
     const session = {
       modalities: ["slr", "asr"],
       slr: {
-        model: "iris.5.view",
+        // A third of the price of "view", and nearly as accurate on long video in Sign-Speak's own benchmark.
+        model: "iris.5.glance",
         sign_activity_detection: { enabled: true, autotrigger: true },
       },
       asr: { model: "asr.1" },

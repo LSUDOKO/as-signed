@@ -1,4 +1,5 @@
-import { useId, type ReactNode, type SVGProps } from "react";
+import { useEffect, useId, useRef, type ReactNode, type SVGProps } from "react";
+import { acceptTerms, askTermsWith } from "./api";
 
 /** The mark: two lines run together, then one of them parts. */
 export function Mark({ busy, ...p }: SVGProps<SVGSVGElement> & { busy?: boolean }) {
@@ -74,3 +75,25 @@ export const InAsl = ({ clip, label }: { clip: "about" | "result" | "consent" | 
     <p className="note">Signed by an avatar made with Sign-Speak, not by a person.</p>
   </details>
 );
+
+/** Asks once, before the first thing goes to Sign-Speak. */
+export function Terms() {
+  const box = useRef<HTMLDialogElement>(null);
+  const answer = useRef<(yes: boolean) => void>(undefined);
+  useEffect(() => {
+    askTermsWith(() => new Promise((done) => { answer.current = done; box.current?.showModal(); }));
+    return () => askTermsWith(null);
+  }, []);
+  const say = (yes: boolean) => { if (yes) acceptTerms(); answer.current?.(yes); answer.current = undefined; box.current?.close(); };
+  return (
+    <dialog ref={box} className="ask" aria-labelledby="terms-title" onClose={() => say(false)}>
+      <div className="glass panel">
+        <h2 id="terms-title">Before Sign-Speak reads anything</h2>
+        <p>As Signed sends video, sound and text to Sign-Speak. Its terms let it keep them and use them to improve its AI.</p>
+        <p>Please read the <a href="https://www.sign-speak.com/legal/customer" target="_blank" rel="noreferrer">End User License Agreement</a> and the <a href="https://www.sign-speak.com/legal/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</p>
+        <p className="note">Not for emergencies, a diagnosis, loan decisions, or talking with the police.</p>
+        <div className="acts"><button className="btn main" onClick={() => say(true)}>I agree to both</button><button className="btn quiet" onClick={() => say(false)}>Not now</button></div>
+      </div>
+    </dialog>
+  );
+}
