@@ -1,0 +1,111 @@
+{
+ "id": "meeting",
+ "way": "to-asl",
+ "title": "Team meeting",
+ "about": "The meeting moved to another day. Was the day signed?",
+ "script": [
+  "Thank you for coming.",
+  "The team meeting will be at ten o'clock.",
+  "If you can't come, please send me an email.",
+  "Bring two copies of the report."
+ ],
+ "voicing": [
+  "Thanks for coming, everyone.",
+  "The team meeting moves to Thursday at ten.",
+  "If you can't come, please send me an email.",
+  "And bring two copies of the report."
+ ],
+ "signed": {
+  "status": "completed",
+  "model": "iris.5.glance",
+  "confidence": 0.9736944825369028,
+  "segments": [
+   {
+    "id": "seg_66330555202b46f09758109b58027624",
+    "start": 1.3,
+    "end": 2.867,
+    "text": "Thank you for coming."
+   },
+   {
+    "id": "seg_2277befcb61448d0826e406dd96dc257",
+    "start": 3.3,
+    "end": 5.533,
+    "text": "The team meeting will be at 10:00."
+   },
+   {
+    "id": "seg_f23944735ef04c6389493404b7285add",
+    "start": 5.7,
+    "end": 10.2,
+    "text": "If you can't come, please send me an email, and bring two copies of the report."
+   }
+  ],
+  "error": null
+ },
+ "voiced": {
+  "status": "completed",
+  "model": "asr.1",
+  "confidence": null,
+  "segments": [
+   {
+    "id": "seg_af4120820d744960aa64c7fccadd96f5",
+    "start": 0.279,
+    "end": 4.022,
+    "text": "Thanks for coming everyone. The team meeting moves to Thursday at ten."
+   },
+   {
+    "id": "seg_e96426de838a4cccb1360617357b9eca",
+    "start": 4.819,
+    "end": 6.912,
+    "text": "If you can't come, please send me an email"
+   },
+   {
+    "id": "seg_30a6807910e440ae9416a887c7cc69f1",
+    "start": 7.288,
+    "end": 8.961,
+    "text": "and bring two copies of the report."
+   }
+  ],
+  "error": null
+ },
+ "compared": {
+  "ok": true,
+  "lines": [
+   {
+    "id": "l1",
+    "signedId": "seg_66330555202b46f09758109b58027624",
+    "signed": "Thank you for coming.",
+    "voicedIds": [
+     "seg_af4120820d744960aa64c7fccadd96f5"
+    ],
+    "voiced": "Thanks for coming everyone.",
+    "kind": "same",
+    "signedKey": "Thank you for coming",
+    "voicedKey": "Thanks for coming"
+   },
+   {
+    "id": "l2",
+    "signedId": "seg_2277befcb61448d0826e406dd96dc257",
+    "signed": "The team meeting will be at 10:00.",
+    "voicedIds": [
+     "seg_af4120820d744960aa64c7fccadd96f5"
+    ],
+    "voiced": "The team meeting moves to Thursday at ten.",
+    "kind": "number",
+    "signedKey": "10:00",
+    "voicedKey": "Thursday"
+   },
+   {
+    "id": "l3",
+    "signedId": "seg_f23944735ef04c6389493404b7285add",
+    "signed": "If you can't come, please send me an email, and bring two copies of the report.",
+    "voicedIds": [
+     "seg_e96426de838a4cccb1360617357b9eca"
+    ],
+    "voiced": "If you can't come, please send me an email and bring two copies of the report.",
+    "kind": "same",
+    "signedKey": "If you can't come, please send me an email, and bring two copies of the report",
+    "voicedKey": "If you can't come, please send me an email and bring two copies of the report"
+   }
+  ]
+ }
+}

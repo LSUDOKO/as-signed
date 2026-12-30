@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from "react";
+import type { Way } from "../../shared/types";
 import { compareSides, getSample, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
-import { Bar, Icon, InAsl, Mark } from "../ui";
+import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
 import { Capture } from "./Capture";
 import { Interpret } from "./Interpret";
-import { Live } from "./Live";
+import { Live, type Source } from "./Live";
 import { Result } from "./Result";
 
-const SAMPLES = [
-  { id: "clinic", title: "At the clinic", about: "A medicine, an allergy and a decision about surgery." },
-  { id: "interview", title: "Job interview", about: "Who led the project, and on what condition." },
-  { id: "school", title: "School meeting", about: "One small word changes what the school hears." },
-  { id: "home", title: "Calling the landlord", about: "The voicing was right. We were the ones who misread." },
+const SAMPLES: { id: string; way: Way; title: string; about: string }[] = [
+  { id: "meeting", way: "to-asl", title: "Team meeting", about: "The meeting moved to another day. Was the day signed?" },
+  { id: "clinic", way: "to-voice", title: "At the clinic", about: "A medicine, an allergy and a decision about surgery." },
+  { id: "interview", way: "to-voice", title: "Job interview", about: "Who led the project, and on what condition." },
+  { id: "school", way: "to-voice", title: "School meeting", about: "One small word changes what the school hears." },
+  { id: "home", way: "to-voice", title: "Calling the landlord", about: "The voicing was right. We were the ones who misread." },
 ];
-type View = { at: "start" } | { at: "busy"; label: string } | { at: "record" } | { at: "live" } | { at: "interpret"; sample: Sample } | { at: "result"; session: Session };
+type View = { at: "start" } | { at: "busy"; label: string } | { at: "record" } | { at: "consent" } | { at: "live"; source: Source } | { at: "interpret"; sample: Sample } | { at: "result"; session: Session };
 
 export function Check() {
   const [view, setView] = useState<View>({ at: "start" });
   const [problem, setProblem] = useState("");
   const [points, setPoints] = useState(loadPoints);
-  const [scene, setScene] = useState<Scene>("clinic");
+  const [scene, setScene] = useState<Scene>("interview");
+  const [way, setWay] = useState<Way>("to-asl");
   const [agreed, setAgreed] = useState(false);
   const run = (work: () => Promise<Session>, label: string) => {
     const from = view;
@@ -31,16 +34,20 @@ export function Check() {
   };
   const openSample = (id: string) => run(async () => {
     const s = await getSample(id);
-    return { title: s.title, video: `/samples/${id}.mp4`, avatar: true, scene: id, signed: s.signed, voiced: s.voiced, compared: s.compared };
+    const own = SAMPLES.find((x) => x.id === id)!.way;
+    setWay(own);
+    return { title: s.title, video: `/samples/${id}.mp4`, avatar: true, scene: id, way: own, signed: s.signed, voiced: s.voiced, compared: s.compared };
   }, "Opening the sample");
   const readSample = (id: string) => run(async () => {
     const file = await (await fetch(`/samples/${id}.mp4`)).blob();
-    return check(file, id as Scene, true, `/samples/${id}.mp4`);
+    return check(file, id, true, `/samples/${id}.mp4`);
   }, "Sign-Speak is reading this sample now. It takes 20 to 60 seconds");
-  const check = async (file: Blob, sc: Scene, avatar = false, url = ""): Promise<Session> => {
-    const r = await read(file, "both", SCENES[sc].hint);
+  const check = async (file: Blob, sc: string, avatar = false, url = ""): Promise<Session> => {
+    const place = SCENES[sc as Scene] ?? SCENES.interview;
+    const own = SAMPLES.find((x) => x.id === sc && avatar)?.way ?? way;
+    const r = await read(file, "both", place.hint);
     const signed = r.signed!, voiced = r.voiced!;
-    return { title: SCENES[sc].name, video: url || URL.createObjectURL(file), avatar, scene: sc, signed, voiced, compared: await compareSides(signed.segments, voiced.segments) };
+    return { title: place.name, video: url || URL.createObjectURL(file), avatar, scene: sc, way: own, signed, voiced, compared: await compareSides(signed.segments, voiced.segments, own) };
   };
   const recorded = (file: Blob) => run(() => check(file, scene), "Reading the signing and the voice. It takes about a minute, or two for a long one");
   const interpret = (id: string) => {
@@ -58,31 +65,45 @@ export function Check() {
     if (opened.current) return;
     opened.current = true;
     const q = new URLSearchParams(location.search);
+    if (q.has("live")) return setView({ at: "consent" });
     const s = q.get("sample");
     if (s && SAMPLES.some((x) => x.id === s)) openSample(s);
     else if (q.has("interpret")) interpret("clinic");
   }, []);
 
-  if (view.at === "live") return <Live points={points} onEnd={recorded} onExit={back} />;
+  if (view.at === "live") return <Live way={way} source={view.source} points={points} onEnd={recorded} onExit={back} />;
   return (
     <>
-      <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn quiet" onClick={back}><Icon name="back" /> Back</button>}</Bar>
+      <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn small" onClick={back}><Icon name="back" /> Back</button>}</Bar>
       <main id="main" className="app">
-        {problem && <p className="bad" role="alert" style={{ marginBottom: 24 }}>{problem}</p>}
-        {view.at === "busy" && <div className="busy" role="status"><Mark busy /><h1 style={{ fontSize: "1.7rem" }}>{view.label}</h1></div>}
+        {problem && <p className="bad" role="alert">{problem}</p>}
+        {view.at === "busy" && <div className="busy" role="status"><Mark busy /><h1>{view.label}</h1></div>}
         {view.at === "result" && <Result key={view.session.title + view.session.video} session={view.session} points={points} onBack={back} />}
         {view.at === "interpret" && <Interpret sample={view.sample} run={run} />}
+        {view.at === "consent" && (
+          <>
+            <header><h1>Before you go live</h1><p className="lead">{way === "to-asl" ? "Point the camera at your interpreter, or share the browser tab with your call. Pin the interpreter so they fill the tab." : "Point the camera at yourself."} We hear the room or the call.</p></header>
+            <div className="panel narrow">
+              <Setup {...{ scene, setScene, agreed, setAgreed }} />
+              <div className="row">
+                <button className="btn main" disabled={!agreed} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
+                {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
+              </div>
+              {way === "to-asl" && <p className="note">Made for Google Meet, Zoom or Teams open in a browser tab. Use Chrome or Edge on a computer, and turn on “Also share tab audio”.</p>}
+            </div>
+          </>
+        )}
         {view.at === "record" && (
           <>
-            <header><h1>Check a conversation</h1><p className="dim">Put the phone where it sees your hands and face, and hears the interpreter.</p></header>
+            <header><h1>Record or upload</h1><p className="lead">{way === "to-asl" ? "The interpreter’s hands and face need to be in the picture, and the speaker needs to be heard." : "Your hands and face need to be in the picture, and the interpreter needs to be heard."}</p></header>
             <div className="split">
-              <div className="glass panel">
+              <div className="panel">
                 <Setup {...{ scene, setScene, agreed, setAgreed }} />
                 {agreed && <Capture video audio label="Start recording" onDone={recorded} />}
               </div>
-              <div className="glass panel" style={{ alignContent: "start" }}>
-                <h2 style={{ fontSize: "1.5rem" }}>Or use a video you have</h2>
-                <p className="dim">It needs the signing and the interpreter's voice in one file. Up to 3 minutes and 50 MB.</p>
+              <div className="panel">
+                <h2>Use a video you have</h2>
+                <p>It needs the signing and the voice in one file. Up to 3 minutes and 50 MB.</p>
                 <label className="field">
                   <span>Choose a video</span>
                   <input type="file" accept="video/*" disabled={!agreed} onChange={(e) => e.target.files?.[0] && recorded(e.target.files[0])} />
@@ -94,36 +115,43 @@ export function Check() {
         )}
         {view.at === "start" && (
           <>
-            <header>
-              <h1>What do you want to check?</h1>
-              <p className="dim">You sign, an interpreter speaks. See both sides next to each other.</p>
-              <div><InAsl clip="about" label="Watch this in ASL" /></div>
-            </header>
+            <header><h1>What do you want to check?</h1></header>
+            <fieldset className="switch">
+              <legend className="sr">Which half of the conversation</legend>
+              {([["to-asl", "What was said to me", "Someone speaks, and an interpreter signs it to you."], ["to-voice", "What was said for me", "You sign, and an interpreter speaks for you."]] as const).map(([value, name, about]) => (
+                <label key={value}><input type="radio" name="way" checked={way === value} onChange={() => setWay(value)} /><strong>{name}</strong><span>{about}</span></label>
+              ))}
+            </fieldset>
             <div className="ways">
-              <button className="way glass" onClick={() => interpret("clinic")}><Icon name="mic" /><h2>Try it alone</h2><span>A sample signer signs. You are the interpreter. No Deaf signer or interpreter needed.</span></button>
-              <button className="way glass" onClick={() => setView({ at: "record" })}><Icon name="camera" /><h2>Record or upload</h2><span>Check a real conversation after it happened.</span></button>
-              <button className="way glass" onClick={() => { setView(agreed ? { at: "live" } : { at: "record" }); if (!agreed) setProblem("Before you go live, say that everyone agreed. Then press Go live."); }}><Icon name="live" /><h2>Go live</h2><span>Eyes on your interpreter. The screen changes only when a line needs a check.</span></button>
+              <Go icon="live" name="Go live" about="Eyes on the person signing. The screen changes only when something needs you." onClick={() => setView({ at: "consent" })} />
+              <Go icon="camera" name="Record or upload" about="Check a conversation after it happened." onClick={() => setView({ at: "record" })} />
+              {way === "to-asl"
+                ? <Go icon="edit" name="Try it alone" about="Change what a speaker says, and see what we raise. No camera needed." onClick={() => location.assign("/#try")} />
+                : <Go icon="mic" name="Try it alone" about="An avatar signs, and you are the interpreter. No camera needed." onClick={() => interpret("clinic")} />}
             </div>
             <section className="block">
-              <h2>Open a sample</h2>
-              <p>Real results from the Sign-Speak API. The signers are avatars, so no one's private words are used.</p>
+              <h2>{way === "to-asl" ? "Open the sample" : "Open a sample"}</h2>
+              <p className="note">Real results from the Sign-Speak API. The signers are avatars, so no one’s private words are used.</p>
               <div className="samples">
-                {SAMPLES.map((s) => (
-                  <div key={s.id} className="sample">
+                {SAMPLES.filter((s) => s.way === way).map((s) => (
+                  <div key={s.id}>
                     <button className="sample" onClick={() => openSample(s.id)}><img src={`/samples/${s.id}.webp`} alt="" loading="lazy" /><strong>{s.title}</strong><span>{s.about}</span></button>
-                    <button className="btn quiet" style={{ minHeight: 44, fontSize: "0.95rem" }} onClick={() => readSample(s.id)}>Read it live now</button>
+                    <button className="btn small" onClick={() => readSample(s.id)}>Read it live now</button>
                   </div>
                 ))}
               </div>
             </section>
-            <PointsEditor points={points} change={(p) => { setPoints(p); savePoints(p); }} />
+            {way === "to-voice" && <PointsEditor points={points} change={(p) => { setPoints(p); savePoints(p); }} />}
           </>
         )}
-        {view.at === "record" && agreed && <div className="block"><button className="btn" onClick={() => setView({ at: "live" })}><Icon name="live" /> Go live instead</button></div>}
       </main>
     </>
   );
 }
+
+const Go = ({ icon, name, about, onClick }: { icon: IconName; name: string; about: string; onClick: () => void }) => (
+  <button className="way" onClick={onClick}><Icon name={icon} /><strong>{name}</strong><span>{about}</span></button>
+);
 
 function Setup({ scene, setScene, agreed, setAgreed }: { scene: Scene; setScene: (s: Scene) => void; agreed: boolean; setAgreed: (v: boolean) => void }) {
   return (
@@ -146,7 +174,7 @@ function PointsEditor({ points, change }: { points: string[]; change: (p: string
       <h2>Key points</h2>
       <p>Before you go, write what must be said. We then check that each point was voiced. Your own words are the truth here, so our reading of your signing cannot get in the way.</p>
       <InAsl clip="points" label="Watch this in ASL" />
-      <ul className="points" style={{ maxWidth: 760 }}>
+      <ul className="points">
         {points.map((p, i) => (
           <li key={i}><Icon name="dot" /><span>{p}</span><button className="icon-btn" aria-label={`Remove: ${p}`} onClick={() => change(points.filter((_, j) => j !== i))}><Icon name="bin" /></button></li>
         ))}

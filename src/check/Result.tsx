@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { joined } from "../../shared/compare";
 import type { Compared, Line, Seg } from "../../shared/types";
 import { compareSides, pointSegs, type Session } from "../api";
 import { Icon, InAsl } from "../ui";
@@ -8,7 +9,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 
 function record(session: Session, lines: Line[]): string {
   const head = [`As Signed record`, session.title, new Date().toLocaleString(), "", "Both columns were written by software and can be wrong. The video is the original.", ""];
-  const body = lines.map((l) => `${l.kind === "same" ? "=" : "CHECK"}  ${l.kind === "same" ? "" : why(l) + "\n"}Signed: ${l.signed}\nVoiced: ${l.voiced || "(nothing matched)"}\n`);
+  const body = lines.map((l) => `${l.kind === "same" ? "=" : "CHECK"}  ${l.kind === "same" ? "" : why(l, session.way) + "\n"}Signed: ${l.signed || "(nothing matched)"}\nSpoken: ${l.voiced || "(nothing matched)"}\n`);
   return [...head, ...body].join("\n");
 }
 
@@ -24,7 +25,7 @@ export function Points({ points, voiced, live }: { points: string[]; voiced: Seg
   if (!points.length) return null;
   return (
     <section aria-label="Key points">
-      <h2 style={{ fontSize: "1.35rem" }}>Your key points</h2>
+      <h2>Your key points</h2>
       <ul className="points">
         {points.map((text, i) => {
           const own = result?.ok ? result.lines.filter((l) => l.signedId === `p${i}`) : [];
@@ -32,7 +33,7 @@ export function Points({ points, voiced, live }: { points: string[]; voiced: Seg
           const state = !own.length ? "wait" : !off ? "said" : own.every((l) => l.kind === "missing") ? "not" : "changed";
           const label = { wait: result && !result.ok ? "Could not check" : live ? "Not said yet" : "Checking", said: "Said", not: live ? "Not said yet" : "Not said", changed: "Check this" }[state];
           return (
-            <li key={i} className={state === "said" ? "c-signed" : state === "changed" || (state === "not" && !live) ? "c-voiced" : "dim"}>
+            <li key={i} className={state === "wait" || (state === "not" && live) ? "dim" : ""}>
               <Icon name={state === "said" ? "check" : state === "wait" || (state === "not" && live) ? "dot" : "alert"} />
               <span>{text}{state === "changed" && off?.voiced && <small>Voiced: “{off.voiced}”</small>}</span>
               <strong>{label}</strong>
@@ -44,16 +45,20 @@ export function Points({ points, voiced, live }: { points: string[]; voiced: Seg
   );
 }
 
+/** Words for the interpreter and the room. It asks, and blames nobody. */
+export const askFor = (l: Line) => `Could you sign that again, please? I did not see this part: “${l.voicedKey || l.voiced}”`;
+
 export function Result({ session, points, onBack }: { session: Session; points: string[]; onBack: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const stopAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const [signed, setSigned] = useState(session.signed.segments);
-  const [voiced, setVoiced] = useState(session.voiced.segments);
+  const asl = session.way === "to-asl";
+  const [voiced, setVoiced] = useState(() => (asl ? joined(session.voiced.segments) : session.voiced.segments));
   const [compared, setCompared] = useState(session.compared);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
-  const [card, setCard] = useState<string | null>(null);
+  const [card, setCard] = useState<Line | null>(null);
   const lines = compared.ok ? compared.lines : [];
   const checks = lines.filter((l) => l.kind !== "same");
   const total = Math.max(1, ...signed.map((s) => s.end), ...voiced.map((s) => s.end), video.current?.duration || 0);
@@ -76,10 +81,14 @@ export function Result({ session, points, onBack }: { session: Session; points: 
     setSigned(s);
     setVoiced(v);
     setBusy(true);
-    setCompared(await compareSides(s, v));
+    setCompared(await compareSides(s, v, session.way));
     setBusy(false);
   };
   const fix = (line: Line, side: "signed" | "voiced", text: string) => {
+    if (side === "signed" && !line.signedId) {
+      const at = voiced.find((v) => v.id === line.voicedIds[0])?.end ?? 0;
+      return again([...signed, { id: `fix-${line.id}`, start: at, end: at, text }].sort((x, y) => x.start - y.start), voiced);
+    }
     if (side === "signed") return again(signed.map((s) => (s.id === line.signedId ? { ...s, text: s.text.replace(line.signed, text) } : s)), voiced);
     const [first, ...rest] = line.voicedIds;
     if (!first) {
@@ -124,9 +133,9 @@ export function Result({ session, points, onBack }: { session: Session; points: 
             </div>
           </>
         )}
-        <p className="legend"><span>Signed</span><span>Voiced</span></p>
-        <Points points={points} voiced={voiced} />
-        <InAsl clip="result" label="How to read this, in ASL" />
+        <p className="legend"><span>Signed</span><span>{asl ? "Said aloud" : "Voiced"}</span></p>
+        {!asl && <Points points={points} voiced={voiced} />}
+        {!asl && <InAsl clip="result" label="How to read this, in ASL" />}
       </div>
 
       <div>
@@ -135,27 +144,27 @@ export function Result({ session, points, onBack }: { session: Session; points: 
             {busy ? "Checking again" : !compared.ok ? "We could not compare the two sides" : !lines.length ? "We did not see any signing" : checks.length === 0 ? "No line stands out" : checks.length === 1 ? "1 line to check" : `${checks.length} lines to check`}
           </h1>
           <p className="dim">
-            {!compared.ok ? "Both texts are below. We are not making any claim about them." : checks.length ? "Look at your own video, then decide. We can be wrong about either side." : lines.length ? "That does not prove every word was right. Read both sides below." : "Try a brighter picture with your hands and face inside the frame."}
+            {!compared.ok ? "Both texts are below. We are not making any claim about them." : checks.length ? asl ? "You watched the signing, so you decide. We can be wrong about either side." : "Look at your own video, then decide. We can be wrong about either side." : lines.length ? asl ? "Every number, day, “not” and condition we heard, we also saw signed. Read both sides below." : "That does not prove every word was right. Read both sides below." : "Try a brighter picture with your hands and face inside the frame."}
           </p>
         </div>
         {!compared.ok && <button className="btn main" onClick={() => again(signed, voiced)} disabled={busy}>Try the comparison again</button>}
         <ul className="lines" aria-busy={busy}>
           {!compared.ok && [["Signed", signed], ["Voiced", voiced]].map(([who, segs]) => (
-            <li key={who as string} className="line glass"><h2 style={{ fontSize: "1.2rem" }}>{who as string}</h2><p>{(segs as Seg[]).map((s) => s.text).join(" ") || "Nothing"}</p></li>
+            <li key={who as string} className="line"><h2>{who as string}</h2><p>{(segs as Seg[]).map((s) => s.text).join(" ") || "Nothing"}</p></li>
           ))}
           {checks.map((l) => (
-            <CheckLine key={l.id + l.signed} line={l} canPlay={!!session.video && signed.some((s) => s.id === l.signedId && s.end > 0)} onPlay={() => play(signed.find((s) => s.id === l.signedId))}
-              onFix={(side, text) => void fix(l, side, text)} onCard={() => setCard(l.signed)} />
+            <CheckLine key={l.id + l.signed + l.voiced} line={l} way={session.way} canPlay={!!session.video && signed.some((s) => s.id === l.signedId && s.end > 0)} onPlay={() => play(signed.find((s) => s.id === l.signedId))}
+              onFix={(side, text) => void fix(l, side, text)} onCard={() => setCard(l)} />
           ))}
-          {lines.filter((l) => l.kind === "same").map((l) => <li key={l.id + l.signed} className="line same"><Pair line={l} /></li>)}
+          {lines.filter((l) => l.kind === "same").map((l) => <li key={l.id + l.signed + l.voiced} className="line same"><Pair line={l} way={session.way} /></li>)}
         </ul>
-        <div className="row" style={{ justifyContent: "flex-start", marginTop: 30 }}>
+        <div className="row">
           <button className="btn" onClick={save} disabled={!lines.length}><Icon name="save" /> Save this record</button>
           <button className="btn quiet" onClick={onBack}><Icon name="bin" /> Delete and go back</button>
         </div>
         <p className="note">Nothing is saved here unless you save it. Closing this page deletes the video from it.</p>
       </div>
-      {card !== null && <RoomCard text={card} onClose={() => setCard(null)} />}
+      {card !== null && <RoomCard text={asl ? askFor(card) : card.signed} title={asl ? "From the person who is Deaf:" : undefined} onClose={() => setCard(null)} />}
     </div>
   );
 }
