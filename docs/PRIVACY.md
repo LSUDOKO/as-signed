@@ -9,7 +9,7 @@ A conversation through an interpreter can be about health, work or the law. So t
 | Anything sent to Sign-Speak | Their [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve their AI | By their rules |
 | The two texts, to compare them | Sarvam, or Cloudflare Workers AI if Sarvam is busy | By their own rules |
 | A line you want signed by the avatar or said out loud | Sign-Speak, when you press the button | By their rules |
-| Live video and sound | From your browser to Sign-Speak | Not stored by us. The recording for the review stays in your browser until you end the session, then follows the first row |
+| Live video and sound, from the camera or the one call tab you choose. A whole screen or window is refused | From your browser to Sign-Speak | Not stored by us. The recording for the review stays in your browser until you end the session, then follows the first row |
 | Key points | Your device, in the browser's storage | Until you remove them. The text is sent for comparison when you check a conversation |
 | A saved record | A text file on your device | You decide |
 | A correction for Sign-Speak | Sign-Speak, only if you tick the box | By their rules |

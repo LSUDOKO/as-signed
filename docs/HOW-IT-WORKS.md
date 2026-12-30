@@ -4,7 +4,7 @@
 
 1. The browser records camera and microphone together, or takes a file. Browsers write WebM without its length and Sign-Speak refuses such a file, so [`src/check/webm.ts`](../src/check/webm.ts) writes the length into the header.
 2. The Worker uploads it once to `POST /files` and starts two jobs with the same `file_id`: `POST /sign/translations` with IRIS 5 and `POST /audio/transcriptions`. Both return timed segments that count from the start of the same file.
-3. The page asks the Worker until both jobs are done. The Worker then deletes the upload.
+3. The page asks the Worker until both jobs are done. The Worker then deletes the upload. If the page is closed first, a timer deletes it after 15 minutes.
 4. The two lists of sentences go to the comparison.
 5. The result shows the lines to check first. Pressing one plays that part of the signer's own video.
 
@@ -24,14 +24,29 @@ Interpreters wait, join sentences, change the order and rephrase. That is good i
 
 A statement the first step found nowhere stays raised without a second reading, because there are no voiced words to read. If Sarvam is busy or down, an open Llama model on Workers AI does the same work with the same rules. If that fails too, the page shows both sides and says that it could not compare them.
 
+## Two directions
+
+The same comparison runs both ways ([`compare(…, "to-asl")`](../shared/compare.ts)). What changes is which side is the source.
+
+| | Said for you | Said to you |
+| --- | --- | --- |
+| Source | Your signing, read by IRIS 5 | The speech, heard by speech-to-text |
+| Raises | Any changed or missing statement | Only a number, day, "not" or condition |
+| Why | Your own words are at stake | An interpreter may rename, merge and drop, and our reading of signs slips on names. Raising those would cry wolf |
+| Conditions | A lost "if" is raised by code | ASL can show a condition on the face, with no word for "if", so the second reading decides |
+
+Speech-to-text cuts where the speaker breathes. For speech into signing the pieces are joined into whole sentences first, or half a sentence would look like something left out.
+
 ## Live mode
 
 1. The page asks the Worker for a session. The Worker creates a Sign-Speak client secret and keeps it in a Durable Object. The page gets only the ICE servers.
 2. The page sends its SDP offer to the Worker, which forwards it with the client secret and returns the answer. Video and audio then flow from the browser to Sign-Speak over WebRTC.
-3. Sign activity detection starts and stops IRIS 5, so the signer never presses anything.
-4. After each new sentence, the open lines are compared. A changed number or name, or a flipped "not", is shown at once. A missing statement or condition may still be on its way, so it waits 12 seconds.
-5. When the signer ends the session, the recording is read again on the recorded path, which is slower and more careful.
-6. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
+3. The picture comes from the camera, or from one browser tab with a call. The page refuses a whole screen or window before anything is sent. A shared tab is marked as motion, because browsers otherwise drop frames to keep it sharp.
+4. **Said to you:** an interpreter hardly stops signing, so IRIS 5 runs in continuous mode and locks the signing phrase by phrase. A final phrase can drop a number that an earlier draft held, so that draft is kept too. Each spoken sentence is judged once, 9 seconds after it was heard, because interpreters work a few seconds behind. If no signing has been read at all, the page says so and raises nothing.
+5. **Said for you:** sign activity detection starts and stops IRIS 5. A changed number or name, or a flipped "not", is shown at once. A missing statement may still be on its way, so it waits 12 seconds.
+6. In a call, the page can move into a small window that stays on top (Document Picture-in-Picture). "Ask again" copies a polite question for the call chat. In a room it opens a card.
+7. When the session ends, the recording is read again on the recorded path, which is slower and more careful.
+8. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
 
 ## Limits on an open demo
 
