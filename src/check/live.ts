@@ -1,4 +1,5 @@
 import type { Kind, Seg } from "../../shared/types";
+import { terms } from "../api";
 
 export type LiveEvent =
   | { type: "queue"; position: number | null }
@@ -10,6 +11,7 @@ export type LiveEvent =
 
 /** Open one live session. The server keeps the credential; this page only sends and receives SDP. */
 export async function openLive(stream: MediaStream, on: (e: LiveEvent) => void): Promise<() => void> {
+  await terms();
   const post = async (path: string, body?: string) => {
     const res = await fetch(path, { method: "POST", body });
     if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Live mode did not start.");

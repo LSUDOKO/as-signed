@@ -105,7 +105,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     const file = await upload(req, key);
     const start = async (path: string, model: string) => ((await (await api(key, "POST", path, { model, input: { file_id: file }, hint })).json()) as Job).id;
     const [signed, voiced] = await Promise.all([
-      want !== "voiced" ? start("/sign/translations", want === "signed" ? "iris.5.view" : "iris.5.gaze") : null,
+      want !== "voiced" ? start("/sign/translations", want === "signed" ? "iris.5.glance" : "iris.5.gaze") : null,
       want !== "signed" ? start("/audio/transcriptions", "asr.1") : null,
     ]).catch(async (e) => {
       await api(key, "DELETE", `/files/${file}`).catch(() => {});

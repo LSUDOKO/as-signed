@@ -6,6 +6,7 @@ A conversation through an interpreter can be about health, work or the law. So t
 | --- | --- | --- |
 | Your recording | From your browser through our Worker to Sign-Speak, to be read | We delete the upload when both sides have been read. If you close the page before that, it stays with Sign-Speak until it expires there |
 | The text read from it | Sign-Speak keeps the result of each job | 30 days, by their rules |
+| Anything sent to Sign-Speak | Their [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve their AI | By their rules |
 | The two texts, to compare them | Sarvam, or Cloudflare Workers AI if Sarvam is busy | By their own rules |
 | A line you want signed by the avatar or said out loud | Sign-Speak, when you press the button | By their rules |
 | Live video and sound | From your browser to Sign-Speak | Not stored by us. The recording for the review stays in your browser until you end the session, then follows the first row |
@@ -18,6 +19,10 @@ A conversation through an interpreter can be about health, work or the law. So t
 There are no accounts, no cookies and no analytics.
 
 ## Consent
+
+Nothing goes to Sign-Speak until you accept its [End User License Agreement](https://www.sign-speak.com/legal/customer) and [Privacy Policy](https://www.sign-speak.com/legal/privacy). The page asks once and remembers the answer on your device.
+
+Sign-Speak does not allow its service for emergencies, a diagnosis, loan decisions, or talking with the police, so As Signed is not for those either.
 
 Recording and live mode do not open until you say that everyone in the room agreed, the interpreter too. In many places the law asks for this. It is also fair: this tool is for understanding each other, not for catching someone out.
 

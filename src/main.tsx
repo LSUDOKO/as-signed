@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import { Terms } from "./ui";
 
 /** A page opened during a deploy asks for files that are gone or not there yet. Say so, and load it again a few times. */
 const part = (load: () => Promise<ComponentType>) =>
@@ -24,6 +25,7 @@ const Check = part(() => import("./check/Check").then((m) => m.Check));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <a className="skip" href="#main">Skip to the content</a>
+    <Terms />
     <Suspense fallback={null}>{location.pathname.startsWith("/check") ? <Check /> : <Landing />}</Suspense>
   </StrictMode>,
 );

@@ -14,6 +14,19 @@ export type Session = {
 };
 export type Sample = { id: string; title: string; about: string; script: string[]; voicing: string[]; signed: Side; voiced: Side; compared: Compared };
 
+/** Sign-Speak asks everyone who uses its service to accept its terms first. The answer stays on this device. */
+const TERMS = "as-signed.terms";
+export const termsAccepted = () => localStorage.getItem(TERMS) === "yes";
+export const acceptTerms = () => localStorage.setItem(TERMS, "yes");
+let gate: (() => Promise<boolean>) | null = null;
+/** The page hands over the dialog that asks. */
+export const askTermsWith = (ask: typeof gate) => { gate = ask; };
+/** Nothing goes to Sign-Speak before the person has said yes. */
+export async function terms(): Promise<void> {
+  if (termsAccepted() || (await gate?.())) return;
+  throw new Error("Sign-Speak's terms were not accepted, so nothing was sent.");
+}
+
 async function call(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(path, init).catch(() => {
     throw new Error("No connection. Check your internet and try again.");
@@ -31,6 +44,7 @@ export const compareSides = (signed: Seg[], voiced: Seg[]): Promise<Compared> =>
 
 /** Upload one recording and wait until the wanted sides have been read. */
 export async function read(file: Blob, want: "both" | "signed" | "voiced", hint: string): Promise<{ signed: Side | null; voiced: Side | null }> {
+  await terms();
   const started = (await (
     await call(`/api/read?${new URLSearchParams({ want, hint })}`, { method: "POST", headers: { "content-type": file.type.split(";")[0] || "video/mp4" }, body: file })
   ).json()) as Record<string, string | null>;
@@ -54,6 +68,7 @@ export async function read(file: Blob, want: "both" | "signed" | "voiced", hint:
 
 /** Ask an avatar to sign some English. Resolves to a video address. */
 export async function toAsl(text: string): Promise<string> {
+  await terms();
   const { id } = (await (await post("/api/sign", { text })).json()) as { id: string };
   for (let i = 0; i < 90; i++) {
     await pause(1500);
@@ -64,15 +79,14 @@ export async function toAsl(text: string): Promise<string> {
   throw new Error("The avatar is busy. Please try again in a minute.");
 }
 
-export const speak = async (text: string): Promise<Blob> => (await post("/api/say", { text })).blob();
-export const sendCorrection = (segment: string, correction: string) => post("/api/feedback", { segment, correction });
+export const speak = async (text: string): Promise<Blob> => { await terms(); return (await post("/api/say", { text })).blob(); };
+export const sendCorrection = async (segment: string, correction: string) => { await terms(); return post("/api/feedback", { segment, correction }); };
 
 export const SCENES = {
-  clinic: { name: "Doctor or hospital", hint: "A patient talking with a doctor at a medical appointment." },
+  clinic: { name: "Routine appointment", hint: "A patient talking with a doctor at a routine appointment." },
   interview: { name: "Work or job interview", hint: "A job interview or a meeting at work." },
   school: { name: "School", hint: "A parent talking with a teacher at a school meeting." },
   home: { name: "Home or landlord", hint: "A tenant talking with a landlord." },
-  legal: { name: "Police, court or lawyer", hint: "A person giving a statement to the police or a lawyer." },
   other: { name: "Something else", hint: "" },
 } as const;
 export type Scene = keyof typeof SCENES;

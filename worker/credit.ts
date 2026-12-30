@@ -2,11 +2,12 @@ import { api } from "./signspeak";
 
 /**
  * The Sign-Speak credit is finite and has to last until judging ends on 5 January 2027.
- * 53 of 100 were used while building. Each day opens a little more, and what a day leaves over stays for the next.
+ * About 70 of 100 go on building. Each day of judging opens a little more, and what a day leaves over stays for the next.
  */
 const FROM = Date.UTC(2026, 11, 29);
 const DAY = 24 * 3600_000;
-export const allowed = (now: number) => Math.min(98, 54 + 6.3 * Math.floor((now - FROM) / DAY));
+const BUILT = Date.UTC(2026, 11, 31);
+export const allowed = (now: number) => Math.min(98, 72 + 5.2 * Math.max(0, Math.floor((now - BUILT) / DAY)));
 
 let seen = { at: 0, used: 0 };
 
