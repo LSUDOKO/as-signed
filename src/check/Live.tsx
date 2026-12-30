@@ -227,7 +227,12 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
     const word = phase !== "on" ? null : alert ? { about: asl ? "Said aloud. We did not see it signed." : why(alert), title: headOf(alert, asl), text: asl ? `“${alert.voiced}”` : alert.voicedKey || alert.voiced || "Not voiced yet" }
       : weak ? { about: "We raise nothing for now.", title: "Weak connection", text: "We cannot see the signing well enough." }
       : { quiet: true, about: "Live now", title: asl ? "Eyes on your interpreter" : "Watching and listening", text: "This watch buzzes when we catch something. We can miss things." };
-    void tell(word).then(setWrist);
+    const say = () => void tell(word).then(setWrist);
+    say();
+    if (!word) return;
+    // Repeated, so that the watch knows we are still here, and we know that the watch is.
+    const again = setInterval(say, 20_000);
+    return () => clearInterval(again);
   }, [phase, alert, weak]);
   // Without this, a watch would look as if we were still watching after the page is closed.
   useEffect(() => {
@@ -284,7 +289,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
             {weak && <p role="status" className="lead">{WEAK} The recording is checked again when you end.</p>}
             {unseen && !weak && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
             {unheard && !weak && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
-            {!wrist && <p role="status">Your watch is not listening. Open As Signed on it.</p>}
+            {!wrist && <p role="status">Your watch is not listening. Open As Signed on it. If it shows a code, link it again before the next session.</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
             {maybe && !weak && <p role="status" className="lead">Said aloud: “{maybe.voiced}” We read “{readAs(maybe)}”, but we often misread this one. <button className="btn" onClick={() => setMaybe(null)}>I saw it</button></p>}
             {asl && !weak && !maybe && !unseen && !trouble && <p>A quiet screen is not a promise. We miss some things, so ask when you are not sure.</p>}

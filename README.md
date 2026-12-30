@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-5b78ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-101%20unit%20%2B%2019%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-102%20unit%20%2B%2020%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-5b78ff?style=for-the-badge&labelColor=05070d">
 </p>
@@ -125,7 +125,7 @@ flowchart LR
 
 - The watch talks to the site itself over the internet. It needs no phone and no account.
 - The code can only be used to send. Reading needs a secret that never leaves the watch. The code ends after 4 hours.
-- When no session runs, the watch says **Not live**. A dark watch must not look like "nothing was missed".
+- When no session runs, the watch says **Not live**, also within about a minute if the laptop sleeps or loses its network. A dark watch must not look like "nothing was missed".
 
 **Tested on a Wear OS 5 emulator only.** We have not tried it on a real watch, so nobody has felt the buzz yet. Build it from [`android/watch`](android/watch), or let GitHub [film it again](.github/workflows/watch.yml).
 
@@ -297,7 +297,7 @@ A quiet screen is not a promise: the unseen test missed 6 of 30 changes. The liv
 | Live IRIS 5, twelve recorded sessions, logs in the repository | The left-out day was raised in **5 of 6** sessions, 10 to 11 seconds after it was said. The sixth had no usable connection, and the page said so. **1 false alarm** in all twelve, when the connection failed in the middle of a comparison. That is fixed, with a test | One avatar clip, and we fixed the rules on that same clip, so this is not a rate. Only two of the six faithful sessions had a good connection all the time. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
 | Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). The Android app 1.0 on a Pixel 10 (Android 16): a sample read by Sign-Speak, "Ask again", and live mode with its own camera, connected to IRIS 5. Everything: Chrome on Linux | The lab phone had nobody signing in front of it. A live alert on a phone, a real watch, and a real Google Meet, Zoom or Teams call are not tested yet |
-| The watch app Two real live sessions with a Wear OS 5 emulator. Both raised "Thursday" on the page and on the watch, about 2 seconds and half a second after the page. In the first, the watch wrongly said "No connection" for 4 seconds just before. That is fixed, and the second is the recording above | Two sessions show that it works. They are not a rate, and an emulator cannot show the buzz |
+| The watch app Two real live sessions with a Wear OS 5 emulator. Both raised "Thursday" on the page and on the watch, about 2 seconds and half a second after the page. In the first, the watch wrongly said "No connection" for 4 seconds just before. The app now asks once more before it says so, and the server answers sooner. The second session, which is the recording above, was clean, but one clean session does not prove the fix | Two sessions show that it works. They are not a rate, and an emulator cannot show the buzz |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations**: five pages at phone and computer size, the gold first screen and a live alert | Runs in CI on every change ([`test/browser`](test/browser)). A machine finds only some problems, and it cannot judge text over a gradient |
 
 The comparison was tested on text alone, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.

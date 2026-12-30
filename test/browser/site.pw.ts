@@ -98,9 +98,18 @@ test("live: a linked watch gets the word, and loses it when it was seen", async 
   await expect(page.locator(".live .big")).toHaveText("Thursday", { timeout: 20_000 });
   await page.getByRole("button", { name: "I saw it" }).click();
   // Closing the page must not leave a watch that looks as if we were still watching.
-  await expect.poll(() => sent.map((w) => (w as { title: string } | null)?.title ?? null)).toEqual([null, null, "Eyes on your interpreter", "Thursday", "Eyes on your interpreter"]);
+  await expect.poll(() => sent.map((w) => (w as { title: string } | null)?.title ?? null).filter((t, i, all) => i === 0 || t !== all[i - 1])).toEqual([null, "Eyes on your interpreter", "Thursday", "Eyes on your interpreter"]);
   await page.evaluate(() => dispatchEvent(new Event("pagehide")));
   await expect.poll(() => sent.at(-1)).toBeNull();
+});
+
+test("live: an old watch code does not look linked", async ({ page }) => {
+  await stub(page, missed);
+  await page.addInitScript(() => localStorage.setItem("as-signed.watch", "ACDEFH"));
+  await page.route("**/api/watch/*", (r) => r.fulfill({ status: 404, json: { error: "No watch shows this code." } }));
+  await page.goto("/check?live");
+  await expect(page.getByText("The old code has ended.")).toBeVisible();
+  await expect(page.getByLabel("The code on your watch")).toBeVisible();
 });
 
 test("the card to show the room opens without the keyboard", async ({ page }) => {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Way } from "../../shared/types";
 import { compareSides, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
 import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
-import { link, unlink, watchCode } from "../watch";
+import { link, tell, unlink, watchCode } from "../watch";
 import { Capture } from "./Capture";
 import { Interpret } from "./Interpret";
 import { Live, type Source } from "./Live";
@@ -181,16 +181,22 @@ function WatchLink() {
   const [code, setCode] = useState("");
   const [linked, setLinked] = useState(!!watchCode());
   const [note, setNote] = useState("");
+  useEffect(() => {
+    if (linked) void tell(null).then((on) => {
+      if (!watchCode()) { setLinked(false); setNote("The old code has ended. Type the one your watch shows now."); }
+      else if (!on) setNote("Your watch is not listening. Open As Signed on it.");
+    });
+  }, []);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setNote("Looking for the watch");
     link(code).then(() => { setLinked(true); setNote(""); }, (e: Error) => setNote(e.message));
   };
   return (
-    <details className="more" open={linked || undefined}>
+    <details className="more" open={linked || !!note || undefined}>
       <summary>Show alerts on a watch too</summary>
       {linked ? (
-        <div className="row"><p role="status">Your watch is linked.</p><button className="btn small" onClick={() => { unlink(); setLinked(false); }}>Unlink</button></div>
+        <div className="row"><p role="status">Your watch is linked.</p><button className="btn small" onClick={() => { unlink(); setLinked(false); setNote(""); }}>Unlink</button></div>
       ) : (
         <form className="row" onSubmit={submit}>
           <label className="field"><span>The code on your watch</span><input type="text" value={code} onChange={(e) => setCode(e.target.value)} maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} /></label>

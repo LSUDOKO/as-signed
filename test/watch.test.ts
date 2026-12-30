@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("cloudflare:workers", () => ({ DurableObject: class { constructor(readonly ctx: unknown) {} } }));
-const { newCode, WAIT, Watch } = await import("../worker/watch");
+const { newCode, STALE, WAIT, Watch } = await import("../worker/watch");
 const word = { about: "Said aloud. We did not see it signed.", title: "Thursday", text: "“The team meeting moves to Thursday at ten.”" };
 
 const make = () => {
@@ -47,6 +47,23 @@ it("says so when no watch is listening", async () => {
   expect((await waiting)!.word).toBeNull();
   await vi.advanceTimersByTimeAsync(6000);
   expect(await watch.send(word)).toBe(false);
+});
+
+it("stops looking live when the page goes away without a word", async () => {
+  const { watch } = make();
+  await watch.open("secret");
+  await watch.send({ ...word, quiet: true });
+  const { seq } = (await watch.listen("secret", 0))!;
+  await vi.advanceTimersByTimeAsync(20_000);
+  await watch.send({ ...word, quiet: true });
+  // The page repeated itself, so nothing is new and nothing has ended.
+  const still = watch.listen("secret", seq);
+  await vi.advanceTimersByTimeAsync(WAIT);
+  expect(await still).toEqual({ seq, word: { ...word, quiet: true } });
+  await vi.advanceTimersByTimeAsync(STALE);
+  const gone = (await watch.listen("secret", seq))!;
+  expect(gone.word).toBeNull();
+  expect(gone.seq).toBeGreaterThan(seq);
 });
 
 it("makes codes without letters that look alike", () => {

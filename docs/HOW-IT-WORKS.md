@@ -61,7 +61,7 @@ Speech-to-text cuts where the speaker breathes. For speech into signing the piec
 1. The watch asks the Worker for a code. It gets a code of six characters to show and a secret to keep. Each watch has its own small Durable Object ([`worker/watch.ts`](../worker/watch.ts)).
 2. You type the code on the live page. From then on the page sends what it shows to that code: quiet, an alert, a weak connection, or null when no session runs ([`src/watch.ts`](../src/watch.ts)).
 3. The watch keeps one request open. The Worker answers it when there is news, or after 15 seconds, and the watch asks again. If a network cuts the request, the watch asks once more before it says "No connection".
-4. If the watch does not listen, the live page says so. Closing the page sends null, so the watch never looks live by mistake.
+4. The page repeats its word every 20 seconds. If the watch does not listen, the live page says so. If the page is closed, the watch says "Not live" at once. If the laptop sleeps or loses its network, the watch says so within about a minute.
 
 A guessed code could send a false word to a stranger's watch. It could never read anything. There are 191 million codes, and each visitor has a daily limit.
 
