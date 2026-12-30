@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../ui";
+import { BLANK, Icon } from "../ui";
 import { recording } from "./webm";
 
 const type = (kinds: string[]) => kinds.find((k) => MediaRecorder.isTypeSupported(k));
@@ -63,7 +63,7 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
     <div style={{ display: "grid", gap: 14 }}>
       {video && (
         <div className={`cam ${back ? "" : "mirror"}`} hidden={state === "off"}>
-          <video ref={view} autoPlay muted playsInline aria-label="Your camera" />
+          <video ref={view} poster={BLANK} autoPlay muted playsInline aria-label="Your camera" />
           {state === "rec" && <span className="rec"><span aria-hidden="true">●</span> {left} s left</span>}
         </div>
       )}

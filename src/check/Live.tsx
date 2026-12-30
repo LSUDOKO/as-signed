@@ -4,7 +4,7 @@ import { joined } from "../../shared/compare";
 import type { Line, Seg, Way } from "../../shared/types";
 import { compareSides, toAsl } from "../api";
 import { phone, stayAwake } from "../phone";
-import { Icon, Mark } from "../ui";
+import { BLANK, Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
 import { RoomCard, why } from "./Lines";
 import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
@@ -55,7 +55,7 @@ function Said({ lines }: { lines: Seg[] }) {
             <button className="btn small" disabled={clip.id === l.id && !clip.bad} onClick={() => sign(l)}><Icon name="hands" /> {clip.id === l.id && !clip.bad ? (clip.url ? "Signing" : "About 20 seconds") : "See it in ASL"}</button></li>
         )) : <li>Nothing was said yet.</li>}
       </ul>
-      {clip.url && <video className="clip" src={clip.url} autoPlay loop muted playsInline aria-label="An avatar signs the line you chose" />}
+      {clip.url && <video className="clip" src={clip.url} poster={BLANK} autoPlay loop muted playsInline aria-label="An avatar signs the line you chose" />}
     </>
   );
 }
@@ -254,7 +254,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
             <p role="alert" className="lead">{asl ? "Said aloud. We did not see it signed." : why(alert)}</p>
             <p className={`big ${head.length > 14 ? "long" : ""}`}>{head}</p>
             {asl ? <div className="lead"><p>“{alert.voiced}”</p><p>{alert.signed ? <>We read the signing as: “{readAs(alert)}”. You saw it, so you decide.</> : "We read no signing that matches."}</p></div> : <p className="big long">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>}
-            {mine.url && <video className="clip" src={mine.url} autoPlay loop muted playsInline aria-label={`An avatar signs: ${alert.voiced}`} />}
+            {mine.url && <video className="clip" src={mine.url} poster={BLANK} autoPlay loop muted playsInline aria-label={`An avatar signs: ${alert.voiced}`} />}
             {mine.bad && <p role="status">{mine.bad}</p>}
             <div className="row">
               {asl && <button className="btn main" onClick={() => void ask(alert)}><Icon name="card" /> {copied === alert ? "Copied. Paste it in the call chat" : "Ask again"}</button>}
@@ -291,7 +291,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
     <>
       {pip ? createPortal(screen, pip.document.body) : screen}
       {pip && <div className="live"><div className="now"><h1 className="big long">As Signed is floating over your call</h1><button className="btn main" onClick={() => setPip(null)}>Bring it back here</button></div></div>}
-      <video ref={view} className={`me ${asl ? "" : "mirror"}`} autoPlay muted playsInline aria-label={source === "tab" ? "The call we are watching" : "Your camera"} />
+      <video ref={view} poster={BLANK} className={`me ${asl ? "" : "mirror"}`} autoPlay muted playsInline aria-label={source === "tab" ? "The call we are watching" : "Your camera"} />
       {asking && <RoomCard text={askFor(asking)} title="From the person who is Deaf:" onClose={next} />}
     </>
   );

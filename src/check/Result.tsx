@@ -3,7 +3,7 @@ import { joined } from "../../shared/compare";
 import type { Compared, Line, Seg } from "../../shared/types";
 import { compareSides, pointSegs, type Session } from "../api";
 import { phone } from "../phone";
-import { Icon, InAsl } from "../ui";
+import { BLANK, Icon, InAsl } from "../ui";
 import { CheckLine, Pair, RoomCard, why } from "./Lines";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -121,7 +121,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
       <div className="stage">
         {session.video && (
           <>
-            <video ref={video} src={session.video} poster={session.avatar ? `/samples/${session.scene}.webp` : undefined} controls playsInline preload="metadata" aria-label="The signing"
+            <video ref={video} src={session.video} poster={session.avatar ? `/samples/${session.scene}.webp` : phone && BLANK} controls playsInline preload="metadata" aria-label="The signing"
               onTimeUpdate={(e) => {
                 const t = e.currentTarget.currentTime;
                 setNow(t);

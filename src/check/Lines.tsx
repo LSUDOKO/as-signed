@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Kind, Line, Way } from "../../shared/types";
 import { sendCorrection, speak, toAsl } from "../api";
-import { Icon, Join } from "../ui";
+import { BLANK, Icon, Join } from "../ui";
 
 const WHY: Record<Exclude<Kind, "same">, string> = {
   number: "A number, day or time is different",
@@ -77,7 +77,7 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard }: Props) 
       {avatar.error && <p className="bad" role="alert">{avatar.error}</p>}
       {avatar.url && (
         <div className="avatar">
-          <video src={avatar.url} autoPlay loop muted playsInline controls aria-label={`An avatar signs: ${line.voiced}`} />
+          <video src={avatar.url} poster={BLANK} autoPlay loop muted playsInline controls aria-label={`An avatar signs: ${line.voiced}`} />
           <p className="dim">An avatar signs the English that was {asl ? "said aloud" : "voiced"}: “{line.voiced}”</p>
         </div>
       )}
@@ -116,7 +116,11 @@ export function RoomCard({ text, title = "A correction from the person who is si
   const ref = useRef<HTMLDialogElement>(null);
   const [words, setWords] = useState(text);
   const [status, setStatus] = useState("");
-  useEffect(() => { ref.current?.showModal(); }, []);
+  useEffect(() => {
+    ref.current?.showModal();
+    // The dialog would focus the text, and a phone would cover half of the card with its keyboard.
+    ref.current?.querySelector("button")?.focus();
+  }, []);
   const say = async () => {
     setStatus("Getting the voice…");
     try {
