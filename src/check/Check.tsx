@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Way } from "../../shared/types";
-import { compareSides, getSample, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
+import { compareSides, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
 import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
 import { Capture } from "./Capture";
 import { Interpret } from "./Interpret";
@@ -23,6 +23,10 @@ export function Check() {
   const [scene, setScene] = useState<Scene>("interview");
   const [way, setWay] = useState<Way>("to-asl");
   const [agreed, setAgreed] = useState(false);
+  const [open, setOpen] = useState(true);
+  /** A video that another app shared with the Android app. */
+  const [shared, setShared] = useState<Blob | null>(null);
+  useEffect(() => { if (view.at === "consent") void liveOpen().then(setOpen); }, [view.at]);
   const run = (work: () => Promise<Session>, label: string) => {
     const from = view;
     setProblem("");
@@ -65,6 +69,7 @@ export function Check() {
     if (opened.current) return;
     opened.current = true;
     const q = new URLSearchParams(location.search);
+    if (q.has("shared")) void fetch("/__shared").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b?.type.startsWith("video/")) { setShared(b); setView({ at: "record" }); } }, () => {});
     if (q.has("live")) return setView({ at: "consent" });
     const s = q.get("sample");
     if (s && SAMPLES.some((x) => x.id === s)) openSample(s);
@@ -84,10 +89,11 @@ export function Check() {
           <>
             <header><h1>Before you go live</h1><p className="lead">{way === "to-asl" ? "Point the camera at your interpreter, or share the browser tab with your call. Pin the interpreter so they fill the tab." : "Point the camera at yourself."} We hear the room or the call.</p></header>
             <div className="panel narrow">
+              {!open && <p role="status">Live reading is closed until midnight UTC, because today’s share of the Sign-Speak credit is used up. The samples still work.</p>}
               <Setup {...{ scene, setScene, agreed, setAgreed }} />
               <div className="row">
-                <button className="btn main" disabled={!agreed} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
-                {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
+                <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
+                {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
               </div>
               {way === "to-asl" && <p className="note">Made for Google Meet, Zoom or Teams open in a browser tab. Use Chrome or Edge on a computer, and turn on “Also share tab audio”.</p>}
             </div>
@@ -99,10 +105,11 @@ export function Check() {
             <div className="split">
               <div className="panel">
                 <Setup {...{ scene, setScene, agreed, setAgreed }} />
-                {agreed && <Capture video audio label="Start recording" onDone={recorded} />}
+                {agreed && <Capture video audio back={way === "to-asl"} label="Start recording" onDone={recorded} />}
               </div>
               <div className="panel">
                 <h2>Use a video you have</h2>
+                {shared && <button className="btn main" disabled={!agreed} onClick={() => recorded(shared)}><Icon name="upload" /> Check the video you shared</button>}
                 <p>It needs the signing and the voice in one file. Up to 3 minutes and 50 MB.</p>
                 <label className="field">
                   <span>Choose a video</span>

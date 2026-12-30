@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { joined } from "../../shared/compare";
 import type { Line, Seg, Way } from "../../shared/types";
 import { compareSides, toAsl } from "../api";
+import { phone, stayAwake } from "../phone";
 import { Icon, Mark } from "../ui";
 import { mediaProblem } from "./Capture";
 import { RoomCard, why } from "./Lines";
@@ -38,6 +39,26 @@ async function capture(way: Way, source: Source): Promise<MediaStream> {
   throw new Error("The tab came without its sound. Go back, choose the tab again and turn on “Also share tab audio”.");
 }
 
+/** The few words that go on the screen, in a size you notice from the corner of your eye. */
+const headOf = (l: Line, asl: boolean) => (asl ? l.voicedKey || l.voiced : l.signedKey || l.signed);
+
+/** What was said aloud lately, newest first, for someone who looked away. Any line can be signed by an avatar. */
+function Said({ lines }: { lines: Seg[] }) {
+  const [clip, setClip] = useState<{ id: string; url?: string; bad?: string }>({ id: "" });
+  const sign = (l: Seg) => { setClip({ id: l.id }); toAsl(l.text).then((url) => setClip({ id: l.id, url }), (e: Error) => setClip({ id: l.id, bad: e.message })); };
+  return (
+    <>
+      <ul className="last" aria-label="Said aloud, newest first">
+        {lines.length ? lines.map((l) => (
+          <li key={l.id}><span>{l.text}{clip.id === l.id && clip.bad && <small role="alert"><br />{clip.bad}</small>}</span>
+            <button className="btn small" disabled={clip.id === l.id && !clip.bad} onClick={() => sign(l)}><Icon name="hands" /> {clip.id === l.id && !clip.bad ? (clip.url ? "Signing" : "About 20 seconds") : "See it in ASL"}</button></li>
+        )) : <li>Nothing was said yet.</li>}
+      </ul>
+      {clip.url && <video className="clip" src={clip.url} autoPlay loop muted playsInline aria-label="An avatar signs the line you chose" />}
+    </>
+  );
+}
+
 /** Eyes stay on the person signing. The whole screen changes only when a line needs a check. */
 export function Live({ way, source, points, onEnd, onExit }: { way: Way; source: Source; points: string[]; onEnd: (recording: Blob) => void; onExit: () => void }) {
   const asl = way === "to-asl";
@@ -53,6 +74,9 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
   const [asking, setAsking] = useState<Line | null>(null);
   const [copied, setCopied] = useState<Line | null>(null);
   const [unseen, setUnseen] = useState(false);
+  const [unheard, setUnheard] = useState(false);
+  /** The last things said aloud, for someone who looked away. */
+  const [recent, setRecent] = useState(false);
   const [pip, setPip] = useState<Window | null>(null);
   const all = useRef({ signed: [] as Seg[], voiced: [] as Seg[] });
   /** Signing that is still being read. It counts as seen, or a number that has not locked yet would raise a false alarm. */
@@ -70,7 +94,11 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
     let checking = false;
     let began = 0;
 
-    const raise = (line: Line) => { setAlerts((a) => [...a, line]); navigator.vibrate?.([200, 100, 200]); };
+    const raise = (line: Line) => {
+      setAlerts((a) => [...a, line]);
+      if (phone) phone.alert(headOf(line, asl), asl ? `Said aloud, not seen signed: “${line.voiced}”` : why(line));
+      else navigator.vibrate?.([200, 100, 200]);
+    };
     /** What was said aloud is judged once, after the interpreter has had time to sign it. */
     const checkSpeech = async () => {
       const now = Date.now() / 1000;
@@ -96,6 +124,8 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       const open = all.current.signed.filter((s) => !shown.current.has(s.id)).slice(-6);
       // Ask again only when something new was said, or when a line has waited long enough.
       const due = open.some((s) => now - s.end > LAG);
+      // Signing with no voice at all: the interpreter may be silent, or out of reach of the microphone.
+      setUnheard(due && !all.current.voiced.length);
       if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       checking = true;
       heard = all.current.voiced.length;
@@ -160,6 +190,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
     })();
     return () => { gone = true; clearInterval(timer); hang(); stream?.getTracks().forEach((t) => t.stop()); };
   }, []);
+  useEffect(() => { if (phase === "on") return stayAwake(); }, [phase]);
   useEffect(() => () => pip?.close(), [pip]);
 
   /** A small window that stays on top of the call, so nobody has to leave it. */
@@ -180,9 +211,10 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
     if (source === "camera") return setAsking(line);
     await (pip ?? window).navigator.clipboard.writeText(askFor(line)).then(() => setCopied(line), () => setAsking(line));
   };
-  const next = () => { setAsking(null); setAlerts((a) => a.slice(1)); };
+  const next = () => { phone?.quiet(); setAsking(null); setAlerts((a) => a.slice(1)); };
   const mine = avatar.of === alert ? avatar : {};
-  const head = alert && (asl ? alert.voicedKey || alert.voiced : alert.signedKey || alert.signed);
+  const head = alert && headOf(alert, asl);
+  const said = joined(voiced).slice(-6).reverse();
 
   const screen = (
     <div className={`live ${alert ? "alert" : ""} ${pip ? "float" : ""}`}>
@@ -193,7 +225,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
           <>
             <p role="alert" className="lead">{asl ? "Said aloud. We did not see it signed." : why(alert)}</p>
             <p className={`big ${head.length > 14 ? "long" : ""}`}>{head}</p>
-            {asl ? <p className="lead">“{alert.voiced}”</p> : <p className="big long">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>}
+            {asl ? <div className="lead"><p>“{alert.voiced}”</p><p>{alert.signed ? <>We read the signing as: “{alert.signed}”. You saw it, so you decide.</> : "We read no signing that matches."}</p></div> : <p className="big long">{alert.voicedKey || alert.voiced || "Not voiced yet"}</p>}
             {mine.url && <video className="clip" src={mine.url} autoPlay loop muted playsInline aria-label={`An avatar signs: ${alert.voiced}`} />}
             {mine.bad && <p role="status">{mine.bad}</p>}
             <div className="row">
@@ -206,18 +238,20 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
           <>
             <h1 className="big long">{asl ? "Keep your eyes on your interpreter" : signing ? "Reading your signing" : "Watching and listening"}</h1>
             {unseen && <p role="status" className="lead">We hear speech, but we do not see signing yet. {source === "tab" ? "Pin your interpreter in the call so they fill the tab." : "Is your interpreter in the picture?"}</p>}
+            {unheard && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. The recording is checked again when you end.</p>}
-            <div className="caps">
+            {recent ? <Said lines={said} /> : <div className="caps">
               {(asl ? (["voiced", "signed"] as const) : (["signed", "voiced"] as const)).map((side) => (
                 <p key={side}><small>{side === "signed" ? (asl ? "Signed to you" : "Signed") : asl ? "Said aloud" : "Voiced"}</small><br />{partial[side]}</p>
               ))}
               {!asl && <Points points={points} voiced={voiced} live />}
-            </div>
+            </div>}
           </>
         )}
       </div>
       <div className="foot">
         <button className="btn" onClick={() => stop.current()}>{phase === "on" || all.current.signed.length ? "End and review" : "Close"}</button>
+        {phase === "on" && asl && !alert && <button className="btn" aria-pressed={recent} onClick={() => setRecent((r) => !r)}><Icon name="back" /> {recent ? "Close the list" : "What did I miss?"}</button>}
         {phase === "on" && floating && !pip && <button className="btn" onClick={() => void float().catch(() => {})}>Float over my call</button>}
       </div>
     </div>

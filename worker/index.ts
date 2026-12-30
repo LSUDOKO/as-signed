@@ -156,6 +156,8 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     return new Response(null, { status: 204 });
   }
 
+  // The page says so before it asks for the camera.
+  if (at === "GET /api/open") return Response.json({ open: await funded(key) });
   if (at === "POST /api/live") {
     await credit();
     await take("live");
