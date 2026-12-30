@@ -1,4 +1,4 @@
-import type { Kind, Seg, Way } from "../../shared/types";
+import type { Kind, Line, Seg, Way } from "../../shared/types";
 import { facts } from "../../shared/numbers";
 import { terms } from "../api";
 
@@ -6,6 +6,8 @@ export type LiveEvent =
   | { type: "queue"; position: number | null }
   | { type: "on" }
   | { type: "signing"; on: boolean }
+  /** The connection cannot carry the picture, so what is read from it cannot be trusted. */
+  | { type: "weak" }
   | { type: "partial"; side: "signed" | "voiced"; text: string }
   | { type: "final"; side: "signed" | "voiced"; segs: Seg[] }
   | { type: "end"; reason: string };
@@ -24,6 +26,7 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   const close = (reason = "closed") => {
     if (!open) return;
     open = false;
+    clearInterval(watch);
     pc.close();
     removeEventListener("pagehide", leave);
     void fetch(`/api/live/${call}`, { method: "DELETE", keepalive: true });
@@ -31,6 +34,10 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   };
   const leave = () => close();
   addEventListener("pagehide", leave);
+  const source = stream.getVideoTracks()[0]?.getSettings().height ?? 0;
+  const watch = setInterval(async () => {
+    for (const [, s] of (await pc.getStats()) as unknown as Map<string, Sent>) if (s.type === "outbound-rtp" && s.kind === "video" && weak(s, source)) on({ type: "weak" });
+  }, 1500);
 
   // Sign-Speak needs the audio section before the video.
   for (const track of [...stream.getAudioTracks(), ...stream.getVideoTracks()]) pc.addTrack(track, stream);
@@ -78,6 +85,14 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   return () => close();
 }
 
+export type Sent = { type: string; kind?: string; frameHeight?: number; framesPerSecond?: number; qualityLimitationReason?: string };
+/**
+ * On a weak connection the browser quietly shrinks the picture. At 320 x 240 IRIS 5 read "Thank you for watching this video"
+ * from a signer who said nothing of the kind, and faithful signing raised false alarms.
+ */
+export const weak = (s: Sent, source: number) =>
+  s.qualityLimitationReason === "bandwidth" && ((s.frameHeight ?? source) < source * 0.75 || (s.framesPerSecond ?? 30) < 15);
+
 type Part = Seg & { status?: string };
 /**
  * Continuous reading repeats every segment since the start, so each one is passed on once, when it is final.
@@ -114,4 +129,17 @@ export function ready(kind: Kind, age: number): "show" | "wait" | "done" {
   if (kind === "same") return "done";
   if (kind === "number" || kind === "opposite" || kind === "thing") return "show";
   return age > LAG ? "show" : "wait";
+}
+
+/** One spoken sentence gives one alert, even when the signing carries it in several places. */
+export const oncePerSentence = (lines: Line[]): Line[] =>
+  lines.filter((l, i) => l.kind !== "same" && lines.findIndex((o) => o.kind !== "same" && o.voicedIds[0] === l.voicedIds[0]) === i);
+
+const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[a-z']{4,}|\d+/g) ?? []);
+/** Live reading repeats itself. Only the one or two sentences that are about the same thing are worth showing next to an alert. */
+export function readAs(line: Line): string {
+  const about = wordsOf(line.voiced);
+  const read = [...new Map(line.signed.split(/(?<=[.!?])\s+/).map((s) => [s.toLowerCase(), s])).values()].map((s) => ({ s, shared: [...wordsOf(s)].filter((w) => about.has(w)).length }));
+  const best = [...read].sort((a, b) => b.shared - a.shared).slice(0, 2).filter((x, i) => i === 0 || x.shared > 0);
+  return read.filter((x) => best.includes(x)).map((x) => x.s).join(" ");
 }
