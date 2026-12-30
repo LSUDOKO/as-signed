@@ -1,21 +1,25 @@
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 import type { Compared, Seg } from "../shared/types";
 import { compareSides, getSample, type Sample } from "./api";
 import { Pair, why } from "./check/Lines";
-import { Cutout } from "./Cutout";
-import { Bar, Icon } from "./ui";
+import type { stage } from "./stage";
+import { Bar, Icon, InAsl } from "./ui";
 
+gsap.registerPlugin(ScrollTrigger);
 const REPO = "https://github.com/LSUDOKO/as-signed";
+const APK = `${REPO}/releases/latest/download/as-signed.apk`;
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The signing has moved on to the next sentence by now, and the day was never in it. */
 const MISSED_AT = 6;
 type Phase = "play" | "missed" | "asl" | "again" | "seen" | "done";
 const CLIP: Record<Phase, string> = { play: "main", missed: "main", done: "main", asl: "asl", again: "again", seen: "again" };
 
-const Lane = ({ name, segs, now, end, lost }: { name: string; segs: Seg[]; now: number; end: number; lost?: string }) => {
+const Lane = ({ name, side, segs, now, end, lost }: { name: string; side: "said" | "signed"; segs: Seg[]; now: number; end: number; lost?: string }) => {
   const last = segs.filter((s) => s.start <= now).at(-1);
   return (
-    <div className="lane">
+    <div className={`lane ${side}`}>
       <strong>{name}</strong>
       <div className="blocks" aria-hidden="true">
         {segs.map((s) => <i key={s.id} className={s.id === lost ? "lost" : ""} style={{ left: `${(s.start / end) * 100}%`, width: `${((s.end - s.start) / end) * 100}%`, "--done": Math.min(1, Math.max(0, (now - s.start) / (s.end - s.start))) } as React.CSSProperties} />)}
@@ -28,18 +32,30 @@ const Lane = ({ name, segs, now, end, lost }: { name: string; segs: Seg[]; now: 
 /** A recorded conversation that plays by itself. The words, the times and the result are the saved output of the real services. */
 function Stage() {
   const root = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const place = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const scene = useRef<ReturnType<typeof stage>>(null);
+  const [painted, setPainted] = useState(false);
   const [phase, setPhase] = useState<Phase>("play");
   const [now, setNow] = useState(0);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(true);
   const [sample, setSample] = useState<Sample | null>(null);
-  const still = useRef(matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const alert = phase !== "play" && phase !== "seen" && phase !== "done";
+  const still = useRef(calm());
+  const alert = phase === "missed" || phase === "asl" || phase === "again";
+  const over = phase === "seen" || phase === "done";
 
   useEffect(() => {
     void getSample("meeting").then(setSample, () => {});
-    if (!still.current) gsap.from(".hero h1, .hero .lede, .hero .row, .hero .signer", { opacity: 0, y: 30, duration: 0.9, stagger: 0.08, ease: "expo.out" });
+    let gone = false;
+    // Without WebGL the still signer stays, and the words tell the same story.
+    import("./stage").then((m) => { if (!gone) scene.current = m.stage(canvas.current!, video.current!, place.current!, still.current, () => setPainted(true)); }).catch(() => {});
+    if (!still.current) {
+      gsap.from(".word", { opacity: 0, y: 40, filter: "blur(18px)", duration: 1.3, stagger: 0.12, ease: "expo.out", clearProps: "all" });
+      gsap.from(".pitch > *", { opacity: 0, y: 20, duration: 1, delay: 0.4, stagger: 0.1, ease: "expo.out", clearProps: "all" });
+    }
+    return () => { gone = true; scene.current?.stop(); scene.current = null; };
   }, []);
   // A new clip starts by itself, except for people who asked for less motion.
   useEffect(() => {
@@ -48,6 +64,7 @@ function Stage() {
     void video.current?.play().catch(() => {});
   }, [phase]);
   useEffect(() => {
+    scene.current?.part(alert ? 1 : 0);
     const to = alert ? 150 : 0;
     if (still.current) gsap.set(root.current, { "--flood": `${to}%` });
     else gsap.to(root.current, { "--flood": `${to}%`, duration: alert ? 0.7 : 0.9, ease: alert ? "power3.out" : "power3.inOut" });
@@ -61,46 +78,61 @@ function Stage() {
 
   const line = sample?.compared.ok ? sample.compared.lines.find((l) => l.kind !== "same") : undefined;
   const again = () => { setNow(0); setPhase("play"); if (video.current) { video.current.currentTime = 0; void video.current.play().catch(() => {}); } };
+  const tick = (t: number) => {
+    if (phase === "play" || phase === "missed") setNow(t);
+    if (phase === "play" && t > MISSED_AT) setPhase("missed");
+  };
+  const signing = phase === "asl" ? "An avatar signs the spoken line: the team meeting is on Thursday at ten" : phase === "again" ? "The interpreter signs: the meeting is on Thursday" : "An interpreter signs what a colleague says";
   return (
-    <section ref={root} className="hero" aria-label="A recorded conversation">
+    <section ref={root} className={`hero ${alert ? "alert" : ""}`} aria-label="A recorded conversation">
       <div className="flood" aria-hidden="true" />
-      <div className="words">
-        {!alert ? (
-          <>
-            <h1>{phase === "seen" || phase === "done" ? "Now you know the day." : <>It was said.<br />Did it reach you?</>}</h1>
-            <p className="lede">{phase === "seen" || phase === "done" ? "The interpreter signed it again, and the screen went quiet. You never looked away from the person signing to you." : "Your interpreter signs and you watch. When a day, a number or a “not” is spoken and we do not see it signed, your screen turns yellow."}</p>
-            <div className="row">
-              <a className="btn main" href="/check">Check a conversation</a>
-              {phase === "seen" || phase === "done" ? <button className="btn" onClick={again}><Icon name="play" /> Play it again</button> : <a className="btn" href="#try">Change a word yourself</a>}
-            </div>
-          </>
-        ) : (
+      <canvas ref={canvas} aria-hidden="true" />
+      <video ref={video} src={`/scene/${CLIP[phase]}.mp4`} muted={muted} playsInline preload="auto" className="sr" tabIndex={-1} aria-hidden="true" onTimeUpdate={(e) => tick(e.currentTarget.currentTime)}
+        onEnded={() => { if (phase === "again") setPhase("seen"); else if (phase === "asl") setPhase("missed"); }} />
+      <div className="mark-row">
+        <span className="word chrome" aria-hidden="true">as</span>
+        <div ref={place} className={`signer ${painted ? "on" : ""}`} role="img" aria-label={signing} />
+        <div className="right">
+          {!alert && <span className="word chrome" aria-hidden="true">signed</span>}
           <div role="status">
-            <p className="lede">Said aloud. We did not see it signed.</p>
-            <p className="giant">{line?.voicedKey || "Thursday"}</p>
-            <p className="lede">“{line?.voiced ?? "The team meeting moves to Thursday at ten."}”</p>
+            {alert && <><p className="lede">Said aloud. We did not see it signed.</p><p className="giant">{line?.voicedKey || "Thursday"}</p><p className="lede">“{line?.voiced ?? "The team meeting moves to Thursday at ten."}”</p></>}
+          </div>
+        </div>
+      </div>
+      <div className="pitch">
+        {alert ? (
+          <>
+            <p className="lede">{phase === "asl" ? "Another avatar signs the spoken line for you." : phase === "again" ? "You asked. The interpreter signs it again." : "Your eyes were on the interpreter. The whole screen told you."}</p>
             <div className="row">
               <button className="btn main" onClick={() => setPhase("again")} disabled={phase === "again"}><Icon name="card" /> {phase === "again" ? "Asked. Watch the interpreter" : "Ask again"}</button>
               <button className="btn" onClick={() => setPhase("asl")} disabled={phase === "again"}><Icon name="hands" /> See it in ASL</button>
             </div>
-          </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <h1><span className="sr">As Signed. </span>{over ? "Now you know the day." : "It was said. Did it reach you?"}</h1>
+              <p className="lede">{over ? "The interpreter signed it again, and the screen went quiet." : "Your interpreter signs and you watch. When a day, a number or a “not” is spoken and we do not see it signed, your screen turns yellow."}</p>
+            </div>
+            <div className="row">
+              <a className="btn main" href="/check">Check a conversation</a>
+              {over ? <button className="btn" onClick={again}><Icon name="play" /> Play it again</button> : <a className="btn" href="#try">Change a word yourself</a>}
+            </div>
+          </>
         )}
       </div>
-      <div className="figure">
-        <Cutout video={video} src={`/scene/${CLIP[phase]}.mp4`} muted={muted} label={phase === "asl" ? "An avatar signs the spoken line: the team meeting is on Thursday at ten" : phase === "again" ? "The interpreter signs: the meeting is on Thursday" : "An interpreter signs what a colleague says"}
-          onTime={(t) => { if (phase === "play" || phase === "missed") setNow(t); if (phase === "play" && t > MISSED_AT) setPhase("missed"); }}
-          onEnd={() => { if (phase === "again") setPhase("seen"); else if (phase === "asl") setPhase("missed"); }} />
-        <p className="note">{phase === "asl" ? "Another avatar signs the spoken line." : "Recorded. The signer is an avatar made with Sign-Speak, and the voice is generated."}</p>
-      </div>
-      {sample && (
-        <div className="lanes" aria-hidden="true">
-          <Lane name="Said aloud" segs={sample.voiced.segments} now={now} end={11.5} />
-          <Lane name="Signed to you" segs={sample.signed.segments} now={now} end={11.5} lost={alert ? line?.signedId : undefined} />
+      <div className="deck">
+        {sample && (
+          <div className="lanes" aria-hidden="true">
+            <Lane name="Said aloud" side="said" segs={sample.voiced.segments} now={now} end={11.5} />
+            <Lane name="Signed to you" side="signed" segs={sample.signed.segments} now={now} end={11.5} lost={alert ? line?.signedId : undefined} />
+          </div>
+        )}
+        <div className="controls">
+          <button className="btn small" onClick={() => { const v = video.current!; if (v.paused) void v.play(); else v.pause(); }}><Icon name={paused ? "play" : "pause"} /> {paused ? "Play" : "Pause"}</button>
+          <button className="btn small" onClick={() => setMuted((m) => !m)} aria-pressed={!muted}><Icon name="voice" /> {muted ? "Turn the voice on" : "Turn the voice off"}</button>
+          <p className="note">A replay of a real reading by IRIS 5. The signer is a Sign-Speak avatar and the voice is generated.</p>
         </div>
-      )}
-      <div className="controls">
-        <button className="btn small" onClick={() => { const v = video.current!; if (v.paused) void v.play(); else v.pause(); }}><Icon name={paused ? "play" : "pause"} /> {paused ? "Play" : "Pause"}</button>
-        <button className="btn small" onClick={() => setMuted((m) => !m)} aria-pressed={!muted}><Icon name="voice" /> {muted ? "Turn the voice on" : "Turn the voice off"}</button>
       </div>
     </section>
   );
@@ -125,7 +157,7 @@ function Try() {
     <section className="section" id="try">
       <h2>Change a word. See if we notice.</h2>
       <p className="lead">The signing below is fixed: IRIS 5 read it from the clip above. Change what the speaker says, in any words you like. Rephrasing should stay quiet. A new day, number, “not” or “if” should not.</p>
-      <form className="try" onSubmit={check}>
+      <form className="try glass" onSubmit={check}>
         <fieldset>
           <legend>Said aloud</legend>
           {said.map((t, i) => <input key={i} type="text" aria-label={`Spoken line ${i + 1}`} maxLength={200} value={t} onChange={(e) => setSaid(said.map((x, j) => (j === i ? e.target.value : x)))} />)}
@@ -141,49 +173,84 @@ function Try() {
       </form>
       <div role="status" className="lines">
         {result && !result.ok && <p className="bad">We could not compare the two sides just now. Please try again.</p>}
-        {result?.ok && !raised.length && <p className="calm"><Icon name="check" /> Your screen stays quiet. Every day, number, “not” and condition was also signed.</p>}
+        {result?.ok && !raised.length && <p className="calm"><Icon name="check" /> Your screen stays quiet. We found no day, number, “not” or condition missing.</p>}
         {raised.map((l) => <div key={l.id} className="line check"><h3>{why(l, "to-asl")}</h3><Pair line={l} way="to-asl" /></div>)}
       </div>
     </section>
   );
 }
 
+const PLACES = [
+  { id: "school", sample: "", title: "In class", said: "The exam is on Tuesday, chapters four to six.", text: "Point a phone at the interpreter, or check the recorded lecture tonight." },
+  { id: "meeting", sample: "meeting", title: "At work", said: "The team meeting moves to Thursday.", text: "In the room, or beside the video call." },
+  { id: "interview", sample: "interview", title: "In a job interview", said: "I led the project.", text: "You signed that. Did the interpreter say it, or “I helped out”?" },
+  { id: "home", sample: "home", title: "With the landlord", said: "The rent goes up in March.", text: "A date you will have to act on." },
+];
+
 export function Landing() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (calm()) return;
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>(".place img").forEach((el) => gsap.fromTo(el, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: "none", scrollTrigger: { trigger: el.parentElement, scrub: true } }));
+      gsap.from(".bars div", { "--w": "0%", duration: 1.2, stagger: 0.15, ease: "expo.out", scrollTrigger: { trigger: ".bars", start: "top 80%" } });
+    }, root);
+    const glow = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.<HTMLElement>(".glass");
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--gx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--gy", `${e.clientY - r.top}px`);
+    };
+    addEventListener("pointermove", glow, { passive: true });
+    return () => { ctx.revert(); removeEventListener("pointermove", glow); };
+  }, []);
   return (
-    <div className="home">
+    <div className="home" ref={root}>
       <Bar>
-        <a href="#ways">Both directions</a>
-        <a href="#calls">In your calls</a>
-        <a href="#why">Why</a>
+        <a href="#places">Where it helps</a>
+        <a href="#calls">Calls and phone</a>
         <a href="#results">Results</a>
         <a href={REPO}>GitHub</a>
+        <a className="btn main small" href="/check">Open the app</a>
       </Bar>
       <main id="main">
         <Stage />
-        <Try />
-        <section className="section ways2" id="ways">
+        <section className="section halves" id="ways">
           <h2>An interpreted conversation has two halves. You only see one of them.</h2>
-          <div className="halves">
-            <a href="/check?sample=meeting">
-              <h3>What was said to you</h3>
-              <p>Someone speaks and the interpreter signs. You see the signing, and never the words behind it.</p>
-              <span className="btn">Open the team meeting</span>
-            </a>
-            <a href="/check?sample=interview">
-              <h3>What was said for you</h3>
-              <p>You sign and the interpreter speaks. “I led the team” can reach the room as “I helped out”.</p>
-              <span className="btn">Open the job interview</span>
-            </a>
+          <div>
+            <a href="/check?sample=meeting"><h3 className="c-said">What was said to you</h3><p>Someone speaks and the interpreter signs. You see the signing, and never the words behind it.</p><span>Open the team meeting</span></a>
+            <a href="/check?sample=interview"><h3 className="c-signed">What was said for you</h3><p>You sign and the interpreter speaks. “I led the team” can reach the room as “I helped out”.</p><span>Open the job interview</span></a>
+          </div>
+          <InAsl clip="about" label="Watch this in ASL" />
+        </section>
+        <Try />
+        <section className="section" id="places">
+          <h2>Anywhere someone speaks and an interpreter signs</h2>
+          <div className="places">
+            {PLACES.map((p) => (
+              <article key={p.id} className="place">
+                <img src={`/places/${p.id}.webp`} alt="" width="1200" height="800" loading="lazy" />
+                <div><h3>{p.title}</h3><p className="quote">“{p.said}”</p><p>{p.text}</p>{p.sample && <a href={`/check?sample=${p.sample}`}>Open the sample</a>}</div>
+              </article>
+            ))}
           </div>
         </section>
-        <section className="section calls" id="calls">
-          <div>
+        <section className="section duo" id="calls">
+          <div className="glass">
+            <img src="/scene/float.webp" alt="A small yellow window over a video call. It says: said aloud, we did not see it signed. Thursday." width="1280" height="800" loading="lazy" />
             <h2>It floats over your video call</h2>
-            <p className="lead">Share the browser tab with your Google Meet, Zoom or Teams call. A small window stays on top, blue and quiet, until something was said that we did not see signed. Nothing to install, and nobody else has to change anything.</p>
+            <p>Share the browser tab with your Google Meet, Zoom or Teams call. A small window stays on top, quiet, until something was said that we did not see signed. Nothing to install, and nobody else has to change anything.</p>
             <a className="btn main" href="/check?live">Go live</a>
-            <p className="note">Chrome or Edge on a computer. We tested this with a recorded call in a tab, not yet in a real meeting. We only ever accept one tab, never your whole screen. The picture is an illustration.</p>
+            <p className="note">Chrome or Edge on a computer. Tested with a recorded call in a tab, not yet in a real meeting. We accept one tab, never your whole screen. The picture is an illustration.</p>
           </div>
-          <img src="/scene/float.webp" alt="A small yellow window over a video call. It says: said aloud, we did not see it signed. Thursday." width="1280" height="800" loading="lazy" />
+          <div className="glass">
+            <img src="/scene/phone.webp" alt="A phone on a stand and a watch. Both are yellow and show the word Thursday." width="1280" height="853" loading="lazy" />
+            <h2>In the room, use your phone</h2>
+            <p>Stand it so that it sees the interpreter. The Android app keeps the screen on, buzzes on the table, and sends the word to your notifications, so a paired watch can show it too. You can also share a video to it from another app.</p>
+            <a className="btn main" href={APK}><Icon name="save" /> Get the Android app</a>
+            <p className="note">On an iPhone, open this site in Safari. The watch and a live session on a real phone are not tested yet. The picture is an illustration.</p>
+          </div>
         </section>
         <section className="section" id="why">
           <h2>The same lesson, through an interpreter</h2>
@@ -208,7 +275,7 @@ export function Landing() {
         </section>
         <section className="section end">
           <h2>Keep your eyes on the person signing to you.</h2>
-          <a className="btn main" href="/check">Check a conversation</a>
+          <div className="row"><a className="btn main" href="/check">Check a conversation</a><a className="btn" href={APK}>Get the Android app</a></div>
         </section>
       </main>
       <footer><span>As Signed. Built for the Sign-Speak IRIS 5 Hackathon.</span><span>Not for emergencies, a diagnosis, or talking with the police.</span></footer>

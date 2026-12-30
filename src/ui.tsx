@@ -3,9 +3,9 @@ import { acceptTerms, askTermsWith } from "./api";
 
 /** The mark: two lines run together, then one of them parts. */
 export const Mark = ({ busy, ...p }: SVGProps<SVGSVGElement> & { busy?: boolean }) => (
-  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" aria-hidden="true" {...p}>
-    <path className={busy ? "b1" : undefined} d="M5 27h17c10 0 11-13 21-13h16" />
-    <path className={busy ? "b2" : undefined} d="M5 43h54" />
+  <svg viewBox="0 0 64 64" fill="none" strokeWidth="8" strokeLinecap="round" aria-hidden="true" {...p}>
+    <path className={busy ? "b1" : undefined} stroke="#ffc53d" d="M5 27h17c10 0 11-13 21-13h16" />
+    <path className={busy ? "b2" : undefined} stroke="#5b78ff" d="M5 43h54" />
   </svg>
 );
 
@@ -56,7 +56,7 @@ export const Bar = ({ children }: { children?: ReactNode }) => (
 );
 
 /** A short explanation signed by an avatar. It never plays by itself. */
-export const InAsl = ({ clip, label }: { clip: "about" | "result" | "consent" | "points"; label: string }) => (
+export const InAsl = ({ clip, label }: { clip: "about" | "missed" | "result" | "consent" | "points"; label: string }) => (
   <details className="asl">
     <summary className="btn quiet"><Icon name="hands" /> {label}</summary>
     <video src={`/asl/${clip}.mp4`} controls muted playsInline loop preload="none" />

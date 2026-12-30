@@ -68,6 +68,9 @@ export async function read(file: Blob, want: "both" | "signed" | "voiced", hint:
   throw new Error("This is taking too long. Please try again in a minute.");
 }
 
+/** False when today's share of the Sign-Speak credit is used up. */
+export const liveOpen = () => call("/api/open").then((r) => r.json() as Promise<{ open: boolean }>).then((r) => r.open, () => true);
+
 /** Ask an avatar to sign some English. Resolves to a video address. */
 export async function toAsl(text: string): Promise<string> {
   await terms();

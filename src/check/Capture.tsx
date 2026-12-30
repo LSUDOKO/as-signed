@@ -3,7 +3,7 @@ import { Icon } from "../ui";
 import { recording } from "./webm";
 
 const type = (kinds: string[]) => kinds.find((k) => MediaRecorder.isTypeSupported(k));
-const camera = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: "user" };
+const camera = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
 
 export const mediaProblem = (e: unknown) =>
   e instanceof DOMException && e.name === "NotAllowedError" ? "The browser blocked the camera or microphone. Allow them in the address bar, then try again."
@@ -11,7 +11,7 @@ export const mediaProblem = (e: unknown) =>
   : "The camera or microphone did not start. Close other apps that use it and try again.";
 
 /** Record the camera, the microphone, or both. Stops by itself at the limit. */
-export function Capture({ video, audio, seconds = 90, label, onDone }: { video: boolean; audio: boolean; seconds?: number; label: string; onDone: (file: Blob) => void }) {
+export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /** Film someone else, such as the interpreter. */ back?: boolean; video: boolean; audio: boolean; seconds?: number; label: string; onDone: (file: Blob) => void }) {
   const view = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream>(null);
   const recorder = useRef<MediaRecorder>(null);
@@ -38,7 +38,7 @@ export function Capture({ video, audio, seconds = 90, label, onDone }: { video: 
   const open = async () => {
     setProblem("");
     try {
-      stream.current = await navigator.mediaDevices.getUserMedia({ video: video && camera, audio: audio && { echoCancellation: true, noiseSuppression: true } });
+      stream.current = await navigator.mediaDevices.getUserMedia({ video: video && { ...camera, facingMode: back ? "environment" : "user" }, audio: audio && { echoCancellation: true, noiseSuppression: true } });
       if (view.current) view.current.srcObject = stream.current;
       setState("ready");
       return true;
@@ -62,7 +62,7 @@ export function Capture({ video, audio, seconds = 90, label, onDone }: { video: 
   return (
     <div style={{ display: "grid", gap: 14 }}>
       {video && (
-        <div className="cam mirror" hidden={state === "off"}>
+        <div className={`cam ${back ? "" : "mirror"}`} hidden={state === "off"}>
           <video ref={view} autoPlay muted playsInline aria-label="Your camera" />
           {state === "rec" && <span className="rec"><span aria-hidden="true">●</span> {left} s left</span>}
         </div>

@@ -1,0 +1,208 @@
+{
+  "file": "eval/asl-blind-2.json",
+  "date": "2026-12-30",
+  "caught": 27,
+  "ofChanged": 30,
+  "falseAlarms": 0,
+  "ofFaithful": 30,
+  "noAnswer": 0,
+  "alerts": [
+    {
+      "id": "q02",
+      "change": "Rent increase changed from $40 to $50.",
+      "raised": [
+        "number: \"Your monthly rent will go up by forty dollars in September.\" / \"Starting in September, it will increase by $50.\""
+      ]
+    },
+    {
+      "id": "q04",
+      "change": "Thursday changed to Friday.",
+      "raised": [
+        "number: \"It'll stay open until eleven on Wednesday and Thursday.\" / \"On Wednesday and Friday, it will close at 11.\""
+      ]
+    },
+    {
+      "id": "q06",
+      "change": "The requirement to bring tools was reversed.",
+      "raised": [
+        "opposite: \"You don't need to bring your own tools on Monday.\" / \"On Monday you need to bring your own tools.\""
+      ]
+    },
+    {
+      "id": "q08",
+      "change": "The 14-day return condition was omitted.",
+      "raised": [
+        "number: \"The store will give you a full refund if you return the shoes within fourteen days.\" / \"You can return the shoes for a full refund.\""
+      ]
+    },
+    {
+      "id": "q10",
+      "change": "Appointment date changed from April 23 to April 22.",
+      "raised": [
+        "number: \"My appointment for the bicycle fitting is on the twenty-third of April.\" / \"The bicycle fitting is booked under my family name, Rivera. My appointment is on April 22.\""
+      ]
+    },
+    {
+      "id": "q12",
+      "change": "Pickup time changed from 2:45 to 3:15.",
+      "raised": [
+        "number: \"The afternoon bus picks the children up at quarter to three.\" / \"The children wait next to the school garden for the afternoon bus. It picks them up at 3:15.\""
+      ]
+    },
+    {
+      "id": "q14",
+      "change": "The sentence specifying Tuesday was omitted.",
+      "raised": [
+        "missing: \"The move is scheduled for Tuesday.\" / \"\""
+      ]
+    },
+    {
+      "id": "q16",
+      "change": "The last phone digit changed from 6 to 8.",
+      "raised": [
+        "number: \"For questions about your electricity bill, call eight zero zero, five five five, zero one nine six.\" / \"The people who handle electricity bills work from home every Friday.\"",
+        "missing: \"The billing team works from home on Fridays.\" / \"You can call them with questions at 800-555-0198.\""
+      ]
+    },
+    {
+      "id": "q18",
+      "change": "The instruction against powdered detergent was reversed.",
+      "raised": [
+        "opposite: \"Please don't use powdered detergent in them.\" / \"Use powdered detergent in them.\""
+      ]
+    },
+    {
+      "id": "q22",
+      "change": "Class price changed from $25 to $35.",
+      "raised": [
+        "number: \"The beginner's pottery class costs twenty-five dollars per person.\" / \"Each person pays $35 for the class.\""
+      ]
+    },
+    {
+      "id": "q24",
+      "change": "The number of frozen bags changed from 2 to 3.",
+      "raised": [
+        "number: \"Two of them need to stay in the freezer.\" / \"There are 9 bags in total, and 3 must be kept frozen.\""
+      ]
+    },
+    {
+      "id": "q26",
+      "change": "The under-30-pound condition for dogs was removed.",
+      "raised": [
+        "number: \"Dogs are allowed too, as long as they weigh less than thirty pounds.\" / \"Tenants can also keep dogs regardless of their weight.\""
+      ]
+    },
+    {
+      "id": "q28",
+      "change": "The next available day changed from Saturday to Sunday.",
+      "raised": [
+        "number: \"The next available appointment after that is on Saturday.\" / \"The next opening after that is on Sunday.\""
+      ]
+    },
+    {
+      "id": "q32",
+      "change": "Shipment date changed from August 12 to August 20.",
+      "raised": [
+        "number: \"The warehouse is getting a shipment of folding chairs on the twelfth of August.\" / \"There is space ready near the loading bay for the folding chairs.\""
+      ]
+    },
+    {
+      "id": "q34",
+      "change": "Overnight visitor parking permission was reversed.",
+      "raised": [
+        "opposite: \"You can leave your car in the visitor area overnight.\" / \"You cannot park overnight in the visitor area.\""
+      ]
+    },
+    {
+      "id": "q36",
+      "change": "Free delivery threshold changed from $75 to $65.",
+      "raised": [
+        "number: \"We're offering free delivery on orders over seventy-five dollars.\" / \"Orders over $65 qualify for free delivery.\""
+      ]
+    },
+    {
+      "id": "q40",
+      "change": "Course duration changed from 12 weeks to 10 weeks.",
+      "raised": [
+        "number: \"The evening language course runs for twelve weeks.\" / \"The community center holds evening language classes twice a week for 10 weeks.\""
+      ]
+    },
+    {
+      "id": "q42",
+      "change": "The arrival window ends at 4 instead of 3.",
+      "raised": [
+        "number: \"The technician will arrive sometime between one and three.\" / \"The technician will come between 1 and 4.\""
+      ]
+    },
+    {
+      "id": "q44",
+      "change": "The sentence requiring permission slips by Monday was omitted.",
+      "raised": [
+        "missing: \"Parents need to return the permission slips by Monday.\" / \"\""
+      ]
+    },
+    {
+      "id": "q46",
+      "change": "The 30-day notice condition for avoiding a fee was omitted.",
+      "raised": [
+        "number: \"You won't be charged a cancellation fee if you give us thirty days' notice.\" / \"There is no fee for canceling.\""
+      ]
+    },
+    {
+      "id": "q48",
+      "change": "The hallway bicycle restriction was reversed.",
+      "raised": [
+        "opposite: \"Residents aren't allowed to keep bicycles in the hallways.\" / \"Residents may also keep their bicycles in the hallways.\""
+      ]
+    },
+    {
+      "id": "q50",
+      "change": "The final four phone digits changed from 0129 to 0219.",
+      "raised": [
+        "number: \"Please call the tailoring shop at four one five, five five five, zero one two nine.\" / \"You can reach the shop at 415-555-0219.\""
+      ]
+    },
+    {
+      "id": "q52",
+      "change": "The first Sunday changed to the second Sunday.",
+      "raised": [
+        "number: \"Starting in November, it'll be held on the first Sunday of each month.\" / \"Beginning in November, it will be held on the second Sunday of every month.\""
+      ]
+    },
+    {
+      "id": "q54",
+      "change": "Locker number changed from 47 to 74.",
+      "raised": [
+        "number: \"Your package is in locker number forty-seven near the main entrance.\" / \"Your package is inside.\"",
+        "number: \"The code to open it is six eight two four.\" / \"Use code 6824 to open locker 74 by the main entrance.\""
+      ]
+    },
+    {
+      "id": "q56",
+      "change": "The requirement to wait until Wednesday for travel claims was lost.",
+      "raised": [
+        "number: \"Please don't submit any travel claims through it until Wednesday.\" / \"You can submit travel claims through it as soon as it opens.\""
+      ]
+    },
+    {
+      "id": "q58",
+      "change": "Time for questions was incorrectly negated.",
+      "raised": [
+        "opposite: \"There'll be time for questions at the end.\" / \"There will not be time for questions at the end.\""
+      ]
+    },
+    {
+      "id": "q60",
+      "change": "Repair price changed from $18.50 to $18.15.",
+      "raised": [
+        "number: \"The total comes to eighteen dollars and fifty cents.\" / \"The total cost is $18.15.\""
+      ]
+    }
+  ],
+  "missedIds": [
+    "q20",
+    "q30",
+    "q38"
+  ],
+  "falseAlarmIds": []
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { joined } from "../../shared/compare";
 import type { Compared, Line, Seg } from "../../shared/types";
 import { compareSides, pointSegs, type Session } from "../api";
+import { phone } from "../phone";
 import { Icon, InAsl } from "../ui";
 import { CheckLine, Pair, RoomCard, why } from "./Lines";
 
@@ -99,6 +100,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
     return again(signed, voiced.filter((v) => !rest.includes(v.id)).map((v) => (v.id === first ? { ...v, text: old.includes(line.voiced) ? old.replace(line.voiced, text) : text } : v)));
   };
   const save = () => {
+    if (phone) return phone.share(record(session, lines));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([record(session, lines)], { type: "text/plain" }));
     a.download = "as-signed-record.txt";
@@ -135,7 +137,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
         )}
         <p className="legend"><span>Signed</span><span>{asl ? "Said aloud" : "Voiced"}</span></p>
         {!asl && <Points points={points} voiced={voiced} />}
-        {!asl && <InAsl clip="result" label="How to read this, in ASL" />}
+        <InAsl clip={asl ? "missed" : "result"} label="How to read this, in ASL" />
       </div>
 
       <div>
@@ -144,7 +146,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
             {busy ? "Checking again" : !compared.ok ? "We could not compare the two sides" : !lines.length ? "We did not see any signing" : checks.length === 0 ? "No line stands out" : checks.length === 1 ? "1 line to check" : `${checks.length} lines to check`}
           </h1>
           <p className="dim">
-            {!compared.ok ? "Both texts are below. We are not making any claim about them." : checks.length ? asl ? "You watched the signing, so you decide. We can be wrong about either side." : "Look at your own video, then decide. We can be wrong about either side." : lines.length ? asl ? "Every number, day, “not” and condition we heard, we also saw signed. Read both sides below." : "That does not prove every word was right. Read both sides below." : "Try a brighter picture with your hands and face inside the frame."}
+            {!compared.ok ? "Both texts are below. We are not making any claim about them." : checks.length ? asl ? "You watched the signing, so you decide. We can be wrong about either side." : "Look at your own video, then decide. We can be wrong about either side." : lines.length ? asl ? "We found no number, day, “not” or condition missing from the signing. We can miss one, so read both sides below." : "That does not prove every word was right. Read both sides below." : "Try a brighter picture with your hands and face inside the frame."}
           </p>
         </div>
         {!compared.ok && <button className="btn main" onClick={() => again(signed, voiced)} disabled={busy}>Try the comparison again</button>}

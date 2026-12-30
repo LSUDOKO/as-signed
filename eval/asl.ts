@@ -27,7 +27,9 @@ const summary = {
   file, date: new Date().toISOString().slice(0, 10),
   caught: changed.filter((r) => r.raised.length).length, ofChanged: changed.length,
   falseAlarms: faithful.filter((r) => r.raised.length).length, ofFaithful: faithful.length, noAnswer: rows.filter((r) => r.failed).length,
+  /** What each alert said, next to the change it should have found, so anyone can check that it is the same one. */
+  alerts: rows.filter((r) => r.raised.length).map((r) => ({ id: r.c.id, change: r.c.what || "none: this was faithful", raised: r.raised })),
   missedIds: changed.filter((r) => !r.raised.length).map((r) => r.c.id), falseAlarmIds: faithful.filter((r) => r.raised.length).map((r) => r.c.id),
 };
-console.log(summary);
+console.log({ ...summary, alerts: undefined });
 await Bun.write(process.argv[3] ?? file.replace(".json", ".result.json"), JSON.stringify(summary, null, 2) + "\n");
