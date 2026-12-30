@@ -35,15 +35,16 @@ These are typed texts, so they measure the comparison alone. No interpreter has 
 
 ### Live, with IRIS 5
 
-Three short sessions on the real service, each with an avatar signing and a generated voice:
+Short sessions on the real service, each with an avatar signing and a generated voice:
 
 | Source | What was left out | What happened |
 | --- | --- | --- |
-| Camera | "Thursday" | Raised once, about 10 seconds after it was said |
-| One shared browser tab, 30 frames a second | "Thursday" | Raised once |
+| Camera | "Thursday" | Raised, about 10 seconds after it was said |
+| One shared browser tab, 30 frames a second, two sessions | "Thursday" | Raised both times |
 | Camera, 40 seconds | Nothing | Stayed quiet |
+| One shared browser tab | Nothing | **A false alarm.** "Bring two copies" was signed, and IRIS 5 read "bring a copy" |
 
-Three sessions show that it works. They do not show how often it works. No real meeting has been tried.
+Five sessions show that it works, and that it can be wrong. They do not show how often. No real meeting has been tried.
 
 ## 2. Signing into speech: what was said for you
 

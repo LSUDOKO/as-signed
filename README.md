@@ -157,7 +157,7 @@ If the comparison fails, the app shows both sides and claims nothing. More in [d
 | Said to you, unseen test: faithful signing raised by mistake | **2 of 30** | An earlier unseen set gave 9 of 30, with 23 of 30 raised. We fixed the cause and then used this new set |
 | Said for you, unseen test: changes it raised | **36, 39, 38 of 40** | Three runs, first try |
 | Said for you, unseen test: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same run |
-| Live IRIS 5, camera and shared tab | The left-out day raised once each time, about 10 seconds after it was said. A faithful clip stayed quiet for 40 seconds | Three short runs with avatar clips. This shows that it works, not how often |
+| Live IRIS 5, camera and shared tab | The left-out day was raised in 3 of 3 sessions, about 10 seconds after it was said. Of 2 faithful sessions, one stayed quiet and **one gave a false alarm** | IRIS 5 read "two copies" as "a copy". Five short runs with avatar clips, too few for a rate |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
 | Real browsers | iPhone 16 with Safari: the first screen. Chrome on Linux: everything, live mode included | Live mode on a phone, and a real Google Meet, Zoom or Teams call, are not tested yet |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 real violations** on 11 screens | One contrast report was the layer behind the text. A machine finds only some problems |
