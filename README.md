@@ -113,7 +113,7 @@ You watch the interpreter, so you may not look at the laptop or the phone. The w
 What happens behind it:
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[Interpreter and speaker] -->|live video and sound| B[Sign-Speak<br/>IRIS 5 and speech-to-text]
   B -->|two texts| C[Live page<br/>on laptop or phone]
   C -->|compare by meaning| D{Said, but<br/>not seen signed?}
@@ -124,7 +124,7 @@ flowchart LR
 ```
 
 - The watch talks to the site itself over the internet. It needs no phone and no account.
-- The code can only be used to send. Reading needs a secret that never leaves the watch. The code ends after 4 hours.
+- The code can only be used to send. Reading needs a long secret that only the watch and our server have. The code ends after 4 hours.
 - When no session runs, the watch says **Not live**, also within about a minute if the laptop sleeps or loses its network. A dark watch must not look like "nothing was missed".
 
 **Tested on a Wear OS 5 emulator only.** We have not tried it on a real watch, so nobody has felt the buzz yet. Build it from [`android/watch`](android/watch), or let GitHub [film it again](.github/workflows/watch.yml).
