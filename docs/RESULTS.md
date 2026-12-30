@@ -13,7 +13,7 @@ The language model does not answer in exactly the same way every time, so each s
 | Set | Pairs | Changes raised | Faithful voicings raised by mistake |
 | --- | --- | --- | --- |
 | **Blind, first try** (`eval/blind.json`, results in `eval/blind.first.json`) | 40 | **36, 39, 38 of 40** | **4, 3, 3 of 40** |
-| The same pairs, after fixing what they showed | 40 | 38, 38, 39 of 40 | 0, 0, 0 of 40 |
+| The same pairs, after fixing what they showed | 40 | 38, 39, 39 of 40 | 1, 1, 1 of 40 |
 | Used while writing the prompts (`eval/dev.json`) | 30 | 30, 30, 30 of 30 | 0, 0, 0 of 30 |
 | Kept apart at first, used for tuning since (`eval/heldout.json`) | 28 | 27, 27, 27 of 28 | 0, 0, 0 of 28 |
 
@@ -21,7 +21,7 @@ What to keep in mind:
 
 - **The first row is the honest estimate.** Those pairs were written by a separate AI that was told what kinds of change to make but never saw our code, our prompts or our other sentences. The rules were committed before the pairs were scored.
 - Then we fixed what they showed: spoken clock times ("quarter to two"), "a fortnight", "half a tablet", and "even if", which holds the word "if" but drops the condition. So the later rows are not a fair test any more.
-- The later rows also move from run to run. One more run on the 40 pairs, just before the last fix, raised 36 with no faithful voicing raised.
+- The later rows also move from run to run. They show the rules that are live now. Earlier versions gave 36 to 39 raised and 0 to 2 raised by mistake on the 40 pairs after the blind test.
 - The pairs were written by us and by an AI. They are short and in plain English. No interpreter has checked them.
 - Both sides are typed text. In a real recording, a misread sign or a misheard word comes on top of these misses.
 
@@ -47,7 +47,7 @@ Still missed at least once with the final rules, in any set:
 
 Still raised by mistake at least once with the final rules, in any set:
 
-- None.
+- `b07` signed "My daughter is 7. She has missed 11 days this term because of her asthma." voiced "My seven-year-old daughter's asthma has kept her out of school for eleven days this term."
 
 Run it yourself: `bun run eval` with a `SARVAM_API_KEY`.
 
