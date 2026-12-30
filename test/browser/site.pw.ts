@@ -71,6 +71,13 @@ test("live: a day that was said and not signed fills the screen and reaches the 
   expect((await calls(page))[1]![1]).toBe("Thursday");
 });
 
+test("the card to show the room opens without the keyboard", async ({ page }) => {
+  await page.goto("/check?sample=meeting");
+  await page.getByRole("button", { name: "Ask again" }).first().click();
+  await expect(page.getByRole("button", { name: "Say it out loud" })).toBeFocused();
+  await expect(page.getByRole("textbox")).toHaveValue(/Thursday/);
+});
+
 test("live: on a weak connection it says so and raises nothing", async ({ page }) => {
   await stub(page, missed);
   await page.addInitScript(() => { (window as any).sent = { type: "outbound-rtp", kind: "video", frameHeight: 60, qualityLimitationReason: "bandwidth" }; });

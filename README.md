@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-5b78ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-97%20unit%20%2B%2017%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-97%20unit%20%2B%2018%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-5b78ff?style=for-the-badge&labelColor=05070d">
 </p>
@@ -36,6 +36,54 @@
 **It is measured, and the misses are published.** On 60 unseen sentences it raised **24 of 30** missing facts and **2 of 30** faithful ones by mistake, on the first try. The logs of the live sessions with IRIS 5 are in the repository, bad ones included. [All results](docs/RESULTS.md)
 
 **It works today** in a room through the camera, over a browser tab that you share, on a recording, and as an Android app that buzzes. No account, no camera and no signer needed to try it.
+
+## See it running
+
+Screen recordings of the real thing. Nothing is sped up. Only waiting time is cut.
+
+**On a laptop, live.** The page listens, IRIS 5 reads the signing, and the screen turns yellow because "Thursday" was said and we did not see it signed.
+
+<img src="docs/images/laptop-live.gif" alt="Live mode in a browser. The screen is dark while words appear under Said aloud and Signed to you. Then it turns yellow and says: Thursday" width="100%">
+
+<sub>A real session with IRIS 5 on the public site. The signer is an avatar clip played in as the camera, and the voice is generated.</sub>
+
+<table>
+<tr>
+<td width="32%" valign="top"><img src="docs/images/phone-app.gif" alt="The Android app: a sample is sent to Sign-Speak, comes back with one yellow line about Thursday, Ask again opens a card, then live mode starts" width="100%"></td>
+<td valign="top"><b>The Android app on a real Google Pixel 10.</b> It sends the sample to Sign-Speak, shows the one line to check, opens the card for <b>Ask again</b>, and then goes live with the phone's own camera.<br><br><img src="docs/images/laptop-try.gif" alt="Two copies is changed to five copies. The page compares and raises two lines: Thursday, and five against two" width="100%"><br><b>Change a word.</b> "Two copies" becomes "five copies". The answer comes from the real comparison, in three seconds here.</td>
+</tr>
+</table>
+
+**On real devices.** Screenshots from phones and computers in the BrowserStack device lab, not mockups:
+
+<table>
+<tr>
+<td width="20%"><img src="docs/images/devices/pixel10-result.jpg" alt="Pixel 10, the app: one line to check, Thursday"></td>
+<td width="20%"><img src="docs/images/devices/pixel10-card.jpg" alt="Pixel 10, the app: a card that says, could you sign that again, please? I did not see this part: Thursday"></td>
+<td width="20%"><img src="docs/images/devices/pixel10-live.jpg" alt="Pixel 10, the app in live mode: keep your eyes on your interpreter"></td>
+<td width="20%"><img src="docs/images/devices/iphone17-first.jpg" alt="iPhone 17, Safari: the first screen"></td>
+<td width="20%"><img src="docs/images/devices/iphone17-result.jpg" alt="iPhone 17, Safari: one line to check, Thursday"></td>
+</tr>
+<tr>
+<td align="center"><sub>Pixel 10, app<br>read for real</sub></td>
+<td align="center"><sub>Pixel 10, app<br>Ask again</sub></td>
+<td align="center"><sub>Pixel 10, app<br>live, connected</sub></td>
+<td align="center"><sub>iPhone 17, Safari<br>first screen</sub></td>
+<td align="center"><sub>iPhone 17, Safari<br>saved sample</sub></td>
+</tr>
+</table>
+<table>
+<tr>
+<td width="55%"><img src="docs/images/devices/mac-safari.jpg" alt="Mac, Safari: the first screen in yellow with the word Thursday"></td>
+<td width="45%"><img src="docs/images/devices/windows-edge.jpg" alt="Windows 11, Edge: the first screen in yellow with the word Thursday"></td>
+</tr>
+<tr>
+<td align="center"><sub>Mac, Safari 18.4: the replay on the first screen</sub></td>
+<td align="center"><sub>Windows 11, Edge: the replay on the first screen</sub></td>
+</tr>
+</table>
+
+The lab phone had nobody signing in front of it, so its live screen stays empty. A live alert on a phone, its buzz, and a paired watch still have to be tested with people.
 
 ## Important links
 
@@ -152,6 +200,8 @@ It opens the same site, and adds what a browser tab cannot do:
 - **Share a video to it** from the gallery or a chat, and it is checked after you agree.
 - **It shares the record** through the normal Android share sheet.
 
+Version 1.0 was tested on a real Pixel 10 with Android 16 ([recording](#see-it-running)). That test found two faults, both fixed: the keyboard covered half of the "Ask again" card, and a grey play icon stood where the camera picture belongs.
+
 On an iPhone, open the site in Safari.
 
 ## How Sign-Speak is used
@@ -202,7 +252,7 @@ A quiet screen is not a promise: the unseen test missed 6 of 30 changes. The liv
 | Said for you, unseen test: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same run |
 | Live IRIS 5, twelve recorded sessions, logs in the repository | The left-out day was raised in **5 of 6** sessions, 10 to 11 seconds after it was said. The sixth had no usable connection, and the page said so. **1 false alarm** in all twelve, when the connection failed in the middle of a comparison. That is fixed, with a test | One avatar clip, and we fixed the rules on that same clip, so this is not a rate. Only two of the six faithful sessions had a good connection all the time. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
-| Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). Everything, live mode included: Chrome on Linux | Live mode on a phone, and a real Google Meet, Zoom or Teams call, are not tested yet |
+| Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). The Android app 1.0 on a Pixel 10 (Android 16): a sample read by Sign-Speak, "Ask again", and live mode with its own camera, connected to IRIS 5. Everything: Chrome on Linux | The lab phone had nobody signing in front of it. A live alert on a phone, a paired watch, and a real Google Meet, Zoom or Teams call are not tested yet |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations**: five pages at phone and computer size, the gold first screen and a live alert | Runs in CI on every change ([`test/browser`](test/browser)). A machine finds only some problems, and it cannot judge text over a gradient |
 
 The comparison was tested on text alone, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.

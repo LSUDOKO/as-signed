@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode, type SVGProps } from "react";
 import { acceptTerms, askTermsWith } from "./api";
 
+/** For a video with nothing to show yet: the Android app draws a large grey play icon when there is no poster. */
+export const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 /** The mark: two lines run together, then one of them parts. */
 export const Mark = ({ busy, ...p }: SVGProps<SVGSVGElement> & { busy?: boolean }) => (
   <svg viewBox="0 0 64 64" fill="none" strokeWidth="8" strokeLinecap="round" aria-hidden="true" {...p}>
@@ -59,7 +62,7 @@ export const Bar = ({ children }: { children?: ReactNode }) => (
 export const InAsl = ({ clip, label }: { clip: "about" | "missed" | "result" | "consent" | "points"; label: string }) => (
   <details className="asl">
     <summary className="btn quiet"><Icon name="hands" /> {label}</summary>
-    <video src={`/asl/${clip}.mp4`} controls muted playsInline loop preload="none" />
+    <video src={`/asl/${clip}.mp4`} poster={BLANK} controls muted playsInline loop preload="none" />
     <p className="note">Signed by an avatar made with Sign-Speak, not by a person.</p>
   </details>
 );
