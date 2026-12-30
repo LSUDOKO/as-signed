@@ -52,17 +52,24 @@ await page.getByRole("heading", { name: "Keep your eyes on your interpreter" }).
 const alert = page.locator(".live.alert");
 // A slow computer sends too few frames, and then the test measures the computer and not the reading.
 const sent = () => page.evaluate(async () => {
-  for (const [, r] of await (window as unknown as { connection: RTCPeerConnection }).connection.getStats()) if (r.type === "outbound-rtp" && r.kind === "video") return { frames: r.framesSent as number, height: r.frameHeight as number, size: `${r.frameWidth}x${r.frameHeight}`, limit: r.qualityLimitationReason as string };
+  for (const [, r] of await (window as unknown as { connection: RTCPeerConnection }).connection.getStats()) if (r.type === "outbound-rtp" && r.kind === "video") return { frames: r.framesSent as number, height: r.frameHeight as number, fps: r.framesPerSecond as number, size: `${r.frameWidth}x${r.frameHeight}`, limit: r.qualityLimitationReason as string };
 });
 const [first, from] = [await sent(), Date.now()];
-const picture: { t: number; height?: number; limit?: string }[] = [];
+const picture: { t: number; height?: number; fps?: number; limit?: string; said: boolean }[] = [];
 const alerts: { t: number; text: string }[] = [];
+/** "2 copies" read as "a copy" is said quietly, without a yellow screen. */
+const quiet: { t: number; text: string }[] = [];
 // Watch about three rounds of the clip and dismiss each alert, so later ones can appear.
 while (at() < 36) {
-  if (at() - (picture.at(-1)?.t ?? -3) > 2) { const s = await sent(); picture.push({ t: at(), height: s?.height, limit: s?.limit }); }
+  if (at() - (picture.at(-1)?.t ?? -3) > 2) { const s = await sent(); picture.push({ t: at(), height: s?.height, fps: s?.fps, limit: s?.limit, said: await page.getByRole("heading", { name: "Weak connection" }).isVisible() }); }
+  const note = page.getByText("we often misread this one");
+  if (await note.isVisible()) {
+    quiet.push({ t: at(), text: await note.innerText() });
+    await note.getByRole("button").click();
+  }
   if (await alert.isVisible()) {
     alerts.push({ t: at(), text: (await alert.locator(".now").innerText()).replace(/\n+/g, " / ").split(" / Ask again")[0]! });
-    await page.getByRole("button", { name: "I saw it" }).click();
+    await alert.getByRole("button", { name: "I saw it" }).click();
   }
   await page.waitForTimeout(250);
 }
@@ -70,5 +77,5 @@ const last = await sent();
 const video = { fps: Math.round(((last!.frames - first!.frames) / (Date.now() - from)) * 10_000) / 10, size: last!.size, limit: last!.limit };
 await browser.close();
 const same = events.filter((e, i) => JSON.stringify({ ...e, t: 0 }) !== JSON.stringify({ ...events[i - 1], t: 0 }));
-await Bun.write(`eval/live/${name}.json`, JSON.stringify({ kind, date: new Date().toISOString(), watched: at(), video, picture, weak: picture.filter((p) => (p.height ?? 480) < 360).length, alerts, events: same }, null, 1) + "\n");
+await Bun.write(`eval/live/${name}.json`, JSON.stringify({ kind, date: new Date().toISOString(), watched: at(), video, picture, weak: picture.filter((p) => p.said).length, alerts, quiet, events: same }, null, 1) + "\n");
 console.log(name, video, alerts.length ? alerts : "quiet");

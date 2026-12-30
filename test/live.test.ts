@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Line } from "../shared/types";
-import { LAG, locking, oncePerSentence, readAs, ready, weak } from "../src/check/live";
+import { faint, LAG, locking, oncePerSentence, readAs, ready, weak } from "../src/check/live";
 
 it("shows a changed fact at once and gives a missing one time to arrive", () => {
   expect(ready("same", 0)).toBe("done");
@@ -25,6 +25,8 @@ it("raises one spoken sentence once", () => {
   const said = "The team meeting moves to Thursday at 10:00.";
   const lines = [{ ...line("0", "a", said, ""), kind: "same" as const }, line("1", "a", said, "It will be at 10 a.m."), line("2", "a", said, "at 10am."), line("3", "b", "Bring 2 copies.", "")];
   expect(oncePerSentence(lines).map((l) => l.id)).toEqual(["1", "3"]);
+  const both = [line("1", "a", said, ""), { ...line("2", "a", said, ""), voicedKey: "10:00" }];
+  expect(oncePerSentence(both).map((l) => l.voicedKey)).toEqual(["Thursday, 10:00"]);
 });
 
 it("shows only the part of the reading that is about the same thing", () => {
@@ -40,4 +42,13 @@ it("does not trust a picture that the connection has shrunk", () => {
   expect(weak({ ...sent, framesPerSecond: 9, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
   // A paused call tab sends few frames, and nothing is wrong with the connection.
   expect(weak({ ...sent, framesPerSecond: 1 }, 480)).toBe(false);
+});
+
+it("two copies read as a copy is a known slip, and anything else is not", () => {
+  const of = (voiced: string, signed: string) => faint({ id: "1", signedId: "", signed, signedKey: "", voicedIds: ["a"], voiced, voicedKey: "", kind: "number" });
+  expect(of("And bring 2 copies of the report.", "and bring a copy of the report.")).toBe(true);
+  expect(of("And bring two copies of the report.", "Bring one copy.")).toBe(true);
+  expect(of("And bring 2 copies of the report.", "Thank you for coming.")).toBe(false);
+  expect(of("Bring 2 copies on Thursday.", "Bring a copy.")).toBe(false);
+  expect(of("Bring 3 copies.", "Bring a copy.")).toBe(false);
 });

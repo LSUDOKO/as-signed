@@ -1,0 +1,211 @@
+{
+ "kind": "faithful",
+ "date": "2026-12-30T10:16:44.964Z",
+ "watched": 36.1,
+ "video": {
+  "fps": 24.2,
+  "size": "640x480",
+  "limit": "none"
+ },
+ "picture": [
+  {
+   "t": 0.4,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 2.5,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 4.8,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 7.1,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 9.4,
+   "height": 480,
+   "fps": 28,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 11.7,
+   "height": 480,
+   "fps": 6,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 13.9,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 16,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 18.3,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 20.6,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 22.9,
+   "height": 480,
+   "fps": 6,
+   "limit": "bandwidth",
+   "said": false
+  },
+  {
+   "t": 25.1,
+   "height": 480,
+   "fps": 3,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 27.2,
+   "height": 480,
+   "fps": 20,
+   "limit": "bandwidth",
+   "said": true
+  },
+  {
+   "t": 29.5,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 31.8,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": true
+  },
+  {
+   "t": 34.1,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": true
+  }
+ ],
+ "weak": 12,
+ "alerts": [],
+ "quiet": [],
+ "events": [
+  {
+   "t": 22.4,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 0.7,
+   "type": "slr.started"
+  },
+  {
+   "t": 2,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 7.5,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 7.7,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is at 10."
+  },
+  {
+   "t": 10.9,
+   "type": "slr.transcript.delta",
+   "text": "(Thank you for coming to the team meeting.)"
+  },
+  {
+   "t": 14.2,
+   "type": "slr.transcript.delta",
+   "text": "Thank you for coming to the team | (meeting.)"
+  },
+  {
+   "t": 25.5,
+   "type": "slr.transcript.delta",
+   "text": "Thank you for coming to the team | meeting."
+  },
+  {
+   "t": 25.6,
+   "type": "slr.transcript.delta",
+   "text": "Thank you for coming to the team | meeting. | (at 10:00 p.m.)"
+  },
+  {
+   "t": 26.3,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 26.3,
+   "type": "slr.transcript.delta",
+   "text": "meeting. | at 10: | (00 pm.)"
+  },
+  {
+   "t": 27.4,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 27.7,
+   "type": "slr.transcript.delta",
+   "text": "meeting. | at 10: | (:00 p.m.)"
+  },
+  {
+   "t": 31.3,
+   "type": "slr.transcript.delta",
+   "text": "at 10: | o'clock. If you can't come, | (:00 p.m.)"
+  },
+  {
+   "t": 33,
+   "type": "slr.transcript.delta",
+   "text": "at 10: | o'clock. If you can't come, | (please let me know.)"
+  },
+  {
+   "t": 33.9,
+   "type": "slr.transcript.delta",
+   "text": "at 10: | o'clock. If you can't come, | please let me know."
+  }
+ ]
+}

@@ -40,7 +40,13 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   }, 1500);
 
   // Sign-Speak needs the audio section before the video.
-  for (const track of [...stream.getAudioTracks(), ...stream.getVideoTracks()]) pc.addTrack(track, stream);
+  for (const track of [...stream.getAudioTracks(), ...stream.getVideoTracks()]) {
+    const sender = pc.addTrack(track, stream);
+    if (track.kind !== "video") continue;
+    // On a poor connection, drop some frames before shrinking the hands.
+    const p = sender.getParameters();
+    void sender.setParameters({ ...p, degradationPreference: "maintain-resolution" }).catch(() => {});
+  }
   const channel = pc.createDataChannel("sign-speak-events");
   const reader = locking();
   const final = (segs: Seg[]) => { if (segs.length) on({ type: "final", side: "signed", segs }); };
@@ -131,9 +137,34 @@ export function ready(kind: Kind, age: number): "show" | "wait" | "done" {
   return age > LAG ? "show" : "wait";
 }
 
-/** One spoken sentence gives one alert, even when the signing carries it in several places. */
-export const oncePerSentence = (lines: Line[]): Line[] =>
-  lines.filter((l, i) => l.kind !== "same" && lines.findIndex((o) => o.kind !== "same" && o.voicedIds[0] === l.voicedIds[0]) === i);
+/** One spoken sentence gives one alert. Two facts that were lost in it are shown together. */
+export function oncePerSentence(lines: Line[]): Line[] {
+  const out = new Map<string, Line>();
+  for (const l of lines) {
+    if (l.kind === "same") continue;
+    const id = l.voicedIds[0] ?? l.id;
+    const first = out.get(id);
+    const known = facts(first?.voicedKey ?? "");
+    if (!first) out.set(id, l);
+    else if (facts(l.voicedKey).some((f) => !known.includes(f))) out.set(id, { ...first, voicedKey: `${first.voicedKey}, ${l.voicedKey}` });
+  }
+  return [...out.values()];
+}
+
+/**
+ * IRIS 5 reads "two copies" as "a copy" again and again. That is worth a quiet word, not a yellow screen.
+ * ponytail: only "two" next to "a" and the same noun, the one slip we recorded. Add others when a recording shows them.
+ */
+export function faint(line: Line): boolean {
+  const lost = facts(line.voiced).filter((f) => !facts(line.signed).includes(f));
+  const noun = /\b(?:2|two)\s+([a-z]{3,})/i.exec(line.voiced)?.[1]?.toLowerCase();
+  if (!noun || lost.length !== 1 || lost[0] !== facts("2")[0]) return false;
+  const one = noun.replace(/ies$/, "y").replace(/s$/, "");
+  return new RegExp(`\\b(?:an?|one)\\s+${one}\\b`, "i").test(line.signed);
+}
+
+/** A sentence heard this soon after the start began before we were watching, so its signing may be missing for that reason alone. */
+export const SETTLE = 3;
 
 const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[a-z']{4,}|\d+/g) ?? []);
 /** Live reading repeats itself. Only the one or two sentences that are about the same thing are worth showing next to an alert. */

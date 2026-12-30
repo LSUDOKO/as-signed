@@ -1,0 +1,310 @@
+{
+ "kind": "left-out",
+ "date": "2026-12-30T10:15:41.962Z",
+ "watched": 36.1,
+ "video": {
+  "fps": 29.8,
+  "size": "640x480",
+  "limit": "none"
+ },
+ "picture": [
+  {
+   "t": 0.4,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 2.5,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 4.8,
+   "height": 480,
+   "fps": 31,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 7.1,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 9.4,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 11.6,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 13.7,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 16,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 18.3,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 20.6,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 22.9,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 25.1,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 27.2,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 29.5,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 31.8,
+   "height": 480,
+   "fps": 29,
+   "limit": "none",
+   "said": false
+  },
+  {
+   "t": 34.1,
+   "height": 480,
+   "fps": 30,
+   "limit": "none",
+   "said": false
+  }
+ ],
+ "weak": 0,
+ "alerts": [
+  {
+   "t": 17,
+   "text": "Said aloud. We did not see it signed. / Thursday / “The team meeting moves to Thursday at 10:00.” / We read the signing as: “to that team meeting at 10:00 pm.”. You saw it, so you decide."
+  },
+  {
+   "t": 32,
+   "text": "Said aloud. We did not see it signed. / Thursday / “The team meeting moves to Thursday at 10:00.” / We read the signing as: “to that team meeting at 10:00 pm.”. You saw it, so you decide."
+  }
+ ],
+ "quiet": [],
+ "events": [
+  {
+   "t": 12.9,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 0.3,
+   "type": "slr.started"
+  },
+  {
+   "t": 3.7,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 5.9,
+   "type": "slr.transcript.delta",
+   "text": "(Thank you.)"
+  },
+  {
+   "t": 6.6,
+   "type": "asr.transcript.done",
+   "text": "The team meeting moves to Thursday at 10:00."
+  },
+  {
+   "t": 6.9,
+   "type": "slr.transcript.delta",
+   "text": "Thank | (you for coming.)"
+  },
+  {
+   "t": 7.7,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to the team.)"
+  },
+  {
+   "t": 9,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to the team meeting.)"
+  },
+  {
+   "t": 9,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 9.2,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to the team meeting.)"
+  },
+  {
+   "t": 10.5,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | to that team meeting | (at 10:00 pm.)"
+  },
+  {
+   "t": 11.4,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 11.5,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | to that team meeting | (at 10:00 pm.)"
+  },
+  {
+   "t": 12.2,
+   "type": "slr.transcript.delta",
+   "text": "to that team meeting | If you can't | (come, please let me know.)"
+  },
+  {
+   "t": 13.4,
+   "type": "slr.transcript.delta",
+   "text": "If you can't | come, please send | (me a note.)"
+  },
+  {
+   "t": 16,
+   "type": "slr.transcript.delta",
+   "text": "If you can't | come, please send | me an email. Please bring two copies of the report."
+  },
+  {
+   "t": 17.3,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 17.5,
+   "type": "slr.transcript.delta",
+   "text": "If you can't | come, please send | me an email. Please bring two copies of the report."
+  },
+  {
+   "t": 21.1,
+   "type": "slr.transcript.delta",
+   "text": "come, please send | me an email. Please bring two copies of the report. | (Thank you for watching.)"
+  },
+  {
+   "t": 21.1,
+   "type": "asr.transcript.done",
+   "text": "The team meeting moves to Thursday at 10:00."
+  },
+  {
+   "t": 21.9,
+   "type": "slr.transcript.delta",
+   "text": "come, please send | me an email. Please bring two copies of the report. | (Thank you for watching.)"
+  },
+  {
+   "t": 22.3,
+   "type": "slr.transcript.delta",
+   "text": "me an email. Please bring two copies of the report. | Thank | (Thank you for watching.)"
+  },
+  {
+   "t": 22.7,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 22.8,
+   "type": "slr.transcript.delta",
+   "text": "me an email. Please bring two copies of the report. | Thank | (Thank you for watching.)"
+  },
+  {
+   "t": 23.6,
+   "type": "slr.transcript.delta",
+   "text": "me an email. Please bring two copies of the report. | Thank | (you for coming.)"
+  },
+  {
+   "t": 24.4,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming to the team | (meeting.)"
+  },
+  {
+   "t": 25.2,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 25.9,
+   "type": "slr.transcript.delta",
+   "text": "you for coming to the team | meeting. If you can't come, | (please send me a message.)"
+  },
+  {
+   "t": 27,
+   "type": "slr.transcript.delta",
+   "text": "meeting. If you can't come, | please send | (me an email.)"
+  },
+  {
+   "t": 30.1,
+   "type": "slr.transcript.delta",
+   "text": "meeting. If you can't come, | please send | me an email. Please bring a copy of the report."
+  },
+  {
+   "t": 30.7,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 31.1,
+   "type": "slr.transcript.delta",
+   "text": "meeting. If you can't come, | please send | me an email. Please bring a copy of the report."
+  },
+  {
+   "t": 33.2,
+   "type": "slr.transcript.delta",
+   "text": "please send | me an email. Please bring a copy of the report. | (Thank you.)"
+  },
+  {
+   "t": 34.7,
+   "type": "slr.transcript.delta",
+   "text": "please send | me an email. Please bring a copy of the report. | (Thank you for coming.)"
+  }
+ ]
+}

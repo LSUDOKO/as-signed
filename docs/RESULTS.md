@@ -37,22 +37,31 @@ These are typed texts, so they measure the comparison alone. No interpreter has 
 
 ### Live, with IRIS 5
 
-A script opens the real page in a browser. The meeting clip is its camera and a spoken track is its microphone. Both loop, so a session starts in the middle of a conversation. It watches for 36 seconds and keeps every event ([`eval/live.ts`](../eval/live.ts), [`eval/live/`](../eval/live)). These six ran one after another on 30 December 2026:
+A script opens the real page in a browser. The meeting clip is its camera and a spoken track is its microphone. Both loop, so a session starts in the middle of a conversation. It watches for 36 seconds and keeps every event ([`eval/live.ts`](../eval/live.ts), [`eval/live/`](../eval/live)). These eight ran one after another on 30 December 2026 with the version that is live now. The picture that was really sent stayed at 640 x 480 in all of them:
 
-| Session | Picture that was really sent | What the screen did |
+| Session | Frames per second | What the screen did |
 | --- | --- | --- |
-| Left out 1 | 640 x 480 all the time | "Thursday" raised in both rounds, 10 and 12 seconds after it was said. Nothing else |
-| Left out 2 | 640 x 480 all the time | "Thursday" raised in both rounds. **Two false alarms:** "2 copies" was signed, and IRIS 5 read "a copy" once and missed it once |
-| Left out 3 | Shrank to 360, then 240 lines | **One false alarm** at 360 lines. Then "Weak connection", so "Thursday" was not judged |
-| Faithful 1 | 640 x 480 all the time | Quiet |
-| Faithful 2 | Shrank to 360, then 240 lines | "Weak connection", nothing raised |
-| Faithful 3 | Shrank to 360, then 240 lines | "Weak connection", nothing raised |
+| Left out 1 | 30 | "Thursday" raised, 11 seconds after it was said. Nothing else |
+| Left out 2 | 30 | "Thursday" raised after 11 seconds. Nothing else |
+| Left out 3 | 29 | "Thursday" raised after 10 seconds. The second time it was said, 13 seconds before the end, it was **not raised**. The connection dipped at that moment, so the page most likely held back |
+| Left out 4 | 30 | "Thursday" raised in both rounds, after 10 and 11 seconds. Nothing else |
+| Faithful 1 | 27 | Quiet |
+| Faithful 2 | 30 | Quiet |
+| Faithful 3 | 12 | Quiet, but on a poor connection. It says little about the reading |
+| Faithful 4 | 24, with dips to 3 | "Weak connection" for much of the time, and nothing raised |
 
-**What this taught us.** Seven sessions before these ([`eval/live/before/`](../eval/live/before)) went worse. Four raised one to three false alarms each, one stayed quiet, and two raised nothing because hardly any reading arrived, so one of those missed "Thursday". Six of the seven ran two or more at a time on one computer, so they are not a fair test of IRIS 5. The one that ran alone showed the cause: the browser had shrunk the picture to 320 x 240 because the connection to Sign-Speak was losing data, and IRIS 5 then read sentences that nobody signed, such as "Thank you for watching this video". So now the page measures what it really sends. When that is too small or too slow it says "Weak connection" and raises nothing. After the third session above we made the limit stricter, so that 360 lines count as weak too.
+So the left-out day was raised in **4 of 4** sessions, and in 5 of the 6 times it was said with enough time left to judge it. There were **no false alarms**. Two of the four faithful sessions had a poor connection, so only two really tested for false alarms. We changed the rules after watching this same clip, so this shows that the fixes work here and not how often it would be right with other people. It is one clip with one avatar on one connection from India. It does not give a rate. No real meeting has been tried.
+
+**What the sessions before taught us.** The first seven ([`eval/live/before/`](../eval/live/before)) went badly. Four raised one to three false alarms each, one stayed quiet, and two raised nothing because hardly any reading arrived, so one of those missed "Thursday". Six of the seven ran two or more at a time on one computer, so they are not a fair test of IRIS 5. The one that ran alone showed the cause: the browser had shrunk the picture to 320 x 240 because the connection to Sign-Speak was losing data, and IRIS 5 then read sentences that nobody signed, such as "Thank you for watching this video". So we made the page measure what it really sends and say "Weak connection".
+
+The next six ([`eval/live/second/`](../eval/live/second)) raised "Thursday" in both rounds of 2 of 3 left-out sessions, with 3 false alarms in two of them. In three sessions the picture still shrank and the page held back. That led to four changes:
+
+1. The browser is asked to drop frames before it shrinks the picture. The hands stay readable.
+2. 360 lines count as weak too.
+3. A sentence that was already running in the first 3 seconds is not judged, because its signing may have been cut off. One false alarm came from that.
+4. "Two copies" was signed and IRIS 5 read "a copy", in several sessions. Exactly that slip now gives one quiet line instead of a yellow screen. The price: if an interpreter really signs "a copy" for "two copies", you get the quiet line only.
 
 Earlier the same day, five shorter sessions by hand gave: "Thursday" raised in 3 of 3 (one camera, two shared tabs), and of two faithful ones, one quiet and one false alarm, again "2 copies" read as "a copy".
-
-This is one clip with one avatar on one connection from India. It does not give a rate. No real meeting has been tried.
 
 **A tested idea that we dropped.** We read 15 clips a second time with `iris.5.gaze` before raising anything. It repeated the mistakes of `iris.5.glance` and took 14 to 35 seconds. So the alert shows what we read instead, and the person who watched the signing decides.
 
