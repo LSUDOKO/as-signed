@@ -34,6 +34,13 @@ jobs:
         run: |
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 emu.log; exit 1; }
           adb shell getprop ro.build.version.release; adb shell getprop ro.product.model; adb shell wm size
+          # A new watch waits for a phone and leaves its own network off.
+          online() { for i in $(seq 12); do adb shell ping -c1 -W1 as-signed.adoranto737.workers.dev > /dev/null 2>&1 && return 0; sleep 2; done; return 1; }
+          adb shell svc wifi enable; adb shell cmd wifi connect-network AndroidWifi open || true
+          online || { echo "no Wi-Fi, trying mobile data"; adb shell svc data enable; online; } || {
+            echo "no network, using the runner's"; adb shell dumpsys connectivity | head -40; adb shell cmd wifi status
+            pip install -q proxy.py; nohup proxy --port 3128 > proxy.log 2>&1 & sleep 5
+            adb reverse tcp:3128 tcp:3128; adb shell settings put global http_proxy localhost:3128; }
           adb install android/watch/build/outputs/apk/release/watch-release.apk
           adb shell am start -W -n app.assigned.watch/.WatchActivity
       - name: Film it
