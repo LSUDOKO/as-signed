@@ -40,6 +40,12 @@ const nearby = (signed: string, voiced: Seg[]) => {
 };
 /** ASL points at people, so "he" and "she" are the interpreter's guess and never a different person. */
 const nobody = (text: string) => text.toLowerCase().replace(/\b(he|she|they|him|them|his|her|hers|their)\b/g, "they").replace(/[^a-z0-9]+/g, " ").trim();
+/** Relatives are plain facts. "Partner" and "parents" fit more than one of them, so they are left out. */
+const KIN = [/\bwife\b/i, /\bhusband\b/i, /\b(mother|mom|mum|mommy)\b/i, /\b(father|dad|daddy)\b/i, /\bsister\b/i, /\bbrother\b/i, /\bdaughter\b/i, /\bson\b/i];
+const otherRelative = (a: string, b: string) => {
+  const [x, y] = [a, b].map((t) => KIN.filter((k) => k.test(t)));
+  return x!.length > 0 && y!.length > 0 && !x!.some((k) => y!.includes(k));
+};
 /** "After" and "before" often only tell the time, so a reader decides whether losing one matters. */
 const ORDER = /\b(after|before)\b/i;
 
@@ -117,6 +123,7 @@ function read(reply: string, signed: Seg[], voiced: Seg[]): Line[] {
  * 1. A language model lines the statements up and names what differs.
  * 2. Plain code settles numbers: a signed number found nowhere in the voicing is always raised.
  *    When the numbers agree but the model still sees a difference ("9 am", "9 pm"), the second reading decides.
+ *    A different relative ("wife", "mother") needs no second reading either.
  *    It also raises a statement that depends on something when no word in its voicing keeps that.
  * 3. The model reads every reworded line a second time, as a listener. Only lines both readings raise stay.
  *    A statement the first reading found nowhere in the voicing stays raised: there are no words to read again.
@@ -141,6 +148,7 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat): Promise
       const near = l.kind === "missing" && !l.voiced ? nearby(l.signed, voiced) : undefined;
       if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, near: true, settled: true };
       if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
+      if (l.kind === "thing" && otherRelative(l.signed, l.voiced)) return { ...l, settled: true };
       // All its numbers were voiced. Only a reader can tell whether they were swapped, or whether the unit changed.
       if (l.kind === "number" && l.voiced && facts(l.signed).every((f) => facts(l.voiced).includes(f))) return { ...l, unsure: true };
       if (l.voiced && l.kind !== "opposite" && l.kind !== "thing" && DEPENDS.test(l.signed) && !keeps(l.voiced)) return { ...l, kind: "condition" as const, settled: true };

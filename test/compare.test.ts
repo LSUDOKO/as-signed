@@ -100,6 +100,12 @@ describe("compare", () => {
     ]));
     expect(r.ok && r.lines.map((l) => [l.kind, !!l.near])).toEqual([["same", false], ["number", true]]);
   });
+  it("keeps a different relative raised whatever the second reading says, and lets the same one pass", async () => {
+    const run = (a: string, b: string) => compare(segs("s", a), segs("v", b), model([line({ signed: a, voiced: b, kind: "thing" })], ["same"]));
+    const [wrong, mom, inLaw] = [await run("My wife will drive me home.", "My mother will take me home."), await run("My mother will call.", "My mom will call."), await run("My mother-in-law has the keys.", "My wife's mother has the keys.")];
+    expect([wrong, mom, inLaw].map((r) => r.ok && r.lines[0]!.kind)).toEqual(["thing", "same", "same"]);
+  });
+
   it("never raises he for she", async () => {
     const r = await compare(segs("s", "She needs an interpreter."), segs("v", "He needs an interpreter."), model([line({ signed: "She needs an interpreter.", voiced: "He needs an interpreter.", kind: "thing" })], ["differs"]));
     expect(r.ok && r.lines[0]!.kind).toBe("same");
