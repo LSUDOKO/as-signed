@@ -1,8 +1,51 @@
 # Results
 
-Three things were measured on 30 December 2026. Each has limits, and they are listed with it.
+Measured on 30 December 2026. Each number has limits, and they are listed with it.
 
-## 1. The comparison
+## 1. Speech into signing: what was said to you
+
+Does the screen stay quiet when an interpreter signs the same facts in ASL's own way, and speak up when a day, a number, a "not" or a condition did not arrive?
+
+A separate AI wrote both sets as text: what was spoken, and an English reading of the signing. It never saw our code, our prompts or our other sentences. Half of each set is faithful and half has a change.
+
+| Set | Changes raised | Faithful signing raised by mistake |
+| --- | --- | --- |
+| Set 1, first try (`eval/asl-blind.first.json`) | 23 of 30 | 9 of 30 |
+| **Set 2, first try, after fixing what set 1 showed** (`eval/asl-blind-2.first.json`) | **24 of 30** | **2 of 30** |
+| Set 1 with the final rules | 28 of 30 | 2 of 30 |
+| Set 2 with the final rules | 27 of 30 | 0 of 30 |
+
+**The second row is the honest estimate.** The last two rows were run after we had seen the sentences. Each was run once, and answers can change a little from run to run.
+
+Missed in set 2, first try:
+
+- `q04` said "The library is extending its hours during exams. It'll stay open until eleven on Wednesday and Thursday." signed "During exams, the library will have longer hours. On Wednesday and Friday, it will close at 11."
+- `q20` said "You can collect your uniform after the manager signs the form. The uniforms are stored in the basement." signed "Your uniform is in the basement. You can go and collect it."
+- `q26` said "The landlord allows cats in this building. Dogs are allowed too, as long as they weigh less than thirty pounds." signed "The landlord lets tenants keep cats in the building. Tenants can also keep dogs regardless of their weight."
+- `q30` said "We need the room dimensions before we can give you a quote for the carpet. You can send them by email." signed "We can give you a price for the carpet. You can email us the room measurements."
+- `q34` said "You can leave your car in the visitor area overnight. You just have to display the temporary permit on the dashboard." signed "You cannot park overnight in the visitor area. The temporary permit must be visible on your dashboard."
+- `q58` said "We're going to start the volunteer orientation at half past six in the evening. It should last about forty-five minutes. There'll be time for questions at the end." signed "The volunteer orientation begins at 6:30 p.m. and should take around 45 minutes. There will not be time for questions at the end."
+
+Raised by mistake in set 2, first try:
+
+- `q53` said "Well, the regular fare is two dollars and fifty cents each way. Children under six ride for free as long as they're with a paying adult. You can buy tickets right on the bus." signed "You can purchase tickets on the bus for $2.50 per trip. A child younger than 6 does not need a ticket payment when traveling with an adult who pays the fare."
+- `q55` said "If you're planning to take the advanced sewing class, you'll need to finish the basic one first. We can waive that requirement if you show us some of your previous work. You don't need to bring your own machine." signed "You can use a sewing machine provided for the advanced class. Normally you must complete the basic class first, but we can make an exception if you show us work you have done before."
+
+These are typed texts, so they measure the comparison alone. No interpreter has checked them.
+
+### Live, with IRIS 5
+
+Three short sessions on the real service, each with an avatar signing and a generated voice:
+
+| Source | What was left out | What happened |
+| --- | --- | --- |
+| Camera | "Thursday" | Raised once, about 10 seconds after it was said |
+| One shared browser tab, 30 frames a second | "Thursday" | Raised once |
+| Camera, 40 seconds | Nothing | Stayed quiet |
+
+Three sessions show that it works. They do not show how often it works. No real meeting has been tried.
+
+## 2. Signing into speech: what was said for you
 
 Does As Signed stay quiet when an interpreter rephrases, and speak up when a fact changes?
 
@@ -51,9 +94,11 @@ Still raised by mistake at least once with the final rules, in any set:
 
 Run it yourself: `bun run eval` with a `SARVAM_API_KEY`.
 
-## 2. IRIS 5 reading an avatar
+## 3. IRIS 5 reading an avatar
 
 We signed 24 sentences with a Sign-Speak avatar and read each clip with `iris.5.view`. In 14 of 24, a detail changed or was dropped, often with a confidence above 0.95.
+
+For speech into signing, only a wrong number, day, "not" or condition turns the screen yellow. In 7 of the 24 clips the reading was wrong in a way that would have done that, although the signing was faithful.
 
 An avatar is not a person. This does not tell you how well IRIS 5 reads people, and it must not be quoted that way. It tells us one thing that shaped the product: our reading can be the side that is wrong, and a confidence score does not warn you. So every raised line says "check this", shows the signer their own clip, and has a "You misread me" button.
 
@@ -86,7 +131,7 @@ Longer clips with a short description of the setting were read better. The four 
 | My name is Dana. I am the new manager for this team. | My name is Dana and I am the new manager for this team. | 0.993 |  |
 | Thank you for meeting with me. I have three questions. | Thank you for meeting with me. | 0.978 | the three questions were dropped |
 
-## 3. Speech-to-text and one word
+## 4. Speech-to-text and one word
 
 `asr.1` heard "penicillin" as "pen", "Ben" or "pencil" in all 18 recordings we tried, with four Sarvam voices, two Sign-Speak voices and four different hints. A drug name is exactly the kind of word that matters here, so the result screen has a "You misheard them" button as well.
 
