@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import type { Way } from "../shared/types";
 import { api } from "./signspeak";
 
 /** What one visitor and all visitors together may use in a day. The credit is finite and the site is open. */
@@ -43,17 +44,18 @@ type Minted = { client_secret: { value: string }; ice_servers: RTCIceServer[] };
 
 /** One live session. It holds the client secret, so the page never sees a credential. */
 export class Call extends DurableObject<Env> {
-  async open(): Promise<RTCIceServer[]> {
+  async open(way: Way): Promise<RTCIceServer[]> {
     const session = {
       modalities: ["slr", "asr"],
       slr: {
         // A third of the price of "view", and nearly as accurate on long video in Sign-Speak's own benchmark.
         model: "iris.5.glance",
-        sign_activity_detection: { enabled: true, autotrigger: true },
+        // A Deaf person signs in turns, so detection finds each one. An interpreter hardly stops, so their signing is locked phrase by phrase.
+        ...(way === "to-asl" ? { continuous: true, eagerness: "balanced" } : { sign_activity_detection: { enabled: true, autotrigger: true } }),
       },
       asr: { model: "asr.1" },
     };
-    const res = await api(this.env.SIGN_SPEAK_API_KEY, "POST", "/realtime/client_secrets", { session, expires_after_seconds: 120 }, { "sign-speak-beta": "sign-activity-detection" });
+    const res = await api(this.env.SIGN_SPEAK_API_KEY, "POST", "/realtime/client_secrets", { session, expires_after_seconds: 120 }, { "sign-speak-beta": "slr-continuous, sign-activity-detection" });
     const minted: Minted = await res.json();
     await this.ctx.storage.put("secret", minted.client_secret.value);
     await this.ctx.storage.setAlarm(Date.now() + 10 * 60_000);
@@ -70,7 +72,15 @@ export class Call extends DurableObject<Env> {
     return res.text();
   }
 
+  /** Remove an upload even when the page was closed before both sides were read. */
+  async forget(file: string): Promise<void> {
+    await this.ctx.storage.put("file", file);
+    await this.ctx.storage.setAlarm(Date.now() + 15 * 60_000);
+  }
+
   async hangup(): Promise<void> {
+    const file = await this.ctx.storage.get<string>("file");
+    if (file) await api(this.env.SIGN_SPEAK_API_KEY, "DELETE", `/files/${file}`).catch(() => {});
     const url = await this.ctx.storage.get<string>("url");
     // Already ended is as good as ended.
     if (url) await api(this.env.SIGN_SPEAK_API_KEY, "DELETE", url).catch(() => {});
