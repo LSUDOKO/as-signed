@@ -1,38 +1,12 @@
-[
-  {
-    "file": "eval/dev.json",
-    "date": "2026-12-30",
-    "pairs": 30,
-    "caught": 30,
-    "ofChanged": 30,
-    "falseAlarms": 0,
-    "ofFaithful": 30,
-    "noAnswer": 0,
-    "missedIds": [],
-    "falseAlarmIds": []
-  },
-  {
-    "file": "eval/dev.json",
-    "date": "2026-12-30",
-    "pairs": 30,
-    "caught": 30,
-    "ofChanged": 30,
-    "falseAlarms": 0,
-    "ofFaithful": 30,
-    "noAnswer": 0,
-    "missedIds": [],
-    "falseAlarmIds": []
-  },
-  {
-    "file": "eval/dev.json",
-    "date": "2026-12-30",
-    "pairs": 30,
-    "caught": 30,
-    "ofChanged": 30,
-    "falseAlarms": 0,
-    "ofFaithful": 30,
-    "noAnswer": 0,
-    "missedIds": [],
-    "falseAlarmIds": []
-  }
-]
+{
+  "file": "eval/dev.json",
+  "date": "2026-12-30",
+  "pairs": 30,
+  "caught": 30,
+  "ofChanged": 30,
+  "falseAlarms": 0,
+  "ofFaithful": 30,
+  "noAnswer": 0,
+  "missedIds": [],
+  "falseAlarmIds": []
+}

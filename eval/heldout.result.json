@@ -1,44 +1,14 @@
-[
-  {
-    "file": "eval/heldout.json",
-    "date": "2026-12-30",
-    "pairs": 28,
-    "caught": 27,
-    "ofChanged": 28,
-    "falseAlarms": 0,
-    "ofFaithful": 28,
-    "noAnswer": 0,
-    "missedIds": [
-      "s13"
-    ],
-    "falseAlarmIds": []
-  },
-  {
-    "file": "eval/heldout.json",
-    "date": "2026-12-30",
-    "pairs": 28,
-    "caught": 27,
-    "ofChanged": 28,
-    "falseAlarms": 0,
-    "ofFaithful": 28,
-    "noAnswer": 0,
-    "missedIds": [
-      "s13"
-    ],
-    "falseAlarmIds": []
-  },
-  {
-    "file": "eval/heldout.json",
-    "date": "2026-12-30",
-    "pairs": 28,
-    "caught": 27,
-    "ofChanged": 28,
-    "falseAlarms": 0,
-    "ofFaithful": 28,
-    "noAnswer": 0,
-    "missedIds": [
-      "s13"
-    ],
-    "falseAlarmIds": []
-  }
-]
+{
+  "file": "eval/heldout.json",
+  "date": "2026-12-30",
+  "pairs": 28,
+  "caught": 27,
+  "ofChanged": 28,
+  "falseAlarms": 0,
+  "ofFaithful": 28,
+  "noAnswer": 0,
+  "missedIds": [
+    "s13"
+  ],
+  "falseAlarmIds": []
+}

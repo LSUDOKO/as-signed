@@ -55,6 +55,8 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
   const [unseen, setUnseen] = useState(false);
   const [pip, setPip] = useState<Window | null>(null);
   const all = useRef({ signed: [] as Seg[], voiced: [] as Seg[] });
+  /** Signing that is still being read. It counts as seen, or a number that has not locked yet would raise a false alarm. */
+  const draft = useRef("");
   const shown = useRef(new Set<string>());
   const stop = useRef<() => void>(onExit);
   const [trouble, setTrouble] = useState(false);
@@ -79,7 +81,8 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
       setUnseen(!all.current.signed.length);
       if (!all.current.signed.length) return;
       checking = true;
-      const r = await compareSides(all.current.signed.slice(-12), due, way);
+      const open: Seg[] = draft.current ? [{ id: "draft", start: now, end: now, text: draft.current }] : [];
+      const r = await compareSides([...all.current.signed.slice(-12), ...open], due, way);
       checking = false;
       if (gone) return;
       setTrouble(!r.ok);
@@ -142,6 +145,7 @@ export function Live({ way, source, points, onEnd, onExit }: { way: Way; source:
           if (e.type === "queue") { setPhase("queue"); setNote(e.position ? `You are number ${e.position} in the queue` : "Waiting for a free place"); }
           if (e.type === "on") { setPhase("on"); recorder!.start(1000); began = Date.now(); }
           if (e.type === "signing") setSigning(e.on);
+          if (e.type === "partial" && e.side === "signed") draft.current = e.text;
           if (e.type === "partial") setPartial((p) => ({ ...p, [e.side]: e.text }));
           if (e.type === "final") {
             all.current[e.side].push(...e.segs);
