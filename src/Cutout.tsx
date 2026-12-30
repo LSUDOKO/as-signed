@@ -35,6 +35,7 @@ function painter(canvas: HTMLCanvasElement): ((video: HTMLVideoElement) => void)
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.dataset.on = "";
   };
 }
 
