@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" alt="As Signed logo: two lines run together, then one of them parts" width="112">
+  <img src="public/logo.svg" alt="As Signed logo: a gold line and a blue line run together, then the gold one parts" width="112">
 </p>
 
 <h1 align="center">As Signed</h1>
@@ -7,27 +7,28 @@
 <p align="center">
   <b>It was said. Did it reach you?</b><br>
   Your interpreter signs and you watch. When a day, a number or a "not" is spoken<br>
-  and we do not see it signed, your screen turns yellow.
+  and we do not see it signed, your screen turns yellow. On a computer, over a video call, or on a phone.
 </p>
 
 <p align="center">
-  <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-1d2be8?style=for-the-badge&labelColor=0b1160">
-  <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-1d2be8?style=for-the-badge&labelColor=0b1160">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-92%20passing-1d2be8?style=for-the-badge&labelColor=0b1160">
-  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-1d2be8?style=for-the-badge&labelColor=0b1160">
-  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-1d2be8?style=for-the-badge&labelColor=0b1160">
+  <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-95%20unit%20%2B%2016%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-5b78ff?style=for-the-badge&labelColor=05070d">
 </p>
 
 <p align="center">
   <a href="https://as-signed.adoranto737.workers.dev"><b>Open the site</b></a> ·
   <a href="https://as-signed.adoranto737.workers.dev/#try"><b>Change a word yourself</b></a> ·
+  <a href="https://github.com/LSUDOKO/as-signed/releases/latest"><b>Android app</b></a> ·
   <a href="docs/RESULTS.md">Results and misses</a> ·
   <a href="docs/HOW-IT-WORKS.md">How it works</a> ·
   <a href="docs/PRIVACY.md">Privacy</a>
 </p>
 
 <p align="center">
-  <a href="https://as-signed.adoranto737.workers.dev"><img src="docs/images/banner.jpg" alt="The first screen: an interpreter signs on a yellow page. It says: said aloud, we did not see it signed. Thursday." width="100%"></a>
+  <a href="https://as-signed.adoranto737.workers.dev"><img src="docs/images/banner.jpg" alt="The first screen: an interpreter signs between a gold and a blue glass ribbon. The page is gold and says: said aloud, we did not see it signed. Thursday." width="100%"></a>
 </p>
 
 ## Important links
@@ -35,6 +36,7 @@
 | What | Link |
 | --- | --- |
 | **Working prototype**, no account needed | [as-signed.adoranto737.workers.dev](https://as-signed.adoranto737.workers.dev) |
+| **Android app** (APK, Android 10 or newer) | [Latest release](https://github.com/LSUDOKO/as-signed/releases/latest) |
 | **Change a word** and compare for real, no camera needed | [/#try](https://as-signed.adoranto737.workers.dev/#try) |
 | What was said **to** you: the team meeting, already read | [/check?sample=meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) |
 | What was said **for** you: the clinic, already read | [/check?sample=clinic](https://as-signed.adoranto737.workers.dev/check?sample=clinic) |
@@ -58,7 +60,11 @@ As Signed listens to the room and reads the signing at the same time:
 | The team meeting moves to **Thursday** at ten. | ≠ | The team meeting will be at 10:00. |
 | If you can't come, please send me an email and bring two copies of the report. | = | If you can't come, please send me an email, and bring two copies of the report. |
 
-That is the real output for the scene on the first screen. The screen goes yellow with one word, **Thursday**, and two buttons: **Ask again** and **See it in ASL**. The rest of the time it stays blue and quiet, because eyes belong on the person signing. The signer is an avatar and the voice is generated.
+That is the real output for the scene on the first screen. The screen goes yellow with one word, **Thursday**, and two buttons: **Ask again** and **See it in ASL**. The rest of the time it stays dark and quiet, because eyes belong on the person signing. The signer is an avatar and the voice is generated.
+
+<p align="center"><img src="docs/images/hero.jpg" alt="The same page while nothing is wrong: dark, with the words as signed in chrome and the interpreter between them" width="100%"></p>
+
+The look carries the meaning. **Blue is what was signed. Gold is what was said.** Two ribbons run together, and when something is said and not signed, the gold one parts.
 
 **The other half works too.** When you sign and the interpreter speaks, As Signed shows what was said in your name: "I take 15 milligrams" that reached the doctor as "fifty milligrams".
 
@@ -70,7 +76,7 @@ Captions show every word, in a second language, while you should be watching the
 
 You do not need a camera, a Deaf signer or an interpreter.
 
-1. Open [the site](https://as-signed.adoranto737.workers.dev) and wait eight seconds. Press **See it in ASL**, then **Ask again**.
+1. Open [the site](https://as-signed.adoranto737.workers.dev) and wait eight seconds. Press **See it in ASL**, then **Ask again**. This part is a replay of a saved, real reading.
 2. Scroll to [Change a word](https://as-signed.adoranto737.workers.dev/#try). Edit what was said in any words you like and press **Check it**. Rephrasing stays quiet. A new day, number, "not" or "if" does not.
 3. Open [the team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) to see both sides on one timeline.
 4. On [the start screen](https://as-signed.adoranto737.workers.dev/check), press **Read it live now** under a sample to send it through the Sign-Speak API while you watch.
@@ -96,6 +102,19 @@ Quality tools for interpreting exist, and they report to the hospital or the age
 
 It never scores an interpreter and never uses the word mistake. It says **"Said aloud. We did not see it signed"**, because any of three things can be true: the word was not signed, IRIS missed it, or speech-to-text misheard. The Deaf person decides, and "Ask again" blames nobody.
 
+## Where it helps
+
+<img src="docs/images/places.jpg" alt="Four scenes: in class, at work, in a job interview, with the landlord" width="100%">
+
+| Place | What was said | How |
+| --- | --- | --- |
+| In class | "The exam is on Tuesday, chapters four to six." | A phone pointed at the interpreter, or the recorded lecture in the evening |
+| At work | "The team meeting moves to Thursday." | In the room, or floating over the call |
+| In a job interview | You signed "I led the project." Did they hear "I helped out"? | Key points, ticked when they were voiced |
+| With the landlord | "The rent goes up in March." | A date to act on |
+
+Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those out, and so do we.
+
 ## Ways to use it
 
 <table>
@@ -107,9 +126,27 @@ It never scores an interpreter and never uses the word mistake. It says **"Said 
 <td><img src="docs/images/try.jpg" alt="Four spoken lines that can be edited next to the fixed signing, with yellow results below"><br><b>Change a word.</b> Edit what was said and compare again.</td>
 <td><img src="docs/images/interpret.jpg" alt="You be the interpreter: a signing avatar next to a box to record or type a voicing"><br><b>Try the other half.</b> An avatar signs and you voice it.</td>
 </tr>
+<tr>
+<td colspan="2"><img src="docs/images/phone.jpg" alt="A phone on a stand and a watch, both gold, with the word Thursday"><br><b>On the table.</b> The phone buzzes and turns gold. (Illustration with a real screen of the app. A paired watch has not been tested)</td>
+</tr>
 </table>
 
+During a live session, **What did I miss?** lists the last things that were said. An avatar can sign any of them.
+
 In a room, point a phone or laptop at the interpreter instead. **Key points** help when you are the one signing: write what must be said before you go in, and each point is ticked when it has been voiced.
+
+## The Android app
+
+Install the APK from the [latest release](https://github.com/LSUDOKO/as-signed/releases/latest). Android asks you to allow installs from your browser, because the app is not in the Play Store. The code is in [`android/`](android).
+
+It opens the same site, and adds what a browser tab cannot do:
+
+- **It buzzes on the table and posts a notification** with the word and the sentence. Android passes notifications on to a paired watch.
+- **It keeps the screen on** while a session runs.
+- **Share a video to it** from the gallery or a chat, and it is checked after you agree.
+- **It shares the record** through the normal Android share sheet.
+
+On an iPhone, open the site in Safari.
 
 ## How Sign-Speak is used
 
@@ -144,10 +181,10 @@ flowchart LR
 The comparison has three steps, because a language model alone raised too much:
 
 1. **Line up.** The model splits the source side into statements, finds the words that carry each one on the other side, and names what differs.
-2. **Settle.** Code reads the numbers, days and months on both sides. "Twelve hundred dollars" equals "$1,200", and "half past six" equals "6:30". A number that never arrived is always raised.
+2. **Settle.** Code reads the numbers, days and months on both sides. "Twelve hundred dollars" equals "$1,200", and "half past six" equals "6:30". A spoken number that is nowhere in the signing we read is raised, unless the second look finds it said another way.
 3. **Read again.** The model reads each remaining line as someone who got only the other side. A reworded line stays raised only when both readings agree.
 
-If the comparison fails, the app shows both sides and claims nothing. More in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
+If the comparison fails, the app shows both sides and claims nothing. A live alert also shows what we read in the signing, because the person watching saw it and can judge better than we can. More in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 ## What we measured
 
@@ -157,10 +194,10 @@ If the comparison fails, the app shows both sides and claims nothing. More in [d
 | Said to you, unseen test: faithful signing raised by mistake | **2 of 30** | An earlier unseen set gave 9 of 30, with 23 of 30 raised. We fixed the cause and then used this new set |
 | Said for you, unseen test: changes it raised | **36, 39, 38 of 40** | Three runs, first try |
 | Said for you, unseen test: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same run |
-| Live IRIS 5, camera and shared tab | The left-out day was raised in 3 of 3 sessions, about 10 seconds after it was said. Of 2 faithful sessions, one stayed quiet and **one gave a false alarm** | IRIS 5 read "two copies" as "a copy". Five short runs with avatar clips, too few for a rate |
+| Live IRIS 5, six recorded sessions with every event kept | With a clear picture: the left-out day was raised in **both of 2** sessions, about 10 seconds after it was said, with 2 false alarms in one of them, and the faithful session stayed quiet. In the other 3 the connection shrank the picture: the page said "Weak connection" and raised nothing, except for **1 false alarm** before we made the limit stricter | IRIS 5 reads "two copies" as "a copy". One avatar clip, too few for a rate. [All sessions, the bad ones too](docs/RESULTS.md#live-with-iris-5) |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
 | Real browsers | iPhone 16 with Safari: the first screen. Chrome on Linux: everything, live mode included | Live mode on a phone, and a real Google Meet, Zoom or Teams call, are not tested yet |
-| Automated accessibility check (axe, WCAG 2.2 AA) | **0 real violations** on 11 screens | One contrast report was the layer behind the text. A machine finds only some problems |
+| Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations**: five pages at phone and computer size, the gold first screen and a live alert | Runs in CI on every change ([`test/browser`](test/browser)). A machine finds only some problems, and it cannot judge text over a gradient |
 
 The comparison was tested on text alone, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.
 
@@ -168,13 +205,21 @@ The row about avatar clips is the most important one for the design. A confidenc
 
 **No Deaf signer and no working interpreter has tested this yet.** We say so on the site too. A pilot with both comes before anything else.
 
+## What else exists
+
+We read the public entries and tools we could find. These are the closest, and they do something different:
+
+- [AccessGap](https://github.com/lumuti118/accessgap) finds stretches of a recording where speech goes on and nobody signs, for the people who produce it. As Signed compares the **meaning** of both sides, **live**, for the Deaf person.
+- Extensions that translate signing in a video call help when there is **no** interpreter. As Signed is for when there is one.
+- Interpreting quality tools report to an agency, afterwards.
+
 ## Accessibility
 
 - The screen never relies on sound. Alerts are light, text and vibration.
 - Colour is never the only cue: yellow always comes with the sentence that explains it.
 - Short explanations are available in ASL, signed by an avatar and labelled as such.
 - Plain English in short sentences, since English is a second language for many Deaf people.
-- Full keyboard use, visible focus, buttons of 44 px or more, and no motion next to signing video while it plays. With `prefers-reduced-motion` nothing plays by itself.
+- Full keyboard use, visible focus and buttons of 44 px or more. On the timeline, short pieces of signing can be narrower, down to 24 px. Ribbons never pass in front of the signer. With `prefers-reduced-motion` nothing plays by itself.
 
 ## Run it yourself
 
@@ -190,7 +235,9 @@ bunx wrangler dev          # http://localhost:8787
 
 | Command | What it does |
 | --- | --- |
-| `bun run check` | Types, tests and build, the same as CI |
+| `bun run check` | Types, unit tests and build |
+| `bun run test:browser` | The real pages in Chromium with saved answers, and the accessibility check. CI runs both |
+| `bun eval/live.ts left-out` | A real live session that keeps every event. Spends about 0.3 Sign-Speak credits |
 | `bun eval/asl.ts` | Scores speech into signing on the unseen set. Needs `SARVAM_API_KEY` |
 | `bun run eval` | Scores signing into speech. Needs `SARVAM_API_KEY` |
 | `bunx wrangler deploy` | Deploys. Set the two keys with `wrangler secret put` first |
@@ -202,8 +249,9 @@ bunx wrangler dev          # http://localhost:8787
 | [`shared/`](shared) | The comparison, the number reader and the types. No browser or server code |
 | [`worker/`](worker) | The Cloudflare Worker: Sign-Speak client, daily limits, live sessions |
 | [`src/`](src) | The site and the app, in React |
+| [`android/`](android) | The Android app |
 | [`eval/`](eval) | Test sentences, the script that scores them, and the results |
-| [`test/`](test) | Unit tests |
+| [`test/`](test) | Unit and browser tests |
 | [`docs/`](docs) | How it works, results, privacy |
 
 ## Honest limits
@@ -214,11 +262,12 @@ bunx wrangler dev          # http://localhost:8787
 - Speech into signing raises only days, numbers, "not" and conditions. A person or place that was not signed is listed, not raised, because our reading of signs slips there most.
 - In a call, IRIS needs to see one signer. Pin the interpreter so they fill the tab.
 - Live mode ends after 3 minutes on this demo, and there are daily limits, because the site is open to everyone.
+- Live mode needs a steady upload. On a weak connection the browser shrinks the picture and IRIS reads nonsense, so the page says "Weak connection" and raises nothing until it is clear.
 - It is not evidence for a court or a complaint. It is a reason to ask "can we check that?"
 
 ## What was made for this hackathon
 
-All of it: the idea, the code, the design, the sample scenes and the test sentences were made between 29 and 31 December 2026. Open-source libraries: React, Vite and GSAP. Font: Outfit, under the Open Font License.
+All of it: the idea, the code, the design, the sample scenes and the test sentences were made between 29 and 31 December 2026. Open-source libraries: React, Vite, GSAP and three.js. The four place pictures and the phone picture were generated with AI. Font: Outfit, under the Open Font License.
 
 ## License
 

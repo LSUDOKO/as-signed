@@ -1,0 +1,258 @@
+{
+ "kind": "faithful",
+ "date": "2026-12-30T09:38:18.511Z",
+ "watched": 36.2,
+ "video": {
+  "fps": 27.2,
+  "size": "640x480",
+  "limit": "bandwidth"
+ },
+ "picture": [
+  {
+   "t": 0.2,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 2.5,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 4.8,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 7.1,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 9.3,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 11.4,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 13.7,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 15.9,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 18,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 20.3,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 22.5,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 24.6,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 26.8,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 28.9,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 31.1,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 33.2,
+   "height": 480,
+   "limit": "none"
+  },
+  {
+   "t": 35.4,
+   "height": 480,
+   "limit": "bandwidth"
+  }
+ ],
+ "weak": 0,
+ "alerts": [],
+ "events": [
+  {
+   "t": 10.1,
+   "type": "session.created"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 0.4,
+   "type": "slr.started"
+  },
+  {
+   "t": 0.8,
+   "type": "asr.transcript.done",
+   "text": "Copies of the report."
+  },
+  {
+   "t": 5,
+   "type": "slr.transcript.delta",
+   "text": "Number of reports."
+  },
+  {
+   "t": 6.6,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 6.8,
+   "type": "slr.transcript.delta",
+   "text": "Number of reports."
+  },
+  {
+   "t": 8.6,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is at 10."
+  },
+  {
+   "t": 8.8,
+   "type": "slr.transcript.delta",
+   "text": "Number of reports."
+  },
+  {
+   "t": 10.8,
+   "type": "slr.transcript.delta",
+   "text": "Number of reports. | Thank | (you for coming to that team.)"
+  },
+  {
+   "t": 11.8,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming to that team | (meeting.)"
+  },
+  {
+   "t": 11.9,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 12.3,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming to that team | (meeting.)"
+  },
+  {
+   "t": 12.9,
+   "type": "slr.transcript.delta",
+   "text": "you for coming to that team | meeting. | (It will be at 10 o'clock.)"
+  },
+  {
+   "t": 14.2,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 14.4,
+   "type": "slr.transcript.delta",
+   "text": "you for coming to that team | meeting. | (It will be at 10 o'clock.)"
+  },
+  {
+   "t": 15.6,
+   "type": "slr.transcript.delta",
+   "text": "meeting. | It will be at 10 o'clock. If you can't come, please send | (me an email.)"
+  },
+  {
+   "t": 18.3,
+   "type": "slr.transcript.delta",
+   "text": "meeting. | It will be at 10 o'clock. If you can't come, please send | me an email, and bring two copies of the report."
+  },
+  {
+   "t": 19.6,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10 o'clock. If you can't come, please send | me an email, and bring two copies of the report. | (Passengers)"
+  },
+  {
+   "t": 20,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 20.3,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10 o'clock. If you can't come, please send | me an email, and bring two copies of the report. | (Passengers)"
+  },
+  {
+   "t": 22.1,
+   "type": "asr.transcript.done",
+   "text": "The team meeting is at 10."
+  },
+  {
+   "t": 22.3,
+   "type": "slr.transcript.delta",
+   "text": "It will be at 10 o'clock. If you can't come, please send | me an email, and bring two copies of the report. | (Thank you for watching this video.)"
+  },
+  {
+   "t": 23.1,
+   "type": "slr.transcript.delta",
+   "text": "me an email, and bring two copies of the report. | Thank | (you for coming.)"
+  },
+  {
+   "t": 24.3,
+   "type": "slr.transcript.delta",
+   "text": "Thank | you for coming | (to our team.)"
+  },
+  {
+   "t": 26.3,
+   "type": "asr.transcript.done",
+   "text": "If you can't come, please send me an email."
+  },
+  {
+   "t": 26.3,
+   "type": "slr.transcript.delta",
+   "text": "you for coming | to that team | (meeting.)"
+  },
+  {
+   "t": 29.2,
+   "type": "asr.transcript.done",
+   "text": "And bring 2 copies of the report."
+  },
+  {
+   "t": 29.4,
+   "type": "slr.transcript.delta",
+   "text": "to that team | meeting | (at 10:00 pm.)"
+  },
+  {
+   "t": 30.8,
+   "type": "slr.transcript.delta",
+   "text": "meeting | is at 10:00. If you can't come, | (at 10:00 pm.)"
+  },
+  {
+   "t": 35.7,
+   "type": "slr.transcript.delta",
+   "text": "is at 10:00. If you can't come, | bring | (at 10:00 pm.)"
+  },
+  {
+   "t": 35.7,
+   "type": "slr.transcript.delta",
+   "text": "is at 10:00. If you can't come, | bring | (two copies of the report.)"
+  }
+ ]
+}

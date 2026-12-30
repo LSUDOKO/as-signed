@@ -91,7 +91,7 @@ export type Sent = { type: string; kind?: string; frameHeight?: number; framesPe
  * from a signer who said nothing of the kind, and faithful signing raised false alarms.
  */
 export const weak = (s: Sent, source: number) =>
-  s.qualityLimitationReason === "bandwidth" && ((s.frameHeight ?? source) < source * 0.75 || (s.framesPerSecond ?? 30) < 15);
+  s.qualityLimitationReason === "bandwidth" && ((s.frameHeight ?? source) <= source * 0.75 || (s.framesPerSecond ?? 30) < 15);
 
 type Part = Seg & { status?: string };
 /**

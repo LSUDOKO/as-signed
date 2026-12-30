@@ -13,9 +13,11 @@ A separate AI wrote both sets as text: what was spoken, and an English reading o
 | Set 1, first try (`eval/asl-blind.first.json`) | 23 of 30 | 9 of 30 |
 | **Set 2, first try, after fixing what set 1 showed** (`eval/asl-blind-2.first.json`) | **24 of 30** | **2 of 30** |
 | Set 1 with the final rules | 28 of 30 | 2 of 30 |
-| Set 2 with the final rules | 27 of 30 | 0 of 30 |
+| Set 2 with the final rules ([every alert next to the change it should have found](../eval/asl-blind-2.result.json)) | 27 of 30 | 0 of 30 |
 
 **The second row is the honest estimate.** The last two rows were run after we had seen the sentences. Each was run once, and answers can change a little from run to run.
+
+In the last row we also read all 27 alerts by hand: each one names the change that was made. In three of them (`q16`, `q32`, `q54`) the spoken words are right and the signed line shown beside them is the wrong one.
 
 Missed in set 2, first try:
 
@@ -35,16 +37,24 @@ These are typed texts, so they measure the comparison alone. No interpreter has 
 
 ### Live, with IRIS 5
 
-Short sessions on the real service, each with an avatar signing and a generated voice:
+A script opens the real page in a browser. The meeting clip is its camera and a spoken track is its microphone. Both loop, so a session starts in the middle of a conversation. It watches for 36 seconds and keeps every event ([`eval/live.ts`](../eval/live.ts), [`eval/live/`](../eval/live)). These six ran one after another on 30 December 2026:
 
-| Source | What was left out | What happened |
+| Session | Picture that was really sent | What the screen did |
 | --- | --- | --- |
-| Camera | "Thursday" | Raised, about 10 seconds after it was said |
-| One shared browser tab, 30 frames a second, two sessions | "Thursday" | Raised both times |
-| Camera, 40 seconds | Nothing | Stayed quiet |
-| One shared browser tab | Nothing | **A false alarm.** "Bring two copies" was signed, and IRIS 5 read "bring a copy" |
+| Left out 1 | 640 x 480 all the time | "Thursday" raised in both rounds, 10 and 12 seconds after it was said. Nothing else |
+| Left out 2 | 640 x 480 all the time | "Thursday" raised in both rounds. **Two false alarms:** "2 copies" was signed, and IRIS 5 read "a copy" once and missed it once |
+| Left out 3 | Shrank to 360, then 240 lines | **One false alarm** at 360 lines. Then "Weak connection", so "Thursday" was not judged |
+| Faithful 1 | 640 x 480 all the time | Quiet |
+| Faithful 2 | Shrank to 360, then 240 lines | "Weak connection", nothing raised |
+| Faithful 3 | Shrank to 360, then 240 lines | "Weak connection", nothing raised |
 
-Five sessions show that it works, and that it can be wrong. They do not show how often. No real meeting has been tried.
+**What this taught us.** Seven sessions before these ([`eval/live/before/`](../eval/live/before)) went worse. Four raised several false alarms, one raised up to five lines, and two of them raised nothing at all because hardly any reading arrived. Six of the seven ran two or more at a time on one computer, so they are not a fair test of IRIS 5. The one that ran alone showed the cause: the browser had shrunk the picture to 320 x 240 because the connection to Sign-Speak was losing data, and IRIS 5 then read sentences that nobody signed, such as "Thank you for watching this video". So now the page measures what it really sends. When that is too small or too slow it says "Weak connection" and raises nothing. After the third session above we made the limit stricter, so that 360 lines count as weak too.
+
+Earlier the same day, five shorter sessions by hand gave: "Thursday" raised in 3 of 3 (one camera, two shared tabs), and of two faithful ones, one quiet and one false alarm, again "2 copies" read as "a copy".
+
+This is one clip with one avatar on one connection from India. It does not give a rate. No real meeting has been tried.
+
+**A tested idea that we dropped.** We read 15 clips a second time with `iris.5.gaze` before raising anything. It repeated the mistakes of `iris.5.glance` and took 14 to 35 seconds. So the alert shows what we read instead, and the person who watched the signing decides.
 
 ## 2. Signing into speech: what was said for you
 

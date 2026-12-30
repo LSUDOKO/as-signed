@@ -36,6 +36,7 @@ it("does not trust a picture that the connection has shrunk", () => {
   const sent = { type: "outbound-rtp", framesPerSecond: 30, frameHeight: 480, qualityLimitationReason: "none" };
   expect(weak(sent, 480)).toBe(false);
   expect(weak({ ...sent, frameHeight: 240, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
+  expect(weak({ ...sent, frameHeight: 360, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
   expect(weak({ ...sent, framesPerSecond: 9, qualityLimitationReason: "bandwidth" }, 480)).toBe(true);
   // A paused call tab sends few frames, and nothing is wrong with the connection.
   expect(weak({ ...sent, framesPerSecond: 1 }, 480)).toBe(false);

@@ -1,0 +1,35 @@
+{
+ "kind": "left-out",
+ "date": "2026-12-30T09:29:12.226Z",
+ "watched": 36.2,
+ "alerts": [],
+ "events": [
+  {
+   "t": 10.2,
+   "type": "session.created"
+  },
+  {
+   "t": 10.2,
+   "type": "session.waiting"
+  },
+  {
+   "t": 0,
+   "type": "session.admitted"
+  },
+  {
+   "t": 4.7,
+   "type": "asr.transcript.done",
+   "text": "Copies of the report."
+  },
+  {
+   "t": 5.7,
+   "type": "asr.transcript.done",
+   "text": "Thanks for coming, everyone."
+  },
+  {
+   "t": 5.9,
+   "type": "asr.transcript.done",
+   "text": "The team meeting moves to 3."
+  }
+ ]
+}

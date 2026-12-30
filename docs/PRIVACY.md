@@ -15,8 +15,9 @@ A conversation through an interpreter can be about health, work or the law. So t
 | A correction for Sign-Speak | Sign-Speak, only if you tick the box | By their rules |
 | Counting visits for the daily limit | A hash of the day and your address | Until midnight UTC |
 | Errors | Our Cloudflare log: the error text, without your address or your words | 7 days at most |
+| An alert in the Android app | A notification on your phone, with the word and the sentence. Hidden on a locked screen if your phone hides private content. A paired watch may show it too | Until you press "I saw it" or end the session |
 
-There are no accounts, no cookies and no analytics.
+There are no accounts, no cookies and no analytics. The Android app adds none: it opens the same site, and asks for the camera and microphone only when you start a live session or a recording.
 
 ## Consent
 
