@@ -54,6 +54,17 @@ Speech-to-text cuts where the speaker breathes. For speech into signing the piec
 
 [`android/`](../android) is one Java file around a WebView with the live site, so the app and the site never differ. The page finds a small object, `Phone`, with four calls ([`src/phone.ts`](../src/phone.ts)): keep the screen on, send an alert, take it back, and share a text. Only our own address can load inside the app or use these calls. A video shared from another app is handed to the page once, and nothing is uploaded before the person agrees. If the app stays in the background, Android stops the camera, and the page says so.
 
+## The watch app
+
+[`android/watch`](../android/watch) is one screen for Wear OS that talks to the site directly.
+
+1. The watch asks the Worker for a code. It gets a code of six characters to show and a secret to keep. Each watch has its own small Durable Object ([`worker/watch.ts`](../worker/watch.ts)).
+2. You type the code on the live page. From then on the page sends what it shows to that code: quiet, an alert, a weak connection, or null when no session runs ([`src/watch.ts`](../src/watch.ts)).
+3. The watch keeps one request open. The Worker answers it when there is news, or after 15 seconds, and the watch asks again. If a network cuts the request, the watch asks once more before it says "No connection".
+4. If the watch does not listen, the live page says so. Closing the page sends null, so the watch never looks live by mistake.
+
+A guessed code could send a false word to a stranger's watch. It could never read anything. There are 191 million codes, and each visitor has a daily limit.
+
 ## Limits on an open demo
 
 The site needs no account, so the Worker counts use per day for each visitor and for everyone together ([`worker/limits.ts`](../worker/limits.ts)). It also reads the real Sign-Speak usage and opens the remaining credit a little each day, so the site stays live until judging ends ([`worker/credit.ts`](../worker/credit.ts)). It stores a hash of the day and the address, and clears it at midnight UTC. Uploads are limited to 50 MB and 3 minutes. Requests from other websites are refused.

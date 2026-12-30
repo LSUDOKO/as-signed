@@ -13,7 +13,7 @@
 <p align="center">
   <img alt="Sign-Speak IRIS 5" src="https://img.shields.io/badge/Sign--Speak-IRIS%205%20live%20%2B%20recorded-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Sign-Speak APIs used" src="https://img.shields.io/badge/APIs-7%20of%20Sign--Speak-5b78ff?style=for-the-badge&labelColor=05070d">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-97%20unit%20%2B%2018%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-101%20unit%20%2B%2019%20browser-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-one%20Worker-5b78ff?style=for-the-badge&labelColor=05070d">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-5b78ff?style=for-the-badge&labelColor=05070d">
 </p>
@@ -83,7 +83,51 @@ Screen recordings of the real thing. Nothing is sped up. Only waiting time is cu
 </tr>
 </table>
 
-The lab phone had nobody signing in front of it, so its live screen stays empty. A live alert on a phone, its buzz, and a paired watch still have to be tested with people.
+The lab phone had nobody signing in front of it, so its live screen stays empty. A live alert on a phone and its buzz still have to be tested with people.
+
+## On your wrist, step by step
+
+You watch the interpreter, so you may not look at the laptop or the phone. The watch app turns gold and buzzes when something needs you.
+
+<img src="docs/images/watch-live.gif" alt="A web page and a round watch side by side. The page is in live mode. It turns yellow with the word Thursday, and the watch turns gold with the same word" width="100%">
+
+<sub>One real live session with IRIS 5 on the public site, both screens recorded in the same run and shown with their own timing. The watch is a Wear OS emulator, not a watch on a wrist. The signer is an avatar clip played in as the camera, and the voice is generated. Waiting time is cut.</sub>
+
+<table>
+<tr>
+<td width="20%"><img src="docs/images/watch/1-code.png" alt="Watch: open As Signed, press Go live, and type a code of six letters and digits"></td>
+<td width="20%"><img src="docs/images/watch/2-linked.png" alt="Watch: linked, not live"></td>
+<td width="20%"><img src="docs/images/watch/3-live.png" alt="Watch: live now, eyes on your interpreter"></td>
+<td width="20%"><img src="docs/images/watch/4-alert.png" alt="Watch, all gold: said aloud, we did not see it signed. Thursday"></td>
+<td width="20%"><img src="docs/images/watch/5-seen.png" alt="Watch: dark again, live now"></td>
+</tr>
+<tr>
+<td valign="top"><b>1. Open the watch app.</b> It shows a code.</td>
+<td valign="top"><b>2. Link it.</b> On the site, press <b>Go live</b>, open <b>Show alerts on a watch too</b> and type the code.</td>
+<td valign="top"><b>3. Start.</b> The watch stays dark. Watch your interpreter.</td>
+<td valign="top"><b>4. A word was said and we did not see it signed.</b> The watch buzzes and shows it.</td>
+<td valign="top"><b>5. Press "I saw it"</b> on the page, and the watch goes dark. A tap on the watch clears only the watch.</td>
+</tr>
+</table>
+
+What happens behind it:
+
+```mermaid
+flowchart LR
+  A[Interpreter and speaker] -->|live video and sound| B[Sign-Speak<br/>IRIS 5 and speech-to-text]
+  B -->|two texts| C[Live page<br/>on laptop or phone]
+  C -->|compare by meaning| D{Said, but<br/>not seen signed?}
+  D -->|no| E[Everything stays dark]
+  D -->|yes| F[The page turns yellow]
+  F -->|word and sentence| G[Our Worker<br/>in memory only]
+  G -->|the watch is already waiting| H[The watch buzzes<br/>and turns gold]
+```
+
+- The watch talks to the site itself over the internet. It needs no phone and no account.
+- The code can only be used to send. Reading needs a secret that never leaves the watch. The code ends after 4 hours.
+- When no session runs, the watch says **Not live**. A dark watch must not look like "nothing was missed".
+
+**Tested on a Wear OS 5 emulator only.** We have not tried it on a real watch, so nobody has felt the buzz yet. Build it from [`android/watch`](android/watch), or let GitHub [film it again](.github/workflows/watch.yml).
 
 ## Important links
 
@@ -181,7 +225,7 @@ Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those 
 <td><img src="docs/images/interpret.jpg" alt="You be the interpreter: a signing avatar next to a box to record or type a voicing"><br><b>Try the other half.</b> An avatar signs and you voice it.</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/phone.jpg" alt="A phone on a stand and a watch, both gold, with the word Thursday"><br><b>On the table.</b> The phone buzzes and turns gold. (Illustration with a real screen of the app. A paired watch has not been tested)</td>
+<td colspan="2"><img src="docs/images/phone.jpg" alt="A phone on a stand and a watch, both gold, with the word Thursday"><br><b>On the table.</b> The phone buzzes and turns gold. (Illustration with a real screen of the app)</td>
 </tr>
 </table>
 
@@ -195,7 +239,7 @@ Install the APK from the [latest release](https://github.com/LSUDOKO/as-signed/r
 
 It opens the same site, and adds what a browser tab cannot do:
 
-- **It buzzes on the table and posts a notification** with the word and the sentence. Android passes notifications on to a paired watch.
+- **It buzzes on the table and posts a notification** with the word and the sentence. Android can pass notifications on to a paired watch, which we have not tested. The [watch app](#on-your-wrist-step-by-step) does not need this.
 - **It keeps the screen on** while a session runs.
 - **Share a video to it** from the gallery or a chat, and it is checked after you agree.
 - **It shares the record** through the normal Android share sheet.
@@ -252,7 +296,8 @@ A quiet screen is not a promise: the unseen test missed 6 of 30 changes. The liv
 | Said for you, unseen test: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same run |
 | Live IRIS 5, twelve recorded sessions, logs in the repository | The left-out day was raised in **5 of 6** sessions, 10 to 11 seconds after it was said. The sixth had no usable connection, and the page said so. **1 false alarm** in all twelve, when the connection failed in the middle of a comparison. That is fixed, with a test | One avatar clip, and we fixed the rules on that same clip, so this is not a rate. Only two of the six faithful sessions had a good connection all the time. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
 | Short avatar clips where IRIS 5 misread a number or day badly enough to raise it | **7 of 24** | An avatar is not a person, so this does not say how well IRIS reads people |
-| Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). The Android app 1.0 on a Pixel 10 (Android 16): a sample read by Sign-Speak, "Ask again", and live mode with its own camera, connected to IRIS 5. Everything: Chrome on Linux | The lab phone had nobody signing in front of it. A live alert on a phone, a paired watch, and a real Google Meet, Zoom or Teams call are not tested yet |
+| Real browsers and phones | The first screen with its yellow alert: iPhone 17 (Safari), Mac (Safari 18.4), Windows 11 (Edge). The first screen and the live start page: Pixel 9 (Chrome). The Android app 1.0 on a Pixel 10 (Android 16): a sample read by Sign-Speak, "Ask again", and live mode with its own camera, connected to IRIS 5. Everything: Chrome on Linux | The lab phone had nobody signing in front of it. A live alert on a phone, a real watch, and a real Google Meet, Zoom or Teams call are not tested yet |
+| The watch app Two real live sessions with a Wear OS 5 emulator. Both raised "Thursday" on the page and on the watch, about 2 seconds and half a second after the page. In the first, the watch wrongly said "No connection" for 4 seconds just before. That is fixed, and the second is the recording above | Two sessions show that it works. They are not a rate, and an emulator cannot show the buzz |
 | Automated accessibility check (axe, WCAG 2.2 AA) | **0 violations**: five pages at phone and computer size, the gold first screen and a live alert | Runs in CI on every change ([`test/browser`](test/browser)). A machine finds only some problems, and it cannot judge text over a gradient |
 
 The comparison was tested on text alone, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.
@@ -294,6 +339,7 @@ bunx wrangler dev          # http://localhost:8787
 | `bun run check` | Types, unit tests and build |
 | `bun run test:browser` | The real pages in Chromium with saved answers, and the accessibility check. CI runs both |
 | `bun eval/live.ts left-out` | A real live session that keeps every event. Spends about 0.3 Sign-Speak credits |
+| `bun eval/watch.ts` | The same with the watch app in an emulator, filmed. With `--word` it only sends one word and spends nothing |
 | `bun eval/asl.ts` | Scores speech into signing on the unseen set. Needs `SARVAM_API_KEY` |
 | `bun run eval` | Scores signing into speech. Needs `SARVAM_API_KEY` |
 | `bunx wrangler deploy` | Deploys. Set the two keys with `wrangler secret put` first |
@@ -303,9 +349,9 @@ bunx wrangler dev          # http://localhost:8787
 | Path | What is there |
 | --- | --- |
 | [`shared/`](shared) | The comparison, the number reader and the types. No browser or server code |
-| [`worker/`](worker) | The Cloudflare Worker: Sign-Speak client, daily limits, live sessions |
+| [`worker/`](worker) | The Cloudflare Worker: Sign-Speak client, daily limits, live sessions, and the link to the watch |
 | [`src/`](src) | The site and the app, in React |
-| [`android/`](android) | The Android app |
+| [`android/`](android) | The Android app, and the watch app in [`android/watch`](android/watch) |
 | [`eval/`](eval) | Test sentences, the script that scores them, and the results |
 | [`test/`](test) | Unit and browser tests |
 | [`docs/`](docs) | How it works, results, privacy |

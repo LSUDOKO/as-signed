@@ -4,14 +4,31 @@ A small Android app around [as-signed.adoranto737.workers.dev](https://as-signed
 
 ## What it adds to the website
 
-- **An alert you can feel.** When a day, a number or a "not" was said aloud but not seen signed, the phone vibrates in three long pulses, also in silent mode, and shows a notification with the word. There is no sound. The notification should appear on a paired watch; not tested on one.
+- **An alert you can feel.** When a day, a number or a "not" was said aloud but not seen signed, the phone vibrates in three long pulses, also in silent mode, and shows a notification with the word. There is no sound. Android can show the notification on a paired watch too; not tested.
 - **The screen stays on** during a live session.
 - **Share a video to it.** Pick As Signed in the share sheet of your gallery or another app, and the video opens in the checker.
 - **Turning or unfolding the phone** does not restart a live session.
 
 If you leave the app during a live session, Android stops the camera. The page is still there when you come back.
 
-## Permissions
+## The watch app
+
+[`watch/`](watch) is a separate app for Wear OS 3 and newer. It is one screen in plain Android code, with no libraries and no phone needed.
+
+1. Open it. It asks the website for a code and shows it.
+2. On the live page, open "Show alerts on a watch too" and type the code.
+3. The watch keeps one request open and waits. When the page raises a word, the watch buzzes in the same three pulses and turns gold. A tap clears the watch, and "I saw it" on the page clears both.
+
+It says "Not live" when no session runs, and "No connection" when it cannot reach the website. The screen stays on while the app is open, which uses battery. Permissions: internet and vibration.
+
+Tested on a Wear OS 5 emulator, not on a real watch. The buzz has not been felt by anyone. The [Watch workflow](../.github/workflows/watch.yml) starts the emulator in GitHub Actions and films it.
+
+```sh
+./gradlew :watch:assembleRelease
+adb install watch/build/outputs/apk/release/watch-release.apk
+```
+
+## Permissions of the phone app
 
 | Permission | Why |
 | --- | --- |

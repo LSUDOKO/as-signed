@@ -2,8 +2,7 @@ name: Watch
 # Films the watch app in a Wear OS emulator next to a real live session. Runs by hand, because a session spends credit.
 on:
   workflow_dispatch:
-    inputs: { word: { type: boolean, default: true, description: Only send one word and spend nothing } }
-  push: { branches: [feat/watch] }
+    inputs: { word: { type: boolean, default: true, description: Only send one word to the watch and spend no credit } }
 permissions: { contents: read }
 env: { ANDROID_AVD_HOME: /home/runner/avd }
 jobs:
@@ -44,7 +43,7 @@ jobs:
           adb install android/watch/build/outputs/apk/release/watch-release.apk
           adb shell am start -W -n app.assigned.watch/.WatchActivity
       - name: Film it
-        run: bun eval/watch.ts ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[live]') || inputs.word) && '--word' || '' }}
+        run: bun eval/watch.ts ${{ inputs.word && '--word' || '' }}
       - if: always()
         run: mkdir -p out; adb logcat -d -t 400 > out/logcat.txt || true; adb exec-out screencap -p > out/last.png || true; rm -f out/camera.mjpeg out/microphone.wav; ls -la out
       - if: always()
