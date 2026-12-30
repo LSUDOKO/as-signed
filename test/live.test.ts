@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Line } from "../shared/types";
-import { faint, LAG, locking, oncePerSentence, readAs, ready, weak } from "../src/check/live";
+import { faint, LAG, locking, oncePerSentence, readAs, ready, since, weak } from "../src/check/live";
 
 it("shows a changed fact at once and gives a missing one time to arrive", () => {
   expect(ready("same", 0)).toBe("done");
@@ -50,5 +50,11 @@ it("two copies read as a copy is a known slip, and anything else is not", () => 
   expect(of("And bring two copies of the report.", "Bring one copy.")).toBe(true);
   expect(of("And bring 2 copies of the report.", "Thank you for coming.")).toBe(false);
   expect(of("Bring 2 copies on Thursday.", "Bring a copy.")).toBe(false);
+  expect(of("Take 2 tablets.", "Take a tablet.")).toBe(false);
   expect(of("Bring 3 copies.", "Bring a copy.")).toBe(false);
+});
+
+it("a day that was signed for something else long ago does not hide a new one", () => {
+  const seg = (id: string, at: number) => ({ id, text: "Thursday", start: at, end: at });
+  expect(since([seg("old", 10), seg("near", 90), seg("new", 104)], [seg("said", 100)]).map((s) => s.id)).toEqual(["near", "new"]);
 });

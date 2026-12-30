@@ -153,15 +153,19 @@ export function oncePerSentence(lines: Line[]): Line[] {
 
 /**
  * IRIS 5 reads "two copies" as "a copy" again and again. That is worth a quiet word, not a yellow screen.
- * ponytail: only "two" next to "a" and the same noun, the one slip we recorded. Add others when a recording shows them.
+ * Only this phrase, because we recorded it. "Two tablets" signed as "a tablet" must still fill the screen.
  */
 export function faint(line: Line): boolean {
   const lost = facts(line.voiced).filter((f) => !facts(line.signed).includes(f));
-  const noun = /\b(?:2|two)\s+([a-z]{3,})/i.exec(line.voiced)?.[1]?.toLowerCase();
-  if (!noun || lost.length !== 1 || lost[0] !== facts("2")[0]) return false;
-  const one = noun.replace(/ies$/, "y").replace(/s$/, "");
-  return new RegExp(`\\b(?:an?|one)\\s+${one}\\b`, "i").test(line.signed);
+  return lost.length === 1 && lost[0] === facts("2")[0] && /\b(?:2|two) copies\b/i.test(line.voiced) && /\b(?:a|one) copy\b/i.test(line.signed);
 }
+
+/** Signing older than this was about something else. A day signed two minutes ago does not mean today's day was signed. */
+export const MEMORY = 25;
+export const since = (signed: Seg[], due: Seg[]): Seg[] => {
+  const first = Math.min(...due.map((s) => s.start));
+  return signed.slice(-12).filter((s) => s.end > first - MEMORY);
+};
 
 /** A sentence heard this soon after the start began before we were watching, so its signing may be missing for that reason alone. */
 export const SETTLE = 3;

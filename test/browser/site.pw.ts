@@ -53,6 +53,7 @@ test("live: a day that was said and not signed fills the screen and reaches the 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Use the camera" }).click();
   await expect(page.getByRole("heading", { name: "Keep your eyes on your interpreter" })).toBeVisible();
+  await expect(page.getByText("A quiet screen is not a promise")).toBeVisible();
   // This sentence was already running when the session began, so its signing may have been cut off. It is not judged.
   await emit(page, { type: "asr.transcript.done", item_id: "v0", text: "See you on Tuesday." });
   await page.waitForTimeout(3500);
@@ -82,6 +83,26 @@ test("live: on a weak connection it says so and raises nothing", async ({ page }
   await page.waitForTimeout(12_000);
   await expect(page.locator(".live.alert")).toHaveCount(0);
   expect((await calls(page)).filter((c) => c[0] === "alert").map((c) => c[1])).toEqual(["Weak connection"]);
+});
+
+test("live: a connection that fails during the comparison raises nothing", async ({ page }) => {
+  await stub(page, missed);
+  await page.route("**/api/compare", async (r) => {
+    await page.evaluate(() => { (window as any).sent = { type: "outbound-rtp", kind: "video", frameHeight: 60, qualityLimitationReason: "bandwidth" }; });
+    await expect(page.getByRole("heading", { name: "Weak connection" })).toBeVisible({ timeout: 8000 });
+    await r.fulfill({ json: missed });
+  });
+  await page.goto("/check?live");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByRole("heading", { name: "Keep your eyes on your interpreter" })).toBeVisible();
+  await page.waitForTimeout(3500);
+  const answered = page.waitForResponse("**/api/compare");
+  await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s1", text: "The team meeting will be at 10:00.", status: "final" }] });
+  await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The team meeting moves to Thursday at ten." });
+  await answered;
+  await page.waitForTimeout(1000);
+  await expect(page.locator(".live.alert")).toHaveCount(0);
 });
 
 test("live: signing that nobody voices is reported, also at the very start", async ({ page }) => {
