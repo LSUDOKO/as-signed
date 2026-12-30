@@ -37,6 +37,7 @@ export const VERIFY_ASL = `A hearing person said something and an interpreter si
 First write in a few words what that viewer now believes about the point in SPOKEN. Then answer:
 - "same" if the viewer learned that fact, even from very different words, another order or a longer sentence
 - "differs" if the viewer believes something false about it, or never saw it
+SIGNED often holds other statements too. Judge only the point in SPOKEN: anything extra in SIGNED is not a difference.
 Two negatives in different words agree: "isn't a problem" and "does not have a problem" are the same. "Only with a permit" and "you need a permit first" are the same.
 Reply with JSON only: {"items":[{"n":1,"viewer_believes":"...","answer":"same"}]}`;
 
@@ -81,7 +82,7 @@ function point(l: Line, side: "signed" | "voiced"): string {
   if (!text || l.kind !== "number") return key;
   const other = facts(side === "signed" ? l.voiced : l.signed);
   const differs = (s: string) => facts(s).some((f) => !other.includes(f));
-  if (differs(key) && key.split(" ").length < 4) return key;
+  if (key.split(" ").length < 4 && facts(key).length && facts(key).every((f) => !other.includes(f))) return key;
   // The shortest run of words that holds the whole number: "thirty six", not "thirty".
   const words = text.split(/\s+/);
   const wanted = facts(text).filter((f) => !other.includes(f));
@@ -191,10 +192,12 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
         if (l.kind === "number") return { ...l, unsure: true };
         // ASL can show a condition on the face, with no word for "if". So a missing word proves nothing here.
         if (l.kind === "condition" && (keeps(l.voiced) || !conditional(l.signed))) return { ...l, kind: "same" as const };
+        // "Missing", with the words that carry it quoted next to it: one signed sentence often holds two spoken ones.
+        if (l.kind === "missing" && has(l.voiced) && NOT.test(l.signed) === NOT.test(l.voiced) && (!conditional(l.signed) || keeps(l.voiced)) && [...content(l.signed)].some((w) => content(l.voiced).has(w))) return { ...l, kind: "same" as const };
         if (l.kind === "same") return otherPart(l.signed, l.voiced) ? { ...l, kind: "number" as const, unsure: true } : l;
         if (l.kind === "condition") return l;
-        // "Expected" and "possible" are not opposites. A "not" on one side only may be.
-        if (l.kind === "opposite" && NOT.test(l.signed) === NOT.test(l.voiced)) return { ...l, kind: conditional(l.signed) && !keeps(l.voiced) ? ("condition" as const) : ("same" as const) };
+        // "Expected" and "possible" are not opposites. Where there is a "not", the second reading decides.
+        if (l.kind === "opposite" && !NOT.test(l.signed) && !NOT.test(l.voiced)) return { ...l, kind: conditional(l.signed) && !keeps(l.voiced) ? ("condition" as const) : ("same" as const) };
       }
       if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
       if (l.kind === "thing" && otherRelative(l.signed, l.voiced)) return { ...l, settled: true };

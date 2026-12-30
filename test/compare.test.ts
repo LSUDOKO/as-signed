@@ -175,6 +175,11 @@ describe("speech into signing", () => {
     const r = await go(["Bring two copies."], ["The meeting is in room four."], [said({ spoken: "Bring two copies.", signed_lines: [], signed: "", kind: "missing" })], ["differs"]);
     expect(r).toMatchObject({ lines: [{ kind: "missing", signed: "", voiced: "Bring two copies.", signedId: "" }] });
   });
+  it("settles a line the model calls missing while it quotes the signs that carry it", async () => {
+    const both = "If you can't come, please send me an email, and bring two copies.";
+    const r = await go(["If you can't come, send me an email."], [both], [said({ spoken: "If you can't come, send me an email.", signed: both, kind: "missing" })]);
+    expect(r).toMatchObject({ lines: [{ kind: "same" }] });
+  });
   it("stays silent about a greeting or a detail nobody would act on, but does not call it a match", async () => {
     const r = await go(["Thanks for joining us today."], ["The meeting starts."], [said({ spoken: "Thanks for joining us today.", signed_lines: [], signed: "", kind: "missing" })], ["differs"]);
     expect(r).toMatchObject({ lines: [{ kind: "same", quiet: true }] });
