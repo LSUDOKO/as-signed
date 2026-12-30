@@ -71,6 +71,35 @@ test("live: a day that was said and not signed fills the screen and reaches the 
   expect((await calls(page))[1]![1]).toBe("Thursday");
 });
 
+test("live: a linked watch gets the word, and loses it when it was seen", async ({ page }) => {
+  await stub(page, missed);
+  const sent: unknown[] = [];
+  await page.route("**/api/watch/*", (r) => {
+    if (r.request().url().endsWith("/WRONG7")) return r.fulfill({ status: 404, json: { error: "No watch shows this code." } });
+    sent.push(r.request().postDataJSON().word);
+    return r.fulfill({ json: { listening: true } });
+  });
+  await page.goto("/check?live");
+  await page.getByText("Show alerts on a watch too").click();
+  const code = page.getByLabel("The code on your watch");
+  await code.fill("wrong7");
+  await page.getByRole("button", { name: "Link the watch" }).click();
+  await expect(page.getByText("No watch shows this code.")).toBeVisible();
+  await code.fill("k7m 3qx");
+  await page.getByRole("button", { name: "Link the watch" }).click();
+  await expect(page.getByText("Your watch is linked.")).toBeVisible();
+  await clean(page);
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByRole("heading", { name: "Keep your eyes on your interpreter" })).toBeVisible();
+  await page.waitForTimeout(3500);
+  await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s1", text: "The team meeting will be at 10:00.", status: "final" }] });
+  await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The team meeting moves to Thursday at ten." });
+  await expect(page.locator(".live .big")).toHaveText("Thursday", { timeout: 20_000 });
+  await page.getByRole("button", { name: "I saw it" }).click();
+  await expect.poll(() => sent.map((w) => (w as { title: string } | null)?.title ?? null)).toEqual([null, null, "Thursday", null]);
+});
+
 test("the card to show the room opens without the keyboard", async ({ page }) => {
   await page.goto("/check?sample=meeting");
   await page.getByRole("button", { name: "Ask again" }).first().click();

@@ -4,8 +4,10 @@ import type { Chat, Seg } from "../shared/types";
 import { funded } from "./credit";
 import { LIMITS, type Meterable } from "./limits";
 import { api, ApiError, job, type Job } from "./signspeak";
+import { newCode } from "./watch";
 
 export { Call, Meter } from "./limits";
+export { Watch } from "./watch";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 /** Three minutes, and a little room for a live session that ends a moment late. */
@@ -172,6 +174,30 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       await call.hangup();
       return new Response(null, { status: 204 });
     }
+  }
+
+  // A watch asks for a code and shows it. The live page sends its alerts to that code, and only the watch can read them.
+  const watch = (code: string) => env.WATCH.get(env.WATCH.idFromName(code));
+  if (at === "POST /api/watch") {
+    await take("watch");
+    const secret = crypto.randomUUID();
+    for (;;) {
+      const code = newCode();
+      if (await watch(code).open(secret)) return Response.json({ code, key: secret }, { status: 201 });
+    }
+  }
+  const code = url.pathname.match(/^\/api\/watch\/([A-Z0-9]{6})$/)?.[1];
+  if (code && req.method === "GET") {
+    const news = await watch(code).listen(req.headers.get("x-watch-key") ?? "", Number(url.searchParams.get("after")) || 0);
+    if (!news) throw new Refused(404, "This code has ended.");
+    return Response.json(news, { headers: { "cache-control": "no-store" } });
+  }
+  if (code && req.method === "POST") {
+    await take("watch");
+    const { word } = await body() as { word?: Record<string, unknown> | null };
+    const heard = await watch(code).send(word ? { about: text(word.about, 200, "About"), title: text(word.title, 200, "Title"), text: text(word.text, 600, "Text") } : null);
+    if (heard === null) throw new Refused(404, "No watch shows this code. Check the letters, or open the watch app again.");
+    return Response.json({ listening: heard });
   }
   throw new Refused(404, "There is nothing here.");
 }

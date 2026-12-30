@@ -32,3 +32,6 @@ export type Compared =
 export type Way = "to-voice" | "to-asl";
 
 export type Chat = (system: string, user: string) => Promise<string>;
+
+/** What an alert says on a watch. */
+export type Word = { about: string; title: string; text: string };

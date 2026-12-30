@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+// The same key and the same rules as the phone app. See ../app/build.gradle.
+def keyFile = file("${System.properties['user.home']}/.config/as-signed/android/keystore.properties")
+def keys = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+
+android {
+    namespace 'app.assigned.watch'
+    compileSdk 36
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'app.assigned.watch'
+        minSdk 30
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'HOME', '"https://as-signed.adoranto737.workers.dev"'
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile file(keys.storeFile)
+            storePassword keys.storePassword
+            keyAlias keys.keyAlias
+            keyPassword keys.storePassword
+        }
+    }
+    buildTypes { release { signingConfig keyFile.exists() ? signingConfigs.release : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

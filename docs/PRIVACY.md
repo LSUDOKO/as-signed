@@ -16,6 +16,7 @@ A conversation through an interpreter can be about health, work or the law. So t
 | Counting visits for the daily limit | A hash of the day and your address | Until midnight UTC |
 | Errors | Our Cloudflare log: the error text, without your address or your words | 7 days at most |
 | An alert in the Android app | A notification on your phone, with the word and the sentence. Hidden on a locked screen if your phone hides private content. A paired watch may show it too | Until you press "I saw it" or end the session |
+| An alert on a linked watch, only if you typed its code on the live page | The word and its sentence go through our Worker to the watch app. Anyone who knows the code can send to the watch, and only the watch can read | In the memory of our Worker, never in storage, until you press "I saw it" or end the session. The code itself ends after 4 hours |
 
 There are no accounts, no cookies and no analytics. The Android app adds none: it opens the same site, and asks for the camera and microphone only when you start a live session or a recording.
 

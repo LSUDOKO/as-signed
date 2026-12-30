@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Way } from "../../shared/types";
 import { compareSides, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
 import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
+import { link, unlink, watchCode } from "../watch";
 import { Capture } from "./Capture";
 import { Interpret } from "./Interpret";
 import { Live, type Source } from "./Live";
@@ -95,6 +96,7 @@ export function Check() {
                 <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
                 {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
               </div>
+              <WatchLink />
               {way === "to-asl" && <p className="note">Made for Google Meet, Zoom or Teams open in a browser tab. Use Chrome or Edge on a computer, and turn on “Also share tab audio”.</p>}
             </div>
           </>
@@ -171,6 +173,33 @@ function Setup({ scene, setScene, agreed, setAgreed }: { scene: Scene; setScene:
       </label>
       <InAsl clip="consent" label="Watch this in ASL" />
     </>
+  );
+}
+
+/** The watch app shows a code. Typing it here sends the alerts to that watch as well. */
+function WatchLink() {
+  const [code, setCode] = useState("");
+  const [linked, setLinked] = useState(!!watchCode());
+  const [note, setNote] = useState("");
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setNote("Looking for the watch");
+    link(code).then(() => { setLinked(true); setNote(""); }, (e: Error) => setNote(e.message));
+  };
+  return (
+    <details className="more" open={linked || undefined}>
+      <summary>Show alerts on a watch too</summary>
+      {linked ? (
+        <div className="row"><p role="status">Your watch is linked.</p><button className="btn small" onClick={() => { unlink(); setLinked(false); }}>Unlink</button></div>
+      ) : (
+        <form className="row" onSubmit={submit}>
+          <label className="field"><span>The code on your watch</span><input type="text" value={code} onChange={(e) => setCode(e.target.value)} maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck={false} /></label>
+          <button className="btn">Link the watch</button>
+        </form>
+      )}
+      {note && <p role="status">{note}</p>}
+      <p className="note">For watches with Wear OS and the As Signed watch app. Each alert passes through our server, which keeps it in memory only until it is taken off your screen.</p>
+    </details>
   );
 }
 
