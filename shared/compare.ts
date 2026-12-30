@@ -185,14 +185,16 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
       if (way === "to-asl" && l.voiced) {
         // Our reading of signs slips on small words, so a number that was signed is settled here.
         const has = (text: string) => facts(l.signed).every((f) => facts(text).includes(f));
+        // A number or day that was signed nowhere is a fact, whatever the model called the difference.
+        if (!has(everything)) return { ...l, kind: "number" as const, settled: true };
         if (l.kind === "number" && has(l.voiced) && !otherPart(l.signed, l.voiced)) return { ...l, kind: "same" as const };
-        if (l.kind === "number" && has(everything)) return { ...l, unsure: true };
+        if (l.kind === "number") return { ...l, unsure: true };
         // ASL can show a condition on the face, with no word for "if". So a missing word proves nothing here.
         if (l.kind === "condition" && (keeps(l.voiced) || !conditional(l.signed))) return { ...l, kind: "same" as const };
-        if (l.kind === "same" && facts(l.signed).every((f) => facts(everything).includes(f))) return otherPart(l.signed, l.voiced) ? { ...l, kind: "number" as const, unsure: true } : l;
+        if (l.kind === "same") return otherPart(l.signed, l.voiced) ? { ...l, kind: "number" as const, unsure: true } : l;
         if (l.kind === "condition") return l;
         // "Expected" and "possible" are not opposites. A "not" on one side only may be.
-        if (l.kind === "opposite" && NOT.test(l.signed) === NOT.test(l.voiced)) return { ...l, kind: "same" as const };
+        if (l.kind === "opposite" && NOT.test(l.signed) === NOT.test(l.voiced)) return { ...l, kind: conditional(l.signed) && !keeps(l.voiced) ? ("condition" as const) : ("same" as const) };
       }
       if (l.kind === "thing" && nobody(l.signed) === nobody(l.voiced)) return { ...l, kind: "same" as const };
       if (l.kind === "thing" && otherRelative(l.signed, l.voiced)) return { ...l, settled: true };
@@ -204,7 +206,7 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
       if (l.kind === "same" && mine.length && l.voiced && mine.some((f) => !facts(everything).includes(f))) return { ...l, kind: "number" as const };
       return l;
     });
-    const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || l.kind === "thing" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED))));
+    const doubt = lines.filter((l) => !l.settled && (l.unsure || l.kind === "opposite" || l.kind === "condition" || l.kind === "thing" || (l.kind === "missing" && (l.voiced || l.id === SKIPPED || way === "to-asl"))));
     await Promise.all(groups(doubt).map(async (part) => {
       const items = part.map((l, i) => `${i + 1}. ${FROM}: ${l.signed}\n   ${TO}: ${l.voiced || everything || "(nothing)"}`).join("\n");
       // The model may answer an item in several parts, or skip one. Only a clear "same" takes a line down.
@@ -254,7 +256,7 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat, way: Way
     lines: r.lines.map((l): Line => {
       const turned = { ...l, signed: l.voiced, voiced: l.signed, signedKey: l.voicedKey, voicedKey: l.signedKey, signedId: l.voicedIds[0] ?? "", voicedIds: [l.signedId] };
       // Interpreters may rename, merge and drop. Only what someone would act on is worth a second look.
-      if (l.kind === "same" || (l.kind !== "thing" && weighty(l.signed))) return turned;
+      if (l.kind === "same" || l.kind === "opposite" || (l.kind !== "thing" && weighty(l.signed))) return turned;
       return { ...turned, kind: "same", quiet: true };
     }),
   };

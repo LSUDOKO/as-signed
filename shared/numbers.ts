@@ -44,6 +44,10 @@ const spoken = (text: string) =>
       const whole = /^\d+$/.test(n) ? Number(n) : ONES.indexOf(n);
       return whole < 0 ? all : `${whole}.5`;
     })
+    .replace(/\b([\w-]+) dollars? and ([a-z-]+(?: [a-z]+)?|\d+) cents?\b/g, (all, whole: string, part: string) => {
+      const [d, c] = [facts(whole), facts(part)];
+      return d.length === 1 && c.length === 1 ? `${d[0]}.${c[0]!.padStart(2, "0")}` : all;
+    })
     .replace(/\bhalf an?\b/g, "0.5")
     .replace(/\ba fortnight\b/g, "2 weeks")
     .replace(/\b(a dozen|noon|midnight|midday)\b/g, "12");
