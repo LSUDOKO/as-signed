@@ -2,7 +2,7 @@ import type { Line } from "../../shared/types";
 
 /** Seconds since recording began. Only an automatic alert has two machine readings. */
 export type Moment = { start: number; end: number; at: number } & (
-  | { kind: "alert" | "question" | "resolved"; line: Line }
+  | { kind: "alert" | "question" | "resolved"; line: Line; reply?: string }
   | { kind: "bookmark" | "gap"; line?: never }
 );
 
@@ -24,9 +24,16 @@ export function momentTitle(m: Moment) {
 
 
 /** Keep a signer's decision independent of any second machine reading. */
-export function toggleQuestion(moments: Moment[], target: Moment): Moment[] {
+export function toggleQuestion(moments: Moment[], target: Moment, reply?: string): Moment[] {
   return moments.map(m => {
-    if (m !== target || (m.kind !== "question" && m.kind !== "resolved")) return m;
-    return { ...m, kind: m.kind === "question" ? "resolved" : "question" };
+    if (m !== target || !m.line) return m;
+    if (m.kind === "question") return { ...m, kind: "resolved", reply: reply?.trim() || undefined };
+    // A held alert can become a question. Reopening forgets any old reply.
+    const { reply: _old, ...rest } = m;
+    return { ...rest, kind: "question" };
   });
 }
+
+
+export const confirmedReplies = (moments: Moment[]) =>
+  moments.flatMap(m => m.kind === "resolved" && m.reply ? [m.reply] : []);

@@ -1,3 +1,4 @@
+import { replyText, saveText } from "./save";
 import { PrivateCards } from "./PrivateCards";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { joined } from "../../shared/compare";
@@ -8,7 +9,7 @@ import { BLANK, Icon, InAsl } from "../ui";
 import { askFor, decisionLabel, questions, replaceQuote, replayWindow, reviewKey, type Decision } from "./review";
 import { Replay } from "./Replay";
 import { CheckLine, Pair, RoomCard } from "./Lines";
-import { bookmark, clock, toggleQuestion, type Moment } from "./moments";
+import { confirmedReplies, bookmark, clock, toggleQuestion, type Moment } from "./moments";
 import { Recap } from "./Recap";
 
 function record(session: Session, lines: Line[], decisions: Map<string, Decision>, selected: Set<string>): string {
@@ -116,19 +117,14 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
       : [...source, { id: "fix-" + crypto.randomUUID(), start: at, end: at, text }].sort((x, y) => x.start - y.start);
     return side === "signed" ? again(updated, voiced) : again(signed, updated);
   };
-  const replies = checks.flatMap(l => {
+  const replies = confirmedReplies(marks).concat(checks.flatMap(l => {
     const choice = decisions.get(reviewKey(l));
     return typeof choice === "object" ? [choice.reply] : [];
-  });
+  }));
   const save = (what: "questions" | "replies" | "record") => {
-    const text = what === "replies" ? ["Typed replies I confirmed", ...replies].join("\n\n")
+    const text = what === "replies" ? replyText(replies)
       : what === "questions" ? questions([...openLive, ...pending], session.way) : record(session, lines, decisions, selected);
-    if (phone) return phone.share(text);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    a.download = `as-signed-${what}.txt`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveText(what, text);
   };
   const lane = (segs: Seg[], who: string, cls: string) => (
     <div className={cls} role="group" aria-label={who}>
@@ -168,7 +164,7 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
             }}><Icon name="bookmark" /> Mark this moment</button>
             <span className="note" role="status">{lastMark ? `Last marked at ${clock(lastMark.at)}` : "Save a moment for replay, even without an alert."}</span>
           </div>
-          <Recap onResolve={question => setMarks(all => toggleQuestion(all, question))} moments={marks} file={session.video} way={session.way} practice={session.practice} beforeReplay={() => video.current?.pause()} />
+          <Recap onResolve={(question, reply) => setMarks(all => toggleQuestion(all, question, reply))} moments={marks} file={session.video} way={session.way} practice={session.practice} beforeReplay={() => video.current?.pause()} />
         </>}
         {!asl && <Points points={points} voiced={voiced} />}
         <InAsl clip={asl ? "missed" : "result"} label="How to read this, in ASL" />
