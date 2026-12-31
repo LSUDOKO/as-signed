@@ -282,7 +282,7 @@ export function Landing() {
               <tr><th scope="row">Short avatar clips where IRIS 5 changed or dropped a number or day</th><td>7 of 24</td><td>Each one would turn the screen yellow for no reason. So the screen shows what was said, never blames the interpreter, and leaves the decision to you.</td></tr>
             </tbody>
           </table>
-          <p className="note">No Deaf signer or working interpreter has tested this yet. <a href={`${REPO}/blob/main/docs/RESULTS.md`}>Every sentence and result</a></p>
+          <p className="note">One deaf person has used this for a day and liked it. No working interpreter has tested it, and no study has run yet. <a href={`${REPO}/blob/main/docs/RESULTS.md`}>Every sentence and result</a></p>
         </section>
         <section className="section end">
           <h2>Keep your eyes on the person signing to you.</h2>
