@@ -384,7 +384,7 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
             <Mark busy={phase !== "off" || preparing} width="110" />
             <h1 className="big long">{note}</h1>
             {preparing && <p role="status">Finishing the recording on this device…</p>}
-            {phase === "off" && recap.length > 0 && <Recap onResolve={uploading ? undefined : m => setRecap(all => toggleQuestion(all, m))} moments={recap} file={review} way={way} />}
+            {phase === "off" && recap.length > 0 && <Recap onResolve={uploading ? undefined : (m, reply) => setRecap(all => toggleQuestion(all, m, reply))} moments={recap} file={review} way={way} />}
             {uploadError && <p role="alert" className="bad">{uploadError}</p>}
             {uploading ? <p role="status">Sign-Speak is reading the recording. Your local replay is still available.</p> :
               review && <p className="lead">Upload to Sign-Speak for a fresh comparison, or discard the recording. Your questions, bookmarks and weak video markers carry over to a new comparison. Discarding cannot recall what was sent live.</p>}

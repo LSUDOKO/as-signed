@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookmark, momentTitle, noteGap, type Moment } from "../src/check/moments";
+import { confirmedReplies, toggleQuestion, bookmark, momentTitle, noteGap, type Moment } from "../src/check/moments";
 
 describe("private review timeline", () => {
   it("allows interpreter lag and never seeks before the recording", () => {
@@ -20,4 +20,21 @@ describe("private review timeline", () => {
       { kind: "gap", at: 30, start: 21, end: 39 },
     ]);
   });
+});
+
+it("keeps held alerts separate from confirmed replies and forgets a reopened answer", () => {
+  const alert: Moment = { ...bookmark(4), kind: "alert", line: {
+    id: "a", signedId: "s", signed: "Monday", voicedIds: ["v"], voiced: "Tuesday",
+    signedKey: "Monday", voicedKey: "Tuesday", kind: "number",
+  } };
+  const mark = bookmark(8);
+  const open = toggleQuestion([alert, mark], alert);
+  expect(open[0]?.kind).toBe("question");
+  expect(open[1]).toBe(mark);
+  const resolved = toggleQuestion(open, open[0]!, " Monday at noon ");
+  expect(confirmedReplies(resolved)).toEqual(["Monday at noon"]);
+  const again = toggleQuestion(resolved, resolved[0]!);
+  expect(confirmedReplies(again)).toEqual([]);
+  expect(JSON.stringify(again)).not.toContain("noon");
+  expect(confirmedReplies(toggleQuestion(again, again[0]!))).toEqual([]);
 });

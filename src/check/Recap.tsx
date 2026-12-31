@@ -1,15 +1,16 @@
+import { replyText, saveText } from "./save";
 import { useEffect, useState } from "react";
 import type { Way } from "../../shared/types";
 import { Icon } from "../ui";
-import { askFor } from "./review";
+import { askFor, questions as questionText } from "./review";
 import { Pair, RoomCard } from "./Lines";
 import { Replay } from "./Replay";
-import { momentTitle, type Moment } from "./moments";
+import { confirmedReplies, momentTitle, type Moment } from "./moments";
 
 /** Reuse the session's own alerts and video. No second recognition or comparison. */
-export function Recap({ moments, file, way, beforeReplay, practice, onResolve }: { onResolve?: (moment: Moment) => void; beforeReplay?: () => void; practice?: boolean; moments: Moment[]; file: Blob | string | null; way: Way }) {
+export function Recap({ moments, file, way, beforeReplay, practice, onResolve }: { onResolve?: (moment: Moment, reply?: string) => void; beforeReplay?: () => void; practice?: boolean; moments: Moment[]; file: Blob | string | null; way: Way }) {
   const [selected, select] = useState<Moment | null>(null);
-  const [question, setQuestion] = useState<string | null>(null);
+  const [question, setQuestion] = useState<Moment | null>(null);
   const [url, setUrl] = useState("");
   useEffect(() => {
     if (!file) return;
@@ -21,7 +22,8 @@ export function Recap({ moments, file, way, beforeReplay, practice, onResolve }:
   if (!moments.length) return null;
   const alertsOnly = moments.every((m) => m.kind === "alert");
   const inResult = typeof file === "string";
-  const questions = moments.filter(m => m.kind === "question");
+  const questions = moments.flatMap(m => m.kind === "question" ? [m.line] : []);
+  const replies = confirmedReplies(moments);
   const marksOnly = moments.every((m) => m.kind === "bookmark");
   return (
     <details className="more recap" open={inResult || moments.some(m => m.kind === "question" || m.kind === "resolved") || undefined}>
@@ -33,10 +35,12 @@ export function Recap({ moments, file, way, beforeReplay, practice, onResolve }:
           <li className="line" key={i}>
             <strong>{momentTitle(moment)}</strong>
             {moment.line && <Pair line={moment.line} way={way} />}
-            {moment.kind === "resolved" && onResolve && <div><button className="btn small" onClick={() => onResolve(moment)}>Reopen question</button></div>}
+            {moment.kind === "alert" && onResolve && <div><button className="btn small" onClick={() => onResolve(moment)}>Keep as a question</button></div>}
+            {moment.kind === "resolved" && moment.reply && <p><strong>Reply I confirmed</strong><br />{moment.reply}</p>}
+            {moment.kind === "resolved" && onResolve && <div><button className="btn small" onClick={() => onResolve(moment)}>{moment.reply ? "Clear reply and reopen question" : "Reopen question"}</button></div>}
             {moment.kind === "question" && <div className="row"><button className="btn small" onClick={() => {
               beforeReplay?.();
-              setQuestion(way === "to-asl" ? askFor(moment.line) : `Could we check what was voiced for “${moment.line.signed}”?`);
+              setQuestion(moment);
             }}>Show my question</button>
               {onResolve && <button className="btn small" onClick={() => onResolve(moment)}>We cleared it up</button>}
             </div>}
@@ -45,7 +49,16 @@ export function Recap({ moments, file, way, beforeReplay, practice, onResolve }:
           </li>
         ))}
       </ol>
-      {question && <RoomCard text={question} title="I’m not sure about this detail." onClose={() => setQuestion(null)} />}
+      {!inResult && !!(questions.length + replies.length) && <>
+        <div className="row">
+          {!!questions.length && <button className="btn" onClick={() => saveText("questions", questionText(questions, way))}>Save open questions only</button>}
+          {!!replies.length && <button className="btn" onClick={() => saveText("replies", replyText(replies))}>Save confirmed replies only</button>}
+        </div>
+        <p className="note">Saved words can be private. Discarding this recording also clears your review here, but leaves any files you saved.</p>
+      </>}
+      {question?.line && <RoomCard text={way === "to-asl" ? askFor(question.line) : `Could we check what was voiced for “${question.line.signed}”?`}
+        title="I’m not sure about this detail." onClose={() => setQuestion(null)}
+        onConfirm={onResolve && (reply => onResolve(question, reply))} />}
       {selected && <Replay {...selected} label={momentTitle(selected)} practice={practice} way={way} src={url} onClose={() => select(null)} />}
     </details>
   );
