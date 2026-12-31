@@ -66,7 +66,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | The signer decides whether to interrupt, revisit a moment or discard it. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 139 unit and 47 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 142 unit and 52 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -210,6 +210,7 @@ Without IRIS 5 there is no As Signed. Every reading of signs, every spoken word 
 - **A final phrase can lose a number that an earlier draft held.** We keep that draft, which removed a source of false alarms.
 - **Interpreters work seconds behind the speaker.** The usual wait is nine seconds after the final speech transcript. [A narrower weekday check](#when-can-the-alert-arrive-sooner) can start at five seconds if the signing has moved on.
 - **On a weak upload the browser shrinks the picture, and IRIS then reads things nobody signed.** We ask the browser to drop frames before it shrinks the hands, measure what is really sent every 1.5 seconds, and raise nothing until the picture is clear.
+- **The missing word can be signed while we are still checking.** We then read that sentence once more before interrupting anyone. The same holds for a voicing that arrives late. [Five browser tests](test/browser/reliability.pw.ts) cover this and a comparison that hangs or fails. All five failed on the build before.
 - **A confidence of 0.99 did not mean the reading was right.** So an alert shows what was said and what we read, and leaves the decision to the person who saw the signing.
 
 ## Architecture

@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
+import { orElse } from "../shared/sarvam";
 import type { Line } from "../shared/types";
-import { earlyDay, faint, LAG, locking, oncePerSentence, readAs, ready, since, weak } from "../src/check/live";
+import { arrivedLate, backoff, earlyDay, faint, LAG, locking, oncePerSentence, readAs, ready, since, weak } from "../src/check/live";
 
 it("shows a changed fact at once and gives a missing one time to arrive", () => {
   expect(ready("same", 0)).toBe("done");
@@ -74,4 +75,30 @@ it("checks a weekday early only after a final number and a distinct word from th
   expect(check(seg("Return at eight. Bring the receipt.", 14))).toBeUndefined();
   expect(check(seg("Return Monday at nine. Bring the receipt.", 14))).toBeUndefined();
   expect(check(seg("Return at nine.", 14), "Bring the receipt.")).toBeUndefined();
+});
+
+it("reads again only when the missing fact itself arrived during the check", () => {
+  const seg = (text: string) => ({ id: text, start: 0, end: 0, text });
+  const day = line("1", "a", "The team meeting moves to Thursday at 10:00.", "It will be at 10 a.m.");
+  const sent = [seg("It will be at 10 a.m.")];
+  expect(arrivedLate(day, sent, [...sent, seg("It is on Thursday.")])).toBe(true);
+  expect(arrivedLate(day, sent, [...sent, seg("Bring two copies.")])).toBe(false);
+  // It was already there when we asked, so the comparison has judged it.
+  expect(arrivedLate(day, [...sent, seg("Lunch is Thursday.")], [...sent, seg("Lunch is Thursday.")])).toBe(false);
+});
+
+it("asks a failing service less often, but never gives up", () => {
+  expect([1, 2, 3, 4, 5, 50].map(backoff)).toEqual([1, 2, 4, 8, 15, 15]);
+});
+
+it("stays with the spare model for the rest of a live comparison", async () => {
+  let tried = 0;
+  const down = async () => { tried++; throw new Error("busy"); };
+  const spare = async () => "spare";
+  const now = orElse(down, spare, true);
+  expect([await now("", ""), await now("", "")]).toEqual(["spare", "spare"]);
+  expect(tried).toBe(1);
+  const recorded = orElse(down, spare);
+  await recorded("", ""); await recorded("", "");
+  expect(tried).toBe(3);
 });

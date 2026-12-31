@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { joined } from "../../shared/compare";
-import type { Line, Seg, Way } from "../../shared/types";
+import type { Compared, Line, Seg, Way } from "../../shared/types";
 import { compareSides, toAsl } from "../api";
 import { phone, stayAwake } from "../phone";
 import { BLANK, Icon, Mark } from "../ui";
@@ -9,7 +9,7 @@ import { tell } from "../watch";
 import { mediaProblem } from "./Capture";
 import { Avatar } from "./Avatar";
 import { RoomCard, why } from "./Lines";
-import { earlyDay, faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
+import { arrivedLate, backoff, earlyDay, faint, LAG, LAG_ASL, oncePerSentence, PATIENCE, openLive, readAs, ready, SETTLE, since } from "./live";
 import { Points } from "./Result";
 import { Recap } from "./Recap";
 import { bookmark, clock, noteGap, toggleQuestion, type Moment } from "./moments";
@@ -137,7 +137,28 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
     };
     const waitForSigning = asl && pace === "extra" ? 12 : LAG_ASL;
     const triedEarly = new Set<string>();
+    /** Lines that were read a second time because something new arrived during the first check. Never a third time. */
+    const readAgain = new Set<string>();
+    let failures = 0;
     let retryAt = 0;
+    /** One comparison at a time. One that never answers must not silence every later alert. */
+    const check = async (signed: Seg[], voiced: Seg[]): Promise<Compared> => {
+      const one = new AbortController();
+      const give = () => one.abort();
+      const patience = setTimeout(give, PATIENCE * 1000);
+      controller.signal.addEventListener("abort", give);
+      checking = true;
+      const r = await compareSides(signed, voiced, way, one.signal, true);
+      checking = false;
+      clearTimeout(patience);
+      controller.signal.removeEventListener("abort", give);
+      if (gone) return r;
+      failures = r.ok ? 0 : failures + 1;
+      if (!r.ok) retryAt = Date.now() / 1000 + backoff(failures);
+      setTrouble(!r.ok);
+      return r;
+    };
+    const drafted = (at: number): Seg[] => draft.current ? [{ id: "draft", start: at, end: at, text: draft.current }] : [];
     const checkSpeech = async () => {
       const now = Date.now() / 1000;
       const key = (s: Seg) => s.id + s.text;
@@ -160,13 +181,9 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
       const nearby = since(all.current.signed, due);
       setUnseen(!nearby.length);
       if (!nearby.length) return;
-      checking = true;
-      const open: Seg[] = draft.current ? [{ id: "draft", start: now, end: now, text: draft.current }] : [];
-      const r = await compareSides([...nearby, ...open], due, way, controller.signal);
-      checking = false;
-      if (gone) return;
-      setTrouble(!r.ok);
-      if (!r.ok) { retryAt = Date.now() / 1000 + 1; return; }
+      const sent = [...nearby, ...drafted(now)];
+      const r = await check(sent, due);
+      if (gone || !r.ok) return;
       if (day) {
         // A late sign or a revised draft can resolve the question in flight.
         // Other findings still get the usual nine-second window.
@@ -177,10 +194,15 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
             alerts[0]!.voicedKey.toLowerCase() !== day ||
             earlyDay(s, next, all.current.signed, draft.current, now) !== day) return;
       }
-      due.forEach((s) => shown.current.add(key(s)));
+      // The missing word may have been signed while we asked. Read that sentence once more before interrupting anyone.
+      const seen = [...since(all.current.signed, due), ...drafted(now)];
+      const raised = oncePerSentence(r.lines);
+      const again = due.filter((s) => !readAgain.has(key(s)) && raised.some((l) => l.voicedIds.includes(s.id) && arrivedLate(l, sent, seen)));
+      again.forEach((s) => readAgain.add(key(s)));
+      due.forEach((s) => { if (!again.includes(s)) shown.current.add(key(s)); });
       // The connection can fail while the comparison runs. Then the signing was cut short before we knew it.
       if (weakUntil.current > Date.now() / 1000) return;
-      for (const l of oncePerSentence(r.lines)) raise(l, faint(l));
+      for (const l of raised) if (!again.some((s) => l.voicedIds.includes(s.id))) raise(l, faint(l));
     };
     let heard = -1;
     const checkSigning = async () => {
@@ -191,19 +213,18 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
       // Signing with no voice at all: the interpreter may be silent, or out of reach of the microphone.
       setUnheard(due && !all.current.voiced.length);
       if (weakUntil.current > now) return open.forEach((s) => shown.current.add(s.id));
-      if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
-      checking = true;
+      if (checking || now < retryAt || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       heard = all.current.voiced.length;
-      const r = await compareSides(open, all.current.voiced.slice(-12), way, controller.signal);
-      checking = false;
+      const r = await check(open, all.current.voiced.slice(-12));
       if (gone) return;
-      setTrouble(!r.ok);
       if (!r.ok) { heard = -1; return; }
       if (weakUntil.current > Date.now() / 1000) return open.forEach((s) => shown.current.add(s.id));
       for (const s of open) {
         const lines = r.lines.filter((l) => l.signedId === s.id);
         const next = lines.map((l) => ready(l.near ? "missing" : l.kind, now - s.end));
         if (next.includes("wait")) continue;
+        // Something was voiced while we asked. Hear it once before saying that a line was not voiced.
+        if (all.current.voiced.length > heard && !readAgain.has(s.id) && lines.some((l) => l.near || l.kind === "missing")) { readAgain.add(s.id); continue; }
         shown.current.add(s.id);
         const at = next.indexOf("show");
         if (at >= 0) raise(lines[at]!);

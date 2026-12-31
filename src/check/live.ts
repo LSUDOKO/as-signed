@@ -158,6 +158,21 @@ export function oncePerSentence(lines: Line[]): Line[] {
 }
 
 /**
+ * True when a fact this alert calls missing turned up in the signing while the comparison ran.
+ * That is a reason to read again, not proof: the same day may have been signed about something else.
+ */
+export function arrivedLate(line: Line, sent: Seg[], now: Seg[]): boolean {
+  const known = new Set(sent.flatMap((s) => facts(s.text)));
+  const fresh = new Set(now.flatMap((s) => facts(s.text)).filter((f) => !known.has(f)));
+  return facts(line.voicedKey || line.voiced).some((f) => fresh.has(f));
+}
+
+/** Seconds to wait for one live comparison. Later than this, the conversation has moved on. */
+export const PATIENCE = 20;
+/** Seconds until the next try after this many failures in a row. A server in trouble is not helped by one request a second. */
+export const backoff = (failures: number) => Math.min(15, 2 ** (failures - 1));
+
+/**
  * IRIS 5 reads "two copies" as "a copy" again and again. That is worth a quiet word, not a yellow screen.
  * Only this phrase, because we recorded it. "Two tablets" signed as "a tablet" must still fill the screen.
  */

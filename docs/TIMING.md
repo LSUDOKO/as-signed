@@ -29,3 +29,18 @@ We sent the two previous misses in the [development recheck](../eval/exchanges.r
 | conditions-47 | Free delivery on orders over $50 excludes a $50 order. “$50 or more” includes it. |
 
 These four targeted checks use known cases. The previous 48-pair and 32-pair results remain historical. This test cannot establish a new accuracy rate for unseen exchanges or sign recognition.
+
+## What if the answer is already out of date?
+
+A comparison takes a second or more, and the interpreter keeps signing. Reviewing the ordinary nine-second path turned up four ways it could go wrong. Each has a [browser test](../test/browser/reliability.pw.ts) that failed on the build of #48 and passes now.
+
+| What happens during the check | Before | Now |
+| --- | --- | --- |
+| The missing day is signed | The alert interrupted anyway | The sentence is read once more with the new signing. If the second reading still disagrees, the alert appears. There is never a third |
+| A late voicing arrives (you sign, an interpreter speaks) | "Not voiced" was raised | The same single second reading |
+| The comparison never answers | Every later alert was silently blocked, and nothing on the screen said so | Given up after 20 seconds, said on the screen and tried again |
+| The comparison keeps failing | One request every second. Nine in ten seconds in the test | Tried again after 1, 2, 4, 8 and then every 15 seconds |
+
+In a live session the server also gives the first language model six seconds before it turns to the spare, instead of forty.
+
+A second reading adds the time of one more comparison to that alert. It happens only when the very fact that looked missing turned up during the check. These tests simulate media, recognition and the comparison. They show what the page does with a late or lost answer. They do not show how often that happens in a real conversation.
