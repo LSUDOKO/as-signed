@@ -85,7 +85,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
-| **Impact for Deaf people** | A deaf classmate used it for a day in his own conversations and singled out the watch. The signer chooses what appears on the wrist and when to interrupt. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
+| **Impact for Deaf people** | Both testers valued wrist alerts. The second reported recovering missing information and noticing no incorrect alerts across two sessions. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
 | **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 142 unit and 53 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
@@ -105,13 +105,25 @@ Nothing to install, and nobody else in the call has to change anything. The page
 
 ## First user feedback
 
-**One day of everyday use.** On 31 December 2026, a deaf classmate of the developer tried As Signed in his own conversations. He said he could see himself using it every day. He reported no confusion or failures during the trial.
+### First tester · One day of everyday use
+
+On 31 December 2026, a deaf classmate of the developer tried As Signed in his own conversations. He said he could see himself using it every day. He reported no confusion or failures during the trial.
 
 **What stood out to him.** He liked getting alerts directly on his wrist and found the watch easy to carry around. Being able to manage an alert from his wrist helped him feel in control. He also liked the voice feature.
 
-**What the controls do.** On the [Wear OS app](android/watch), a tap acknowledges the alert on the watch. The live page keeps the detail available for review. On that page, the signer chooses which words appear in notifications or holds alerts for later. To speak a correction to the room, the signer can edit the card and choose **Say it out loud**.
+The developer knows this tester and paraphrased his feedback. We did not time his responses or count alerts during this trial.
 
-This is the developer’s paraphrase of one person’s informal trial. He knows the developer. We did not measure alert frequency, missed details or response times.
+### Second tester · Two sessions, about two hours in total
+
+A second tester used As Signed in the morning and again in the evening. In a follow-up by text, he said he **recovered missing information** and **noticed no incorrect alerts** across the two sessions.
+
+He found it especially helpful to receive alerts directly on his wrist. He also used the voice feature and found it useful. He liked the interface and said he planned to keep using As Signed over the next few days.
+
+He gave permission to share this summary anonymously. His account did not include the total number of alerts or missing details, so we cannot calculate a false-alert rate or a recovery rate.
+
+### What changed after the first trial
+
+**What the controls do.** On the [Wear OS app](android/watch), a tap acknowledges the alert on the watch. The live page keeps the detail available for review. On that page, the signer chooses which words appear in notifications or holds alerts for later. To speak a correction to the room, the signer can edit the card and choose **Say it out loud**.
 
 **How the feedback shaped the design.** The classmate valued getting a cue on his wrist. That raised a privacy question for us. In a waiting room, should the person next to you be able to read your appointment details? We [added a choice](https://github.com/LSUDOKO/as-signed/pull/49) to keep the buzz and hide the words. The signer can still review the full detail on the live page.
 
@@ -125,7 +137,7 @@ This is the developer’s paraphrase of one person’s informal trial. He knows 
 
 You can inspect these choices before granting camera access. Hiding words changes notification content only. Live recognition still processes the conversation.
 
-**What we know so far.** One person’s good day is encouraging. It cannot show how often an alert is right or helps in time. The [watch demonstration](#on-your-wrist) and [browser tests](test/browser/site.pw.ts) show how the feature works. The [planned pilot](docs/PILOT.md) asks whether a wrist cue helps people confirm the right detail before the conversation moves on.
+**What we know so far.** Both testers valued wrist alerts. We still need to measure how often a cue arrives in time to help. The [watch demonstration](#on-your-wrist) and [browser tests](test/browser/site.pw.ts) show how the feature works. The [planned pilot](docs/PILOT.md) asks whether a wrist cue helps people confirm the right detail before the conversation moves on.
 
 ## On your wrist
 
