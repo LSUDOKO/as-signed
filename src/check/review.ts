@@ -25,7 +25,7 @@ export function replayWindow(line: Line, signed: Seg[], voiced: Seg[]) {
   };
 }
 
-export const askFor = (l: Line) => `Could you sign that again, please? I’d like to check this part: “${l.voicedKey || l.voiced}”`;
+export const askFor = (l: Line) => `Could you sign that again, please? I’d like to check this part: “${l.kind === "same" ? l.voiced : l.voicedKey || l.voiced}”`;
 
 /** Only unresolved questions, with no unrelated transcript or identifying session details. */
 export function questions(lines: Line[], way: Way) {

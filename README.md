@@ -41,6 +41,8 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 **[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
 
+**Try a line the AI did not flag.** In the [meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting), mark the Thursday alert as seen. On the greeting, choose **Check this line too**. Replay the original, ask for a reply or correct a reading. **Save open questions only** now includes the greeting and leaves out the meeting day. Choosing a line makes no API request. It stays labeled as your question, even if neither recognition system reported a problem.
+
 **Check the day together.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting). Choose **Ask again** and **Type a reply here**. Try “Friday”, then **Show reply to signer**. Ask for a change to “Thursday at ten”. Only **I confirm this reply** accepts the typed answer. **Save confirmed replies only** leaves out the transcript. No account, camera or network request to a recognition service is needed.
 
 <table>
@@ -60,7 +62,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | It reports to the Deaf person, not to the agency, and in time to ask. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 130 unit and 38 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 130 unit and 40 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |

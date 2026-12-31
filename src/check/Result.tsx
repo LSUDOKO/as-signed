@@ -10,11 +10,11 @@ import { CheckLine, Pair, RoomCard } from "./Lines";
 import { bookmark, clock, toggleQuestion, type Moment } from "./moments";
 import { Recap } from "./Recap";
 
-function record(session: Session, lines: Line[], decisions: Map<string, Decision>): string {
+function record(session: Session, lines: Line[], decisions: Map<string, Decision>, selected: Set<string>): string {
   const head = [`As Signed record`, session.title, new Date().toLocaleString(), "", "These readings may include edits and can be wrong. Review decisions are mine, not an assessment of the interpreter.", ""];
   const body = lines.map((l) => {
     const decision = decisions.get(reviewKey(l));
-    const status = l.kind === "same" ? "No alert" : decision ? decisionLabel(decision, session.way) : "Still to check";
+    const status = decision ? decisionLabel(decision, session.way) : selected.has(reviewKey(l)) ? "My question" : l.kind === "same" ? "No alert" : "Still to check";
     return `${status}\nSigned: ${l.signed || "(nothing matched)"}\nSpoken: ${l.voiced || "(nothing matched)"}\n`;
   });
   return [...head, ...body].join("\n");
@@ -65,16 +65,19 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
   const [marks, setMarks] = useState<Moment[]>(initialMarks);
   const [now, setNow] = useState(0);
   const [card, setCard] = useState<Line | null>(null);
+  const [selected, setSelected] = useState(() => new Set<string>());
   const [decisions, setDecisions] = useState(() => new Map<string, Decision>());
   const [replay, setReplay] = useState<{ line: Line; start: number; end: number } | null>(null);
   const incomplete = !signed.length || !voiced.length;
   const lines = compared.ok && !incomplete ? compared.lines : [];
-  const checks = lines.filter((l) => l.kind !== "same");
+  const flagged = lines.filter(l => l.kind !== "same");
+  const ordered = [...flagged, ...lines.filter(l => l.kind === "same")];
+  const checks = ordered.filter(l => l.kind !== "same" || selected.has(reviewKey(l)));
   const pending = checks.filter((l) => !decisions.has(reviewKey(l)));
   const openLive = marks.flatMap(m => m.kind === "question" ? [m.line] : []);
   const lastMark = marks.findLast(m => m.kind === "bookmark");
   const total = Math.max(1, ...signed.map((s) => s.end), ...voiced.map((s) => s.end), video.current?.duration || 0);
-  const alerts = useMemo(() => new Set(checks.flatMap((l) => [...(l.signedIds ?? [l.signedId]), ...l.voicedIds])), [compared]);
+  const alerts = useMemo(() => new Set(flagged.flatMap((l) => [...(l.signedIds ?? [l.signedId]), ...l.voicedIds])), [compared]);
 
   useEffect(() => {
     heading.current?.focus();
@@ -96,6 +99,7 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
     const next = await compareSides(s, v, session.way);
     if (next.ok) {
       const keys = new Set(next.lines.map(reviewKey));
+      setSelected(old => new Set([...old].filter(k => keys.has(k))));
       setDecisions((old) => new Map([...old].filter(([k]) => keys.has(k))));
     }
     setCompared(next);
@@ -116,7 +120,7 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
   });
   const save = (what: "questions" | "replies" | "record") => {
     const text = what === "replies" ? ["Typed replies I confirmed", ...replies].join("\n\n")
-      : what === "questions" ? questions([...openLive, ...pending], session.way) : record(session, lines, decisions);
+      : what === "questions" ? questions([...openLive, ...pending], session.way) : record(session, lines, decisions, selected);
     if (phone) return phone.share(text);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
@@ -176,6 +180,7 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
           <p className="dim">
             {incomplete ? "We need both sides to compare. Check that the microphone picks up the speaker and the camera shows the signer’s hands and face." : !compared.ok ? "Both texts are below. We are not making any claim about them." : checks.length ? asl ? "You watched the signing, so you decide. We can be wrong about either side." : "Look at your own video, then decide. We can be wrong about either side." : lines.length ? asl ? "We found no number, day, “not” or condition missing from the signing. We can miss one, so read both sides below." : "That does not prove every word was right. Read both sides below." : "Try a brighter picture with your hands and face inside the frame."}
           </p>
+          {ordered.length > flagged.length && <p className="note">Did we miss something? Choose <strong>Check this line too</strong> below to replay it, correct our reading or ask the room.</p>}
           {!!openLive.length && <p>Also check your {openLive.length} saved live {openLive.length === 1 ? "question" : "questions"} by the video. These stay separate from this reading and are included in open questions.</p>}
           {!!checks.length && <p className="progress"><progress aria-label="Lines reviewed" max={checks.length} value={checks.length - pending.length} /> {checks.length - pending.length} of {checks.length} reviewed</p>}
         </div>
@@ -184,10 +189,24 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
           {(incomplete || !compared.ok) && [["Signed", signed], ["Voiced", voiced]].map(([who, segs]) => (
             <li key={who as string} className="line"><h2>{who as string}</h2><p>{(segs as Seg[]).map((s) => s.text).join(" ") || "Nothing"}</p></li>
           ))}
-          {checks.map((l) => {
+          {ordered.map((l) => {
             const key = reviewKey(l);
+            const manual = l.kind === "same";
+            if (manual && !selected.has(key)) return (
+              <li className="line same" key={l.id + key}>
+                <Pair line={l} way={session.way} />
+                <div><button className="btn small" onClick={() => setSelected(old => new Set(old).add(key))}>
+                  Check this line too
+                </button></div>
+              </li>
+            );
             const clip = replayWindow(l, signed, session.practice ? [] : voiced);
             return <CheckLine key={l.id + key} line={l} way={session.way}
+              remove={manual ? () => setSelected(old => {
+                const next = new Set(old);
+                next.delete(key);
+                return next;
+              }) : undefined}
               decision={decisions.get(key)} decide={(d) => setDecisions((old) => {
                 const next = new Map(old);
                 if (d) next.set(key, d);
@@ -200,7 +219,6 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
               }}
               onFix={(side, text) => void fix(l, side, text)} onCard={() => { video.current?.pause(); setCard(l); }} />;
           })}
-          {lines.filter((l) => l.kind === "same").map((l) => <li key={l.id + l.signed + l.voiced} className="line same"><Pair line={l} way={session.way} /></li>)}
         </ul>
         <div className="row">
           {!!(pending.length + openLive.length) && <button className="btn main" onClick={() => save("questions")} disabled={busy}><Icon name="save" /> Save open questions only</button>}
