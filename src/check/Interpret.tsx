@@ -13,7 +13,7 @@ const typed = (text: string): Side => ({
 export function Interpret({ sample, run }: { sample: Sample; run: (work: () => Promise<Session>, label: string) => void }) {
   const [words, setWords] = useState("");
   const done = (voiced: Side, compared: Session["compared"]): Session => ({
-    title: `${sample.title}, voiced by you`, video: `/samples/${sample.id}.mp4`, avatar: true, scene: sample.id, way: "to-voice", signed: sample.signed, voiced, compared,
+    title: `${sample.title}, voiced by you`, video: `/samples/${sample.id}.mp4`, avatar: true, practice: true, scene: sample.id, way: "to-voice", signed: sample.signed, voiced, compared,
   });
   const check = async (voiced: Side) => done(voiced, await compareSides(sample.signed.segments, voiced.segments));
   return (

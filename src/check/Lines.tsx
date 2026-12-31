@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Kind, Line, Way } from "../../shared/types";
 import { sendCorrection, speak, toAsl } from "../api";
+import { decisionLabel, type Decision } from "./review";
 import { BLANK, Icon, Join } from "../ui";
 
 const WHY: Record<Exclude<Kind, "same">, string> = {
@@ -47,12 +48,14 @@ type Props = {
   /** Someone in the room says we got one side wrong. */
   onFix: (side: "signed" | "voiced", text: string) => void;
   onCard: () => void;
+  decision?: Decision;
+  decide: (d?: Decision) => void;
 };
 
-export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard }: Props) {
-  const [state, setState] = useState<"open" | "fine" | "carded" | "signed" | "voiced">("open");
+export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision, decide }: Props) {
+  const [state, setState] = useState<"open" | "signed" | "voiced">("open");
   const [fix, setFix] = useState("");
-  const wrong = (side: "signed" | "voiced") => { setFix(line[side]); setState(side); };
+  const wrong = (side: "signed" | "voiced") => { setShare(false); setFix(line[side]); setState(side); };
   const asl = way === "to-asl";
   const [share, setShare] = useState(false);
   const [avatar, setAvatar] = useState<{ busy?: boolean; url?: string; error?: string }>({});
@@ -64,15 +67,15 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard }: Props) 
     toAsl(line.voiced).then((url) => setAvatar({ url }), (e: Error) => setAvatar({ error: e.message }));
   };
   return (
-    <li className="line check">
-      <h2><Icon name="alert" /> {why(line, way)}</h2>
+    <li className={decision ? "line reviewed" : "line check"}>
+      <h2><Icon name={decision ? "check" : "alert"} /> {decision ? decisionLabel(decision, way) : why(line, way)}</h2>
       <Pair line={line} way={way} />
       <div className="acts">
-        {state === "open" && <button className="btn main" onClick={() => { setState("carded"); onCard(); }}><Icon name="card" /> {asl ? "Ask again" : "I signed this. Correct it"}</button>}
+        {state === "open" && <button className="btn main" onClick={onCard}><Icon name="card" /> {asl ? "Ask again" : "I signed this. Correct it"}</button>}
         {line.voiced && !avatar.url && (
           <button className="btn" onClick={sign} disabled={avatar.busy}><Icon name="hands" /> {avatar.busy ? "Signing it, about 20 seconds" : asl ? "See it in ASL" : "See the voiced words in ASL"}</button>
         )}
-        {state === "open" && <button className="btn" onClick={() => setState("fine")}><Icon name="check" /> {asl ? "I saw it" : "The voicing is fine"}</button>}
+        {canPlay && <button className="btn" onClick={onPlay}><Icon name="play" /> Replay this moment</button>}
       </div>
       {avatar.error && <p className="bad" role="alert">{avatar.error}</p>}
       {avatar.url && (
@@ -82,13 +85,16 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard }: Props) 
         </div>
       )}
       <div className="decide" role="group" aria-label="You decide">
-        {state === "fine" && <p className="done" role="status"><Icon name="check" /> {asl ? "You saw this one." : "You said the voicing is fine."}</p>}
-        {state === "carded" && <p className="done" role="status"><Icon name="card" /> {asl ? "You asked for this again." : "You corrected this line."}</p>}
+        {state === "open" && <div className="acts">
+          {decision ? <button className="btn small" onClick={() => decide()}>Undo decision</button> : <>
+            <button className="btn small" onClick={() => decide("fine")}><Icon name="check" /> {asl ? "I saw it" : "The voicing is fine"}</button>
+            <button className="btn small" onClick={() => decide("clarified")}>We cleared it up</button>
+          </>}
+        </div>}
         {state !== "signed" && state !== "voiced" ? (
           <details className="more">
-            <summary>Watch it, or tell us we got it wrong</summary>
+            <summary>Fix our reading</summary>
             <div className="acts">
-              {canPlay && <button className="btn quiet" onClick={onPlay}><Icon name="play" /> Watch {asl ? "the signing" : "what I signed"}</button>}
               <button className="btn quiet" onClick={() => wrong("signed")}><Icon name="edit" /> You misread {asl ? "the signing" : "me"}</button>
               <button className="btn quiet" onClick={() => wrong("voiced")}><Icon name="edit" /> You misheard {asl ? "the speech" : "them"}</button>
             </div>
@@ -97,12 +103,12 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard }: Props) 
           <form className="field" onSubmit={(e) => {
             e.preventDefault();
             if (!fix.trim()) return;
-            if (share && state === "signed") void sendCorrection(line.signedId, fix.trim()).catch(() => {});
+            if (share && state === "signed" && line.signedId) void sendCorrection(line.signedId, fix.trim()).catch(() => {});
             onFix(state, fix.trim());
           }}>
             <label htmlFor={`fix-${line.id}`}>{state === "signed" ? (asl ? "What was signed?" : "What did you sign?") : (asl ? "What was said aloud?" : "What did the interpreter say? Ask them, or let them type it.")}</label>
             <textarea id={`fix-${line.id}`} ref={input} rows={2} maxLength={400} value={fix} onChange={(e) => setFix(e.target.value)} />
-            {state === "signed" && <label className="tick"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} /><span>Send this correction to Sign-Speak so it reads signing better. <span className="dim">Optional. They get your corrected sentence.</span></span></label>}
+            {state === "signed" && line.signedId && !line.signedId.startsWith("fix-") && (line.signedIds?.length ?? 1) === 1 && <label className="tick"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} /><span>Send this correction to Sign-Speak so it reads signing better. <span className="dim">Optional. They get your corrected sentence.</span></span></label>}
             <div className="acts"><button className="btn main">Check again</button><button type="button" className="btn quiet" onClick={() => setState("open")}>Cancel</button></div>
           </form>
         )}
@@ -116,20 +122,38 @@ export function RoomCard({ text, title = "A correction from the person who is si
   const ref = useRef<HTMLDialogElement>(null);
   const [words, setWords] = useState(text);
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const playing = useRef<HTMLAudioElement | null>(null);
+  const stop = () => {
+    const audio = playing.current;
+    if (audio) {
+      audio.pause();
+      URL.revokeObjectURL(audio.src);
+      playing.current = null;
+    }
+  };
   useEffect(() => {
     ref.current?.showModal();
     // The dialog would focus the text, and a phone would cover half of the card with its keyboard.
     ref.current?.querySelector("button")?.focus();
+    return stop;
   }, []);
   const say = async () => {
+    setBusy(true);
     setStatus("Getting the voice…");
     try {
-      const url = URL.createObjectURL(await speak(words));
+      const blob = await speak(words);
+      if (!ref.current?.open) return;
+      const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
+      playing.current = audio;
       audio.onplay = () => setStatus("Speaking now");
-      audio.onended = () => { setStatus("Said out loud"); URL.revokeObjectURL(url); };
+      audio.onended = () => { setStatus("Said out loud"); stop(); setBusy(false); };
+      audio.onerror = () => { stop(); setBusy(false); setStatus("The voice did not play."); };
       await audio.play();
     } catch (e) {
+      stop();
+      setBusy(false);
       setStatus(e instanceof Error ? e.message : "The voice did not play.");
     }
   };
@@ -137,9 +161,9 @@ export function RoomCard({ text, title = "A correction from the person who is si
     <dialog ref={ref} onClose={onClose} aria-label="Card to show the room">
       <div className="card">
         <p>{title}</p>
-        <textarea aria-label="The words on the card. You can change them." value={words} maxLength={600} onChange={(e) => setWords(e.target.value)} />
+        <textarea aria-label="The words on the card. You can change them." value={words} maxLength={600} readOnly={busy} onChange={(e) => { setWords(e.target.value); setStatus(""); }} />
         <div className="row">
-          <button className="btn main" onClick={say} disabled={!words.trim()}><Icon name="voice" /> Say it out loud</button>
+          <button className="btn main" onClick={say} disabled={busy || !words.trim()}><Icon name="voice" /> Say it out loud</button>
           <button className="btn" onClick={() => ref.current?.close()}>Close</button>
           <p role="status">{status}</p>
         </div>

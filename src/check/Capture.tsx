@@ -15,14 +15,24 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
   const view = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream>(null);
   const recorder = useRef<MediaRecorder>(null);
+  const active = useRef(false);
+  const [opening, setOpening] = useState(false);
   const [state, setState] = useState<"off" | "ready" | "rec">("off");
   const [left, setLeft] = useState(seconds);
   const [problem, setProblem] = useState("");
-  const release = () => stream.current?.getTracks().forEach((t) => t.stop());
+  const release = () => {
+    stream.current?.getTracks().forEach((t) => t.stop());
+    stream.current = null;
+    if (view.current) view.current.srcObject = null;
+  };
   // Leaving the page or taking back consent throws the recording away. Stopping the camera alone would still send it.
-  useEffect(() => () => {
-    if (recorder.current?.state === "recording") recorder.current.onstop = null;
-    release();
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      if (recorder.current) recorder.current.onstop = null;
+      release();
+    };
   }, []);
   useEffect(() => {
     if (state !== "rec") return;
@@ -30,34 +40,49 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
     const timer = setInterval(() => {
       const s = Math.ceil((end - Date.now()) / 1000);
       setLeft(s);
-      if (s <= 0) recorder.current?.stop();
+      if (s <= 0 && recorder.current?.state === "recording") recorder.current.stop();
     }, 250);
     return () => clearInterval(timer);
   }, [state]);
 
   const open = async () => {
     setProblem("");
+    setOpening(true);
     try {
       stream.current = await navigator.mediaDevices.getUserMedia({ video: video && { ...camera, facingMode: back ? "environment" : "user" }, audio: audio && { echoCancellation: true, noiseSuppression: true } });
+      if (!active.current) { release(); return false; }
       if (view.current) view.current.srcObject = stream.current;
       setState("ready");
       return true;
     } catch (e) {
+      release();
       setProblem(mediaProblem(e));
       return false;
-    }
+    } finally { setOpening(false); }
   };
   const start = async () => {
     if (state === "off" && !(await open())) return;
-    const mime = video ? type(["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]) : type(["audio/webm;codecs=opus", "audio/mp4"]);
-    const r = new MediaRecorder(stream.current!, { mimeType: mime, videoBitsPerSecond: 1_500_000 });
-    const parts: Blob[] = [];
-    r.ondataavailable = (e) => parts.push(e.data);
-    const began = Date.now();
-    r.onstop = async () => { release(); setState("off"); setLeft(seconds); onDone(await recording(parts, r.mimeType, Date.now() - began)); };
-    recorder.current = r;
-    r.start(1000);
-    setState("rec");
+    try {
+      const mime = video ? type(["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]) : type(["audio/webm;codecs=opus", "audio/mp4"]);
+      const r = new MediaRecorder(stream.current!, { mimeType: mime, videoBitsPerSecond: 1_500_000 });
+      const parts: Blob[] = [];
+      r.ondataavailable = (e) => parts.push(e.data);
+      const began = Date.now();
+      r.onstop = async () => {
+        release();
+        setState("off");
+        setLeft(seconds);
+        const file = await recording(parts, r.mimeType, Date.now() - began);
+        if (active.current) onDone(file);
+      };
+      recorder.current = r;
+      r.start(1000);
+      setState("rec");
+    } catch {
+      release();
+      setState("off");
+      setProblem("This browser could not record. Try another browser or use a file you already have.");
+    }
   };
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -72,9 +97,9 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
         {state === "rec" ? (
           <button className="btn warm" onClick={() => recorder.current?.stop()}>Stop and check{video ? "" : ` (${left} s left)`}</button>
         ) : video && state === "off" ? (
-          <button className="btn main" onClick={open}><Icon name="camera" /> Open the camera</button>
+          <button className="btn main" disabled={opening} onClick={open}><Icon name="camera" /> Open the camera</button>
         ) : (
-          <button className="btn main" onClick={start}><Icon name={video ? "camera" : "mic"} /> {label}</button>
+          <button className="btn main" disabled={opening} onClick={start}><Icon name={video ? "camera" : "mic"} /> {label}</button>
         )}
       </div>
     </div>

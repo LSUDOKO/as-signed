@@ -1,0 +1,26 @@
+# Can I check the detail before the meeting moves on?
+
+This is a proposed usability study. No participants have tried it yet. Its purpose is to learn whether the alerts help a Deaf participant act in time and what they cost in attention.
+
+## Before a session
+
+Invite Deaf ASL users and working interpreters as paid collaborators. Agree on compensation, language access and an accessible stop signal. Ask Deaf collaborators to review the questions and sample scenarios first. Use fictional workplace examples. People can skip any task or stop without losing compensation.
+
+Start with the saved [meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) and [interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). No camera is needed. Avoid personal information. Do not record participants by default. Get separate permission for any recording, provider processing, quotes or publication. For live tests, explain [retention and AI use](PRIVACY.md) in the participant’s preferred language, check provider terms and obtain everyone's agreement. Offer a saved-sample session to anyone who declines.
+
+## Tasks
+
+1. Ask the participant to find the meeting day and show how they would ask for clarification. Give no hints about controls. Ask what a quiet screen means.
+2. Ask which interview claim they would want to check. Can they replay the signing, prepare their own correction, change their mind and save just the remaining question?
+3. Ask them to check the [landlord sample](https://as-signed.adoranto737.workers.dev/check?sample=home) where recognition got the number wrong. Who do they think caused the discrepancy? Can they correct the software?
+4. For an approved live trial, use two comparable sets of short fictional meetings. Use alerts for one set and the usual interpreter alone for the other. Alternate order across participants and vary the dates. Each set should include a changed deadline, faithful paraphrase, delayed but correct signing and a correction by the speaker. Tell participants some differences are scripted. Allow the same amount of time before changing topics in both sets.
+
+## Record outcomes without a transcript
+
+| Condition | Task | Detail confirmed before topic changed? | Seconds to confirmation | Unwanted interruption? | Comparison unavailable? | Needed help? |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |
+
+Ask what drew their eyes away from the interpreter, which alerts they would turn off and what they would change first. Ask the interpreter separately whether the repair prompt helped. Never rate an interpreter.
+
+Report counts with denominators, unavailable readings, sample size, task order and limitations. Separate usability observations from recognition accuracy. Share proposed findings with collaborators before publication. Withhold identifying details and unapproved quotes. Prioritize cases where someone trusted a wrong number, misunderstood silence or could not stop capture.

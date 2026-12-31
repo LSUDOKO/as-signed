@@ -9,6 +9,8 @@ export type Line = {
   id: string;
   /** Segment on the signed side this statement comes from. */
   signedId: string;
+  /** An interpreter may take several segments to sign one spoken sentence. */
+  signedIds?: string[];
   signed: string;
   /** Segments on the voiced side that carry it. Empty when it was not voiced. */
   voicedIds: string[];

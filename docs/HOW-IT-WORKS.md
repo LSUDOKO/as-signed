@@ -4,9 +4,10 @@
 
 1. The browser records camera and microphone together, or takes a file. Browsers write WebM without its length and Sign-Speak refuses such a file, so [`src/check/webm.ts`](../src/check/webm.ts) writes the length into the header.
 2. The Worker uploads it once to `POST /files` and starts two jobs with the same `file_id`: `POST /sign/translations` with IRIS 5 and `POST /audio/transcriptions`. Both return timed segments that count from the start of the same file.
-3. The page asks the Worker until both jobs are done. The Worker then deletes the upload. If the page is closed first, a timer deletes it after 15 minutes.
+3. The page asks the Worker until both jobs are done. The Worker requests deletion once both jobs finish. It also schedules a backup deletion as soon as the upload has an ID. The alarm runs after 15 minutes and can retry a failed deletion.
 4. The two lists of sentences go to the comparison.
-5. The result shows the lines to check first. Pressing one plays that part of the signer's own video.
+5. The result shows the lines to check first. **Replay this moment** uses the earliest start and latest end across the matched segments with 0.6 seconds of padding. Slow motion plays at 65% speed. In practice mode only the signing carries timing for the displayed video.
+6. The signer can accept or clarify a line and undo that decision. A recheck keeps decisions only for matching words, highlights, segment IDs and alert types. A full export includes the decisions. The questions-only export leaves out closed lines.
 
 ## The comparison
 
@@ -47,7 +48,7 @@ Speech-to-text cuts where the speaker breathes. For speech into signing the piec
 6. On a weak connection the browser quietly shrinks the picture, and IRIS 5 then reads things nobody signed. The page asks the browser to drop frames before it shrinks the hands, and checks the size and speed of what it really sends every 1.5 seconds. When the picture is too weak it says so, buzzes once, and raises nothing until it has been clear for 9 seconds.
 7. An alert shows what was said and also what we read in the signing. One spoken sentence gives one alert, and two facts lost in it are shown together. A sentence that was already running in the first 3 seconds is not judged, because its signing may have been cut off. "Two copies" read as "a copy" is a slip we recorded again and again, so it gets one quiet line instead of a yellow screen. "What did I miss?" lists the last sentences that were said.
 8. In a call, the page can move into a small window that stays on top (Document Picture-in-Picture). "Ask again" copies a polite question for the call chat. In a room it opens a card.
-9. When the session ends, the recording is read again on the recorded path, which is slower and more careful.
+9. Ending the session releases capture and stops comparisons. **Review live alerts on this device** uses the local recording and the alerts already received. Replay estimates the time from the arrival of recognition events and includes extra context for lag. It cannot recover an unreported alert. Choose **Discard recording** or **Upload for review** to request a second reading.
 10. The Durable Object ends the call after 3 minutes, even if the page was closed or lost its connection.
 
 ## The Android app

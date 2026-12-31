@@ -10,6 +10,8 @@ export type Session = {
   scene: string;
   /** Which side the interpreter was working towards. */
   way: Way;
+  /** Practice uses a separate voice track, unrelated to the timestamps in the avatar clip. */
+  practice?: boolean;
   signed: Side;
   voiced: Side;
   compared: Compared;
@@ -42,6 +44,7 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const getSample = async (id: string): Promise<Sample> => (await call(`/samples/${id}.json`)).json();
 /** A failed comparison must not lose a finished reading, so it comes back as an answer and both sides are still shown. */
 export const compareSides = (signed: Seg[], voiced: Seg[], way: Way = "to-voice"): Promise<Compared> =>
+  !signed.length || !voiced.length ? Promise.resolve({ ok: false, reason: "We need both signing and speech to compare." }) :
   post("/api/compare", { signed, voiced, way }).then((r) => r.json() as Promise<Compared>).catch((e: Error) => ({ ok: false, reason: e.message }));
 
 /** Upload one recording and wait until the wanted sides have been read. */

@@ -4,14 +4,15 @@ A conversation through an interpreter can be about health, work or the law. So t
 
 | What | Where it goes | How long |
 | --- | --- | --- |
-| Your recording | From your browser through our Worker to Sign-Speak, to be read | We delete the upload when both sides have been read. If you close the page before that, our Worker deletes it after 15 minutes |
+| Your recording | From your browser through our Worker to Sign-Speak, to be read | We request deletion when both sides have been read. A backup alarm is scheduled for 15 minutes after upload, with retries on failure |
 | The text read from it | Sign-Speak keeps the result of each job | 30 days, by their rules |
 | Anything sent to Sign-Speak | Their [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve their AI | By their rules |
 | The two texts, to compare them | Sarvam, or Cloudflare Workers AI if Sarvam is busy | By their own rules |
 | A line you want signed by the avatar or said out loud | Sign-Speak, when you press the button | By their rules |
-| Live video and sound, from the camera or the one call tab you choose. A whole screen or window is refused | From your browser to Sign-Speak | Not stored by us. The recording for the review stays in your browser until you end the session, then follows the first row |
-| Key points | Your device, in the browser's storage | Until you remove them. The text is sent for comparison when you check a conversation |
-| A saved record | A text file on your device | You decide |
+| Live video and sound from the camera or the one call tab you choose. A whole screen or window is refused | From your browser to Sign-Speak | Your browser also makes a local recording. After the session ends, choose **Discard recording** or **Upload for review**. Only an upload follows the first row. Discarding cannot recall what was sent live |
+| Key points | Your device, in the browser's storage | Until you remove them. Only if you select **Include my saved key points** for this conversation does Sarvam or Cloudflare get them to check against what was voiced. Samples never use saved points |
+| Replay and review decisions | Memory on this device, including a local copy of live alerts until you leave the review | Cleared when you leave. Opening a replay makes no new recognition request |
+| A saved record or open questions | A text file or the Android share sheet. Open questions can still contain sensitive words | You decide |
 | A correction for Sign-Speak | Sign-Speak, only if you tick the box | By their rules |
 | Counting visits for the daily limit | A hash of the day and your address | Until midnight UTC |
 | Errors | Our Cloudflare log: the error text, without your address or your words | 7 days at most |
@@ -26,7 +27,7 @@ Nothing goes to Sign-Speak until you accept its [End User License Agreement](htt
 
 Sign-Speak does not allow its service for emergencies, a diagnosis, loan decisions, or talking with the police, so As Signed is not for those either.
 
-Recording and live mode do not open until you say that everyone in the room agreed, the interpreter too. In many places the law asks for this. It is also fair: this tool is for understanding each other, not for catching someone out.
+Before each conversation, confirm that everyone agreed to be recorded, including the interpreter. You can withdraw this permission before sending a recording by unchecking the box. In a live session, **End session** stops the camera and microphone or tab share. Stopping the share from the browser also ends the session. Neither action uploads the recording for a second reading.
 
 ## Samples
 

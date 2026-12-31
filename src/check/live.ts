@@ -13,27 +13,33 @@ export type LiveEvent =
   | { type: "end"; reason: string };
 
 /** Open one live session. The server keeps the credential; this page only sends and receives SDP. */
-export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent) => void): Promise<() => void> {
+export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent) => void, signal: AbortSignal): Promise<void> {
   await terms();
+  if (signal.aborted) return;
   const post = async (path: string, body?: string) => {
     const res = await fetch(path, { method: "POST", body }).catch(() => { throw new Error("The connection was lost. Check your internet, then start again."); });
     if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Live mode did not start.");
     return res;
   };
   const { call, iceServers } = (await (await post(`/api/live?way=${way}`)).json()) as { call: string; iceServers: RTCIceServer[] };
-  const pc = new RTCPeerConnection({ iceServers });
+  // A user can close the screen while the server is still opening their call.
+  const endCall = () => void fetch(`/api/live/${call}`, { method: "DELETE", keepalive: true }).catch(() => {});
+  if (signal.aborted) return endCall();
+  let pc: RTCPeerConnection;
+  try { pc = new RTCPeerConnection({ iceServers }); }
+  catch (e) { endCall(); throw e; }
   let open = true;
-  const close = (reason = "closed") => {
+  const close = (reason?: string) => {
     if (!open) return;
     open = false;
     clearInterval(watch);
     pc.close();
-    removeEventListener("pagehide", leave);
-    void fetch(`/api/live/${call}`, { method: "DELETE", keepalive: true });
-    on({ type: "end", reason });
+    signal.removeEventListener("abort", leave);
+    endCall();
+    if (reason) on({ type: "end", reason });
   };
   const leave = () => close();
-  addEventListener("pagehide", leave);
+  signal.addEventListener("abort", leave);
   const source = stream.getVideoTracks()[0]?.getSettings().height ?? 0;
   const watch = setInterval(async () => {
     for (const [, s] of (await pc.getStats()) as unknown as Map<string, Sent>) if (s.type === "outbound-rtp" && s.kind === "video" && weak(s, source)) on({ type: "weak" });
@@ -70,7 +76,7 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
       const segs = (e.segments?.length ? e.segments : [{ id: e.item_id, text: e.text }]) as Seg[];
       // The two sides count time from different moments, so live lines are ordered by arrival.
       on({ type: "final", side, segs: segs.filter((s) => s.text?.trim()).map((s) => ({ id: s.id, text: s.text, start: at, end: at })) });
-    } else if (e.type === "session.ended") close(e.reason);
+    } else if (e.type === "session.ended") close(e.reason || "ended");
     else if (e.type === "error" && e.error?.fatal) close(e.error.code ?? "error");
   };
   pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") close("network"); };
@@ -82,13 +88,13 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
       pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && done();
       setTimeout(done, 4000);
     });
+    if (!open) return;
     const answer = await post(`/api/live/${call}`, pc.localDescription!.sdp);
     await pc.setRemoteDescription({ type: "answer", sdp: await answer.text() });
   } catch (e) {
-    close("failed");
+    close();
     throw e;
   }
-  return () => close();
 }
 
 export type Sent = { type: string; kind?: string; frameHeight?: number; framesPerSecond?: number; qualityLimitationReason?: string };

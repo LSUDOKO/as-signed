@@ -144,10 +144,19 @@ function Try() {
   const [said, setSaid] = useState<string[]>([]);
   const [result, setResult] = useState<Compared | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { void getSample("meeting").then((s) => { setSample(s); setSaid(s.voicing); }, () => {}); }, []);
-  if (!sample) return null;
+  useEffect(() => { void getSample("meeting").then((s) => { setSample(s); setSaid(s.voicing); }, () => setLoadFailed(true)); }, []);
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    if (sample && location.hash === "#try") document.getElementById("try")?.scrollIntoView({ behavior: "instant" });
+  }, [sample]);
+  if (!sample) return <section id="try" className="section" role="status">
+    {loadFailed ? <>The sample did not load. <a href="/check">Try another sample</a></> : "Loading the meeting…"}
+  </section>;
+  const empty = !said.some((t) => t.trim());
   const check = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy || empty) return;
+    setResult(null);
     setBusy(true);
     setResult(await compareSides(sample.signed.segments, said.filter((t) => t.trim()).map((text, i) => ({ id: `s${i}`, start: i, end: i + 1, text })), "to-asl"));
     setBusy(false);
@@ -158,20 +167,21 @@ function Try() {
       <h2>Change a word. See if we notice.</h2>
       <p className="lead">The signing below is fixed: IRIS 5 read it from the clip above. Change what the speaker says, in any words you like. Rephrasing should stay quiet. A new day, number, “not” or “if” should not.</p>
       <form className="try glass" onSubmit={check}>
-        <fieldset>
+        <fieldset disabled={busy}>
           <legend>Said aloud</legend>
-          {said.map((t, i) => <input key={i} type="text" aria-label={`Spoken line ${i + 1}`} maxLength={200} value={t} onChange={(e) => setSaid(said.map((x, j) => (j === i ? e.target.value : x)))} />)}
+          {said.map((t, i) => <input key={i} type="text" aria-label={`Spoken line ${i + 1}`} maxLength={200} value={t} onChange={(e) => { setResult(null); setSaid(said.map((x, j) => (j === i ? e.target.value : x))); }} />)}
         </fieldset>
         <div>
           <h3>Signed to you</h3>
           {sample.signed.segments.map((s) => <p key={s.id}>{s.text}</p>)}
         </div>
         <div className="row">
-          <button className="btn main" disabled={busy}>{busy ? "Comparing by meaning" : "Check it"}</button>
-          <button type="button" className="btn" onClick={() => { setSaid(["Good morning, thank you all for being here.", "Our team meeting starts at ten.", "Email me if you can't make it.", "Please bring the report, two copies."]); setResult(null); }}>Use a faithful version</button>
+          <button className="btn main" disabled={busy || empty}>{busy ? "Comparing by meaning" : "Check it"}</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => { setSaid(["Good morning, thank you all for being here.", "Our team meeting starts at ten.", "Email me if you can't make it.", "Please bring the report, two copies."]); setResult(null); }}>Use a faithful version</button>
         </div>
       </form>
       <div role="status" className="lines">
+        {empty && <p>Type at least one spoken line to compare.</p>}
         {result && !result.ok && <p className="bad">We could not compare the two sides just now. Please try again.</p>}
         {result?.ok && !raised.length && <p className="calm"><Icon name="check" /> Your screen stays quiet. We found no day, number, “not” or condition missing.</p>}
         {raised.map((l) => <div key={l.id} className="line check"><h3>{why(l, "to-asl")}</h3><Pair line={l} way="to-asl" /></div>)}
@@ -211,6 +221,7 @@ export function Landing() {
         <a href="#places">Where it helps</a>
         <a href="#calls">Calls and phone</a>
         <a href="#results">Results</a>
+        <a href="https://youtu.be/1sA2-nELf7k">Watch the demo (2:55)</a>
         <a href={REPO}>GitHub</a>
         <a className="btn main small" href="/check">Open the app</a>
       </Bar>
@@ -249,7 +260,7 @@ export function Landing() {
             <h2>In the room, use your phone</h2>
             <p>Stand it so that it sees the interpreter. The Android app keeps the screen on, buzzes on the table, and sends the word to your notifications, so a paired watch can show it too. You can also share a video to it from another app.</p>
             <a className="btn main" href={APK}><Icon name="save" /> Get the Android app</a>
-            <p className="note">On an iPhone, open this site in Safari. There is also a <a href="https://github.com/LSUDOKO/as-signed#on-your-wrist-step-by-step">watch app</a>, tested in an emulator. On a real phone the app goes live, but an alert on a real phone or watch is not tested yet. The picture is an illustration.</p>
+            <p className="note">On an iPhone, open this site in Safari. There is also a <a href="https://github.com/LSUDOKO/as-signed#on-your-wrist">watch app</a>, tested in an emulator. On a real phone the app goes live, but an alert on a real phone or watch is not tested yet. The picture is an illustration.</p>
           </div>
         </section>
         <section className="section" id="why">
