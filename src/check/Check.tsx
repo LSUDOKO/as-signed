@@ -230,7 +230,7 @@ function Setup({ scene, setScene, agreed, setAgreed, points, includePoints, setI
         <select value={scene} onChange={(e) => setScene(e.target.value as Scene)}>{Object.entries(SCENES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}</select>
       </label>
       <label className="tick"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">{live ? "Sign-Speak receives live video and audio for up to 3 minutes. When you stop, choose whether to discard the local recording or upload it for review." : "The recording goes to Sign-Speak to be read, then we delete the upload."} Sign-Speak may keep what it receives and use it to improve its AI. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
+        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">{live ? "Sign-Speak receives live video and audio for up to 3 minutes. The demo allows up to 6 live starts per network address each day, resetting at midnight UTC. When you stop, choose whether to discard the local recording or upload it for review." : "The recording goes to Sign-Speak to be read, then we delete the upload."} Sign-Speak may keep what it receives and use it to improve its AI. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
       </label>
       {points.length > 0 && (
         <label className="tick">
