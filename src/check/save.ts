@@ -1,6 +1,6 @@
 import { phone } from "../phone";
 
-export function saveText(what: "questions" | "replies" | "record", text: string) {
+export function saveText(what: "questions" | "replies" | "record" | "counts", text: string) {
   if (phone) return phone.share(text);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));

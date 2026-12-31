@@ -359,7 +359,25 @@ test("holding alerts preserves the question without disclosing words to phone or
   await page.getByText("Review moments on this device (2)").click();
   await expect(page.getByText(/Your bookmark at/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Replay alert 2" })).toBeVisible();
+  // The signer judges the flag. Only counts are saved, and nothing is sent.
+  const sent: string[] = [];
+  page.on("request", (req) => { if (req.url().includes("/api/")) sent.push(req.url()); });
+  await page.getByText("Were we right? Check this session").click();
+  await expect(page.getByText("Not checked 1. Missed: not checked.")).toBeVisible();
+  await expect(page.getByLabel(/I could ask before/)).toHaveCount(0);
+  await page.getByRole("radio", { name: /^Right:/ }).check();
+  await page.getByLabel(/I could ask before/).check();
+  await page.getByLabel(/Details we missed/).fill("2");
+  await page.getByLabel("Who signed?").selectOption("an avatar");
+  await expect(page.getByText("Right 1. Wrong 0. Not sure 0. Not checked 0. Missed: 2.")).toBeVisible();
   await clean(page);
+  await page.getByRole("button", { name: "Save counts only" }).click();
+  const saved = (await calls(page)).at(-1)!;
+  expect(saved[0]).toBe("share");
+  expect(saved[1]).toContain("Who signed: an avatar");
+  expect(saved[1]).toContain("Could ask in time: 1 of 1 right");
+  expect(saved[1]).not.toContain("reports");
+  expect(sent).toEqual([]);
 });
 
 test("a reply requires the signer’s decision and saves separately from the readings", async ({ page }) => {

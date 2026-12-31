@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmedReplies, toggleQuestion, bookmark, momentTitle, noteGap, type Moment } from "../src/check/moments";
+import { confirmedReplies, toggleQuestion, bookmark, momentTitle, noteGap, tally, tallyText, type Moment } from "../src/check/moments";
 
 describe("private review timeline", () => {
   it("allows interpreter lag and never seeks before the recording", () => {
@@ -37,4 +37,11 @@ it("keeps held alerts separate from confirmed replies and forgets a reopened ans
   expect(confirmedReplies(again)).toEqual([]);
   expect(JSON.stringify(again)).not.toContain("noon");
   expect(confirmedReplies(toggleQuestion(again, again[0]!))).toEqual([]);
+});
+
+it("counts what the person decided and never reports an unchecked miss as zero", () => {
+  const counts = tally([{ answer: "right", inTime: true }, { answer: "right" }, { answer: "wrong", inTime: true }, { answer: "unsure" }, undefined], null);
+  expect(counts).toEqual({ flagged: 5, right: 2, wrong: 1, unsure: 1, open: 1, inTime: 1, missed: null });
+  expect(tallyText(counts, "2:10", "to-asl", "a person")).toContain("Missed: not checked");
+  expect(tallyText(tally([], 0), "2:10", "to-voice", "not stated")).toContain("Missed: 0");
 });

@@ -12,7 +12,7 @@ Start with the saved [meeting](https://as-signed.adoranto737.workers.dev/check?s
 
 After agreement, use fictional details and one session of at most three minutes. Have a signer and someone who can check both languages agree on the intended meaning. Include one changed weekday, one faithful paraphrase and one corrected number. Record what was actually signed and spoken as match or mismatch. Exclude ambiguous cases and report how many you excluded. Avoid names and private words.
 
-After **End session**, the screen shows time live on this device and details flagged, including held or uncertain items. Bookmarks do not count. These numbers cannot tell whether a flag was right. Review the moments locally before discarding the recording. Use a separate row per detail.
+After **End session**, the screen shows time live on this device and details flagged, including held or uncertain items. Bookmarks do not count. These numbers cannot tell whether a flag was right. Open **Were we right? Check this session** to mark each flag as right, wrong or unsure, note whether there was time to ask, and enter any misses you found. **Save counts only** writes a small text file with no words from the conversation. The answers are one person’s judgment. Review the moments locally before discarding the recording. Use a separate row per detail.
 
 | Detail | Meaning matched? | Flagged? | Visible before topic changed? | Asked in time? | Correct answer confirmed? |
 | --- | --- | --- | --- | --- | --- |
