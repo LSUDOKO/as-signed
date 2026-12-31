@@ -27,6 +27,29 @@
 
 Most sign language tools step in when there is **no** interpreter. As Signed is for when there **is** one. It reads the interpreter's signing with Sign-Speak's IRIS 5, hears the room, and compares the two **by meaning**. It flags a possible difference while the Deaf person can still ask. Either reading can be wrong.
 
+## The film
+
+<p align="center">
+  <a href="https://youtu.be/W4wr8M-FOVo"><img src="docs/images/film.webp" width="820" alt="Watch the film on YouTube. A man signs beside the word Thursday in gold, and a round watch shows the same word. The text reads: It was said. Did it reach you?"></a>
+</p>
+
+<p align="center"><a href="https://youtu.be/W4wr8M-FOVo"><b>Watch on YouTube</b></a> · 2 minutes 58 seconds · captions on screen</p>
+
+| Time | What it shows |
+| --- | --- |
+| [0:00](https://youtu.be/W4wr8M-FOVo?t=0) | A manager says "Thursday". The signing shows no day. If you are Deaf, how would you know? |
+| [0:16](https://youtu.be/W4wr8M-FOVo?t=16) | Arpit, who built it, on why |
+| [0:26](https://youtu.be/W4wr8M-FOVo?t=26) | The site turns gold on the missing word. **See it in ASL**, **Ask again**, and it goes quiet |
+| [0:42](https://youtu.be/W4wr8M-FOVo?t=42) | Say it all differently and it stays quiet. Change ten to eleven and it speaks up |
+| [0:53](https://youtu.be/W4wr8M-FOVo?t=53) | A real Google Meet call, running live, with the small window on top |
+| [1:10](https://youtu.be/W4wr8M-FOVo?t=70) | The alert on a phone, on an ordinary watch and in our Wear OS app |
+| [1:30](https://youtu.be/W4wr8M-FOVo?t=90) | When you sign and someone speaks for you: clinic, interview, school, and a landlord visit where we misread and you fix it |
+| [2:07](https://youtu.be/W4wr8M-FOVo?t=127) | How IRIS 5, speech to text, Sarvam and plain code fit together |
+| [2:32](https://youtu.be/W4wr8M-FOVo?t=152) | The result on sentences it had never seen, with its false alarms |
+| [2:42](https://youtu.be/W4wr8M-FOVo?t=162) | Built in three days with IRIS 5. Try it yourself |
+
+The website, the results and the Google Meet call are recordings of the real product, with waiting time cut. The signers are Sign-Speak avatars, and the people in the rooms are generated pictures.
+
 ## One missing word
 
 A manager says "The team meeting moves to **Thursday** at ten." The interpreter is a few seconds behind and signs "The team meeting will be at ten." The signing is clear and complete. Nothing tells the Deaf colleague that a word is missing, so they come on the wrong day.
