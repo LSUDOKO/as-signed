@@ -4,8 +4,8 @@ import { Icon } from "../ui";
 import { Pair } from "./Lines";
 
 /** Local playback only. Keep both readings outside the picture so hands stay visible. */
-export function Replay({ src, line, way, start, end, practice, onClose }: {
-  src: string; practice?: boolean; line: Line; way: Way; start: number; end: number; onClose: () => void;
+export function Replay({ src, label, line, way, start, end, practice, onClose }: {
+  src: string; practice?: boolean; line?: Line; label?: string; way: Way; start: number; end: number; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -38,7 +38,7 @@ export function Replay({ src, line, way, start, end, practice, onClose }: {
           onTimeUpdate={({ currentTarget: v }) => { if (v.currentTime >= end) v.pause(); }} />
         {error && <p role="alert">{error}</p>}
         {practice && <p className="note">If you turn sound on, you’ll hear the original sample audio.</p>}
-        <Pair line={line} way={way} />
+        {line ? <Pair line={line} way={way} /> : <p>{label}</p>}
       </div>
     </dialog>
   );

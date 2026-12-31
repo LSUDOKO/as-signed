@@ -109,6 +109,8 @@ for (const upload of [true, false]) {
       await review.click();
       await expect(page.getByText("Test upload received")).toBeVisible();
       expect(uploads).toEqual(["POST"]);
+      await expect(review).toBeEnabled();
+      await page.getByRole("button", { name: "Discard recording" }).click();
     } else {
       await page.getByRole("button", { name: "Discard recording" }).click();
       await page.getByRole("button", { name: /Go live/ }).click();
@@ -137,4 +139,21 @@ test("withdrawing consent while camera permission is pending releases the late s
   await consent(page).uncheck();
   await page.evaluate(() => (window as any).grant());
   await expect.poll(() => tracks(page)).toEqual(["ended", "ended"]);
+});
+
+test("a chosen second reading keeps the local bookmark without sending its timestamp", async ({ page }) => {
+  await live(page);
+  await page.route("**/api/read?*", (r) => r.fulfill({
+    json: r.request().method() === "POST" ? { file: "local" } : { done: true, signed: interview.signed, voiced: interview.voiced },
+  }));
+  await page.route("**/api/compare", (r) => r.fulfill({ json: interview.compared }));
+  await page.getByRole("button", { name: "Mark this moment" }).click();
+  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "End session" }).click();
+  const sent = page.waitForRequest("**/api/read?*");
+  await page.getByRole("button", { name: "Upload for review" }).click();
+  const request = await sent;
+  expect(request.headers()["content-type"]).toContain("video/");
+  expect([...new URL(request.url()).searchParams.keys()]).toEqual(["want", "hint"]);
+  await expect(page.getByRole("button", { name: "Replay bookmark 1" })).toBeVisible();
 });

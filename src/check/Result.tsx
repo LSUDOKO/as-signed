@@ -7,8 +7,8 @@ import { BLANK, Icon, InAsl } from "../ui";
 import { askFor, decisionLabel, questions, replaceQuote, replayWindow, reviewKey, type Decision } from "./review";
 import { Replay } from "./Replay";
 import { CheckLine, Pair, RoomCard } from "./Lines";
-
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+import { bookmark, clock, type Moment } from "./moments";
+import { Recap } from "./Recap";
 
 function record(session: Session, lines: Line[], decisions: Map<string, Decision>): string {
   const head = [`As Signed record`, session.title, new Date().toLocaleString(), "", "These readings may include edits and can be wrong. Review decisions are mine, not an assessment of the interpreter.", ""];
@@ -53,7 +53,7 @@ export function Points({ points, voiced, live }: { points: string[]; voiced: Seg
   );
 }
 
-export function Result({ session, points, onBack }: { session: Session; points: string[]; onBack: () => void }) {
+export function Result({ session, points, onBack, initialMarks = [] }: { initialMarks?: Moment[]; session: Session; points: string[]; onBack: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const stopAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -62,6 +62,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
   const [voiced, setVoiced] = useState(() => (asl ? joined(session.voiced.segments) : session.voiced.segments));
   const [compared, setCompared] = useState(session.compared);
   const [busy, setBusy] = useState(false);
+  const [marks, setMarks] = useState<Moment[]>(initialMarks);
   const [now, setNow] = useState(0);
   const [card, setCard] = useState<Line | null>(null);
   const [decisions, setDecisions] = useState(() => new Map<string, Decision>());
@@ -84,7 +85,7 @@ export function Result({ session, points, onBack }: { session: Session; points: 
     stopAt.current = s.end + 0.4;
     v.currentTime = Math.max(0, s.start - 0.4);
     void v.play();
-    if (innerWidth < 900) v.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (innerWidth < 900) v.scrollIntoView({ block: "center" });
   };
   const again = async (s: Seg[], v: Seg[]) => {
     setSigned(s);
@@ -146,6 +147,16 @@ export function Result({ session, points, onBack }: { session: Session; points: 
           </>
         )}
         <p className="legend"><span>Signed</span><span>{asl ? "Said aloud" : "Voiced"}</span></p>
+        {session.video && <>
+          <div className="row">
+            <button className="btn small" onClick={() => {
+              const t = video.current?.currentTime ?? 0;
+              setMarks((old) => old.some((m) => Math.abs(m.at - t) < 0.5) ? old : [...old, bookmark(t)]);
+            }}><Icon name="bookmark" /> Mark this moment</button>
+            <span className="note" role="status">{marks.length ? `Last marked at ${clock(marks.at(-1)!.at)}` : "Save a moment for replay, even without an alert."}</span>
+          </div>
+          <Recap moments={marks} file={session.video} way={session.way} practice={session.practice} beforeReplay={() => video.current?.pause()} />
+        </>}
         {!asl && <Points points={points} voiced={voiced} />}
         <InAsl clip={asl ? "missed" : "result"} label="How to read this, in ASL" />
       </div>

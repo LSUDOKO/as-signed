@@ -41,13 +41,13 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 **[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
 
-**Try the new review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
+**Try the new review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Try **Mark this moment** under the video and **Replay bookmark 1**. You can revisit a detail even when the software missed it. Close the replay. Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
 
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | It reports to the Deaf person, not to the agency, and in time to ask. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 110 unit and 31 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 112 unit and 34 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -129,7 +129,8 @@ Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those 
 
 | Feature | What you get |
 | --- | --- |
-| **Go live** | Camera or one shared call tab. The screen changes only when something needs you |
+| **Go live** | Camera or one shared call tab. Choose **Keep alerts for later** to focus on the interpreter. Live recognition continues and connection warnings remain visible |
+| **Mark this moment** | Bookmark an exchange yourself. Replay it after the session alongside any alerts and weak video intervals, even if the comparison missed the exchange |
 | **Float over my call** | A small window on top of the call |
 | **See it in ASL** | An avatar signs the spoken line for you |
 | **Ask again** | A polite question for the call chat, or a large card in a room. It blames nobody |
