@@ -278,6 +278,10 @@ test("a missing sound track is not evidence of a missing fact", async ({ page })
   await page.route("**/samples/meeting.json", (r) => r.fulfill({ json: { ...meeting, voiced: { ...meeting.voiced, segments: [] } } }));
   await page.goto("/check?sample=meeting");
   await expect(page.getByRole("heading", { name: "We could not hear the speech" })).toBeVisible();
+  await page.getByText("Ask without recording again").click();
+  await page.getByRole("button", { name: "Repeat in ASL" }).click();
+  await expect(page.getByRole("textbox")).toHaveValue("Please repeat the last point in ASL.");
+  await page.keyboard.press("Escape");
   await expect(page.getByText("Thank you for coming.", { exact: false }).last()).toBeVisible();
   await expect(page.locator(".line.check")).toHaveCount(0);
 });
@@ -479,4 +483,56 @@ test("a silent comparison still allows correction and confirmation", async ({ pa
   await expect(page.getByText("Review complete")).toBeVisible();
   await page.getByText("Undo decision").click();
   await expect(page.getByText("1 line to check")).toBeVisible();
+});
+
+test("private cards work offline on a phone and clear both sides", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.addInitScript(() => {
+    (window as any).captures = 0;
+    navigator.mediaDevices.getUserMedia = async () => { (window as any).captures++; throw Error("no camera"); };
+  });
+  const requests: string[] = [];
+  page.on("request", r => { if (r.url().includes("/api/") || r.method() !== "GET") requests.push(r.url()); });
+  await page.goto("/check?cards");
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await page.getByText("Write the details").waitFor();
+  await context.setOffline(true);
+  await clean(page);
+  await click("Write the details");
+  await expect(page.getByText("Say it out loud")).toHaveCount(0);
+  await page.getByRole("textbox").fill("Private date?");
+  await click("Type a reply here");
+  await page.getByRole("textbox").fill("Monday");
+  await click("Show reply to signer");
+  await clean(page);
+  await click("Ask for a change");
+  await page.getByRole("textbox").fill("Private Thursday");
+  await click("Show reply to signer");
+  await click("I confirm this reply");
+  await expect(page.locator("dialog:has(.card)")).toHaveCount(0);
+  await expect(page.getByText("Private date?")).toBeVisible();
+  await expect(page.getByText("Private Thursday")).toBeVisible();
+  await click("Clear both and start over");
+  await expect(page.getByText(/Private date|Private Thursday/)).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href]))).not.toContain("Private");
+  expect(await page.evaluate(() => (window as any).captures)).toBe(0);
+  expect(requests).toEqual([]);
+});
+
+test("declining live capture still allows a custom request and discarded reply", async ({ page }) => {
+  await stub(page, missed);
+  await page.goto("/check?live");
+  await page.getByText("Ask without recording").click();
+  await page.getByText("Write my own").click();
+  await expect(page.getByRole("textbox")).toBeFocused();
+  await expect(page.getByText("Type a reply here")).toBeDisabled();
+  await page.getByRole("textbox").fill("Can we pause?");
+  await page.getByText("Type a reply here").click();
+  await page.getByRole("textbox").fill("Not yet");
+  await page.getByText("Show reply to signer").click();
+  await page.getByText("Discard reply").click();
+  await page.getByText("Request an interpreter").click();
+  await expect(page.getByRole("textbox")).toHaveValue(/qualified ASL interpreter/);
+  await page.getByText("Type a reply here").click();
+  await expect(page.getByRole("textbox")).toHaveValue("");
 });

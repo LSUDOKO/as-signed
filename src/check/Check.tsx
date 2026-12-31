@@ -1,3 +1,4 @@
+import { PrivateCards } from "./PrivateCards";
 import { useEffect, useRef, useState } from "react";
 import type { Way } from "../../shared/types";
 import { compareSides, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
@@ -16,7 +17,7 @@ const SAMPLES: { id: string; way: Way; title: string; about: string }[] = [
   { id: "school", way: "to-voice", title: "School meeting", about: "One small word changes what the school hears." },
   { id: "home", way: "to-voice", title: "Calling the landlord", about: "The voicing was right. We were the ones who misread." },
 ];
-type View = { at: "start" } | { at: "busy"; label: string } | { at: "record" } | { at: "consent" } | { at: "live"; source: Source } | { at: "interpret"; sample: Sample } | { at: "result"; session: Session; marks?: Moment[] };
+type View = { at: "cards" } | { at: "start" } | { at: "busy"; label: string } | { at: "record" } | { at: "consent" } | { at: "live"; source: Source } | { at: "interpret"; sample: Sample } | { at: "result"; session: Session; marks?: Moment[] };
 
 export function Check() {
   const [view, setView] = useState<View>({ at: "start" });
@@ -82,6 +83,7 @@ export function Check() {
     if (opened.current) return;
     opened.current = true;
     const q = new URLSearchParams(location.search);
+    if (q.has("cards")) return setView({ at: "cards" });
     if (q.has("shared")) return void fetch("/__shared").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b?.type.startsWith("video/")) { setShared(b); setView({ at: "record" }); } }, () => {});
     if (q.has("live")) return setView({ at: "consent" });
     const s = q.get("sample");
@@ -94,11 +96,13 @@ export function Check() {
     scrollTo(0, 0);
     setView({ at: "result", session, marks });
   };
+  const cards = <button className="btn" onClick={() => { setup.setAgreed(false); setProblem(""); setView({ at: "cards" }); }}>Ask without recording</button>;
   if (view.at === "live") return <Live startQuiet={quiet} way={way} source={view.source} points={sessionPoints} onEnd={readLiveRecording} onExit={back} />;
   return (
     <>
       <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn small" onClick={back}><Icon name="back" /> Back</button>}</Bar>
       <main id="main" className="app">
+        {view.at === "cards" && <><h1 className="sr">Communication cards</h1><PrivateCards /></>}
         {problem && <p className="bad" role="alert">{problem}</p>}
         {view.at === "busy" && <div className="busy" role="status"><Mark busy /><h1>{view.label}</h1></div>}
         {view.at === "result" && <Result key={view.session.title + view.session.video} session={view.session} initialMarks={view.marks} points={view.session.avatar ? [] : sessionPoints} onBack={back} />}
@@ -120,6 +124,7 @@ export function Check() {
                 <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
                 {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
               </div>
+              {cards}
               <WatchLink />
               {way === "to-asl" && <p className="note">Made for Google Meet, Zoom or Teams open in a browser tab. Use Chrome or Edge on a computer, and turn on “Also share tab audio”.</p>}
             </div>
@@ -128,6 +133,7 @@ export function Check() {
         {view.at === "record" && (
           <>
             <header><h1>Record or upload</h1><p className="lead">{way === "to-asl" ? "The interpreter’s hands and face need to be in the picture, and the speaker needs to be heard." : "Your hands and face need to be in the picture, and the interpreter needs to be heard."}</p></header>
+            {!agreed && cards}
             <div className="split">
               <div className="panel">
                 <Setup {...setup} />
@@ -162,6 +168,7 @@ export function Check() {
                 ? <Go icon="edit" name="Try it alone" about="Change what a speaker says, and see what we raise. No camera needed." onClick={() => location.assign("/#try")} />
                 : <Go icon="mic" name="Try it alone" about="An avatar signs, and you are the interpreter. No camera needed." onClick={() => interpret("clinic")} />}
             </div>
+            {cards}
             <section className="block">
               <h2>{way === "to-asl" ? "Open the sample" : "Open a sample"}</h2>
               <p className="note">Real results from the Sign-Speak API. The signers are avatars, so no one’s private words are used.</p>

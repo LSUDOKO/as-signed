@@ -24,3 +24,9 @@ Start with the saved [meeting](https://as-signed.adoranto737.workers.dev/check?s
 Ask what drew their eyes away from the interpreter, which alerts they would turn off and what they would change first. Ask the interpreter separately whether the repair prompt helped. Never rate an interpreter.
 
 Report counts with denominators, unavailable readings, sample size, task order and limitations. Separate usability observations from recognition accuracy. Share proposed findings with collaborators before publication. Withhold identifying details and unapproved quotes. Prioritize cases where someone trusted a wrong number, misunderstood silence or could not stop capture.
+
+## When recording is off the table
+
+Start at [Check](https://as-signed.adoranto737.workers.dev/check). In the participant’s preferred language, explain that a fictional coworker wants to record a meeting. The participant wants to decline and get a qualified interpreter before continuing. Ask them to show how they would do that, with or without the app. Do not prompt them to use the cards. Have the coworker type an ambiguous reply, then offer a precise time if asked.
+
+With permission, tally whether the participant could decline without triggering capture, ask for a correction, identify who must arrange the interpreter and clear the screen. Record where they preferred signing or a different tool. Ask what they would change or remove. Invite them to revise the requests in their own language and retest the revision. Treat a choice to use another channel as evidence about fit. Do not retain the typed exchange.

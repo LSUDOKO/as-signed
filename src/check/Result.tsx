@@ -1,3 +1,4 @@
+import { PrivateCards } from "./PrivateCards";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { joined } from "../../shared/compare";
 import type { Compared, Line, Seg } from "../../shared/types";
@@ -68,6 +69,7 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
   const [selected, setSelected] = useState(() => new Set<string>());
   const [decisions, setDecisions] = useState(() => new Map<string, Decision>());
   const [replay, setReplay] = useState<{ line: Line; start: number; end: number } | null>(null);
+  const [showCards, setShowCards] = useState(false);
   const incomplete = !signed.length || !voiced.length;
   const lines = compared.ok && !incomplete ? compared.lines : [];
   const flagged = lines.filter(l => l.kind !== "same");
@@ -184,6 +186,10 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
           {!!openLive.length && <p>Also check your {openLive.length} saved live {openLive.length === 1 ? "question" : "questions"} by the video. These stay separate from this reading and are included in open questions.</p>}
           {!!checks.length && <p className="progress"><progress aria-label="Lines reviewed" max={checks.length} value={checks.length - pending.length} /> {checks.length - pending.length} of {checks.length} reviewed</p>}
         </div>
+        {!busy && !lines.length && <details className="more" onToggle={e => { setShowCards(e.currentTarget.open); if (e.currentTarget.open) video.current?.pause(); }}>
+          <summary>Ask without recording again</summary>
+          {showCards && <PrivateCards />}
+        </details>}
         {!incomplete && !compared.ok && <button className="btn main" onClick={() => again(signed, voiced)} disabled={busy}>Try the comparison again</button>}
         <ul className="lines" aria-busy={busy} inert={busy}>
           {(incomplete || !compared.ok) && [["Signed", signed], ["Voiced", voiced]].map(([who, segs]) => (

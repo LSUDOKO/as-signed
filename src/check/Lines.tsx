@@ -119,9 +119,10 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision,
 }
 
 /** A full-screen card to turn towards the room, with a voice for people who are not looking. */
-export function RoomCard({ text, title = "A correction from the person who is signing:", onClose, onConfirm, onEnd }: {
+export function RoomCard({ text, title = "A correction from the person who is signing:", onClose, onConfirm, onEnd, localOnly }: {
   text: string; title?: string; onClose: () => void;
-  onConfirm?: (reply: string) => void;
+  onConfirm?: (reply: string, question: string) => void;
+  localOnly?: boolean;
   onEnd?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -147,6 +148,7 @@ export function RoomCard({ text, title = "A correction from the person who is si
   useEffect(() => {
     if (step !== "show") { heading.current?.focus(); return; }
     // The dialog would focus the text, and a phone would cover half of the card with its keyboard.
+    if (localOnly && !text) { ref.current?.querySelector("textarea")?.focus(); return; }
     ref.current?.querySelector("button")?.focus();
   }, [step]);
   const say = async () => {
@@ -173,14 +175,14 @@ export function RoomCard({ text, title = "A correction from the person who is si
       <div className="card">
         {step === "show" ? <>
         <div><p>{title}</p>{onEnd && <p>Live recording continues while this card is open.</p>}</div>
-        <textarea aria-label="The words on the card. You can change them." value={words} maxLength={600} readOnly={busy} onChange={(e) => { setWords(e.target.value); setStatus(""); }} />
+        <textarea aria-label="The words on the card. You can change them." autoComplete="off" spellCheck={false} value={words} maxLength={600} readOnly={busy} onChange={(e) => { setWords(e.target.value); setStatus(""); }} />
         <div className="row">
-          <button className="btn main" onClick={say} disabled={busy || !words.trim()}><Icon name="voice" /> Say it out loud</button>
+          {!localOnly && <button className="btn main" onClick={say} disabled={busy || !words.trim()}><Icon name="voice" /> Say it out loud</button>}
           {onConfirm && <button className="btn" disabled={busy || !words.trim()} onClick={() => setStep("reply")}>Type a reply here</button>}
           <button className="btn" onClick={() => ref.current?.close()}>Close</button>
           {onEnd && <button className="btn" onClick={onEnd}>End session</button>}
           <p role="status">{status}</p>
-          <small>Speaking sends the card text to Sign-Speak.</small>
+          {!localOnly && <small>Speaking sends the card text to Sign-Speak.</small>}
         </div>
         </> : step === "reply" ? <>
           <div>
@@ -193,7 +195,7 @@ export function RoomCard({ text, title = "A correction from the person who is si
           <div className="row">
             <button className="btn main" disabled={!reply.trim()} onClick={() => setStep("review")}>Show reply to signer</button>
             <button className="btn" onClick={() => { setReply(""); setStep("show"); }}>Cancel reply</button>
-            <small>The app keeps your reply on this device. The signer can save it separately.</small>
+            <small>The app keeps your reply on this device. {!localOnly && "The signer can save it separately."}</small>
           </div>
         </> : <>
           <div>
@@ -202,10 +204,10 @@ export function RoomCard({ text, title = "A correction from the person who is si
           </div>
           <p className="answer">{reply.trim()}</p>
           <div className="row">
-            <button className="btn main" onClick={() => { onConfirm?.(reply.trim()); ref.current?.close(); }}>I confirm this reply</button>
+            <button className="btn main" onClick={() => { onConfirm?.(reply.trim(), words.trim()); ref.current?.close(); }}>I confirm this reply</button>
             <button className="btn" onClick={() => setStep("reply")}>Ask for a change</button>
             <button className="btn" onClick={() => ref.current?.close()}>Discard reply</button>
-            <small>Only confirm if you’re sure. This keeps the reply with your review until you leave.</small>
+            <small>Only confirm if you’re sure. {localOnly ? "Clear the reply when you are done." : "This keeps the reply with your review until you leave."}</small>
           </div>
         </>}
       </div>

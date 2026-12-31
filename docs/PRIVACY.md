@@ -37,3 +37,7 @@ Before each conversation, confirm that everyone agreed to be recorded, including
 ## Samples
 
 The sample signers are avatars and the interpreter voices are generated. No real person's signing or voice is in this project.
+
+## Ask without recording
+
+The [standalone cards](https://as-signed.adoranto737.workers.dev/check?cards) use no camera, microphone, speech synthesis or recognition service. Loading the page requires a connection the first time. The app keeps the current request and reply in memory and excludes them from review exports. Choose **Clear both and start over** after confirmation or discard the reply. The keyboard, screen sharing and anyone looking at the screen may still see what you type. Opening cards after a failed comparison cannot retract media already sent. A stop request does not control anyone else's recording.
