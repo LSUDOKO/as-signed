@@ -24,7 +24,7 @@ export function Recap({ moments, file, way, beforeReplay, practice, onResolve }:
   const questions = moments.filter(m => m.kind === "question");
   const marksOnly = moments.every((m) => m.kind === "bookmark");
   return (
-    <details className="more recap" open={inResult || questions.length > 0 || undefined}>
+    <details className="more recap" open={inResult || moments.some(m => m.kind === "question" || m.kind === "resolved") || undefined}>
       <summary>{inResult && marksOnly ? "Your bookmarks" : alertsOnly ? "Review live alerts on this device" : "Review moments on this device"} ({moments.length})</summary>
       <p className="note">{inResult ? "Your marks stay here until you leave this review." : "No new upload. Replay times are approximate. We may have missed or misread something."}</p>
       {!!questions.length && <p role="status">{questions.length} open {questions.length === 1 ? "question" : "questions"} from live mode. A new reading cannot settle these for you.</p>}
@@ -41,7 +41,7 @@ export function Recap({ moments, file, way, beforeReplay, practice, onResolve }:
               {onResolve && <button className="btn small" onClick={() => onResolve(moment)}>We cleared it up</button>}
             </div>}
             {moment.kind === "gap" && <p>Live checking paused. Check the original signing or ask for a repeat.</p>}
-            {url && <div><button className="btn small" onClick={() => { beforeReplay?.(); select(moment); }}><Icon name="play" /> Replay {moment.kind === "gap" ? "interruption" : moment.kind} {i + 1}</button></div>}
+            {url && <div><button className="btn small" onClick={() => { beforeReplay?.(); select(moment); }}><Icon name="play" /> Replay {moment.kind === "gap" ? "interruption" : moment.kind === "resolved" ? "answered question" : moment.kind} {i + 1}</button></div>}
           </li>
         ))}
       </ol>
