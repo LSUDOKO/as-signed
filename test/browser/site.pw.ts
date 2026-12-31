@@ -571,3 +571,47 @@ for (const late of [false, true]) {
     expect(comparisons).toBeGreaterThanOrEqual(2);
   });
 }
+
+for (const [pace, seconds] of [["standard", 9], ["extra", 12]] as const) {
+  test(`a signer can wait ${seconds}s even when the weekday qualifies for an early check`, async ({ page }) => {
+    await stub(page, missed);
+    await page.addInitScript(() => {
+      window.fetch = new Proxy(window.fetch, {
+        apply(target, receiver, args) {
+          if (args[0] === "/api/compare") args[1]?.signal?.addEventListener("abort", () => { (window as any).cancelled = true; });
+          return Reflect.apply(target, receiver, args);
+        },
+      });
+    });
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/compare", async r => {
+      await held;
+      await r.fulfill({ json: missed }).catch(() => {});
+    });
+    await page.goto("/check?live");
+    await page.getByLabel("Time for the interpreter to catch up").selectOption(pace);
+    await expect(page.getByText(/Early checks are off/)).toBeVisible();
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Use the camera" }).click();
+    await expect(page.getByRole("heading", { name: "Keep your eyes on your interpreter" })).toBeVisible();
+    await page.waitForTimeout(3200);
+    const request = page.waitForRequest("**/api/compare");
+    const start = Date.now();
+    await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The meeting moves to Thursday at ten." });
+    await emit(page, { type: "asr.transcript.done", item_id: "v2", text: "Send an email." });
+    await page.waitForTimeout(100);
+    await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s1", text: "The meeting is at ten. Send an email.", status: "final" }] });
+    try {
+      await request;
+      const elapsed = Date.now() - start;
+      expect(elapsed).toBeGreaterThanOrEqual(seconds * 1000 - 5);
+      expect(elapsed).toBeLessThan(seconds * 1000 + 2000);
+      await page.getByRole("button", { name: "End session" }).click();
+      await expect.poll(() => page.evaluate(() => (window as any).cancelled)).toBe(true);
+    } finally {
+      release();
+    }
+    expect((await calls(page)).filter(c => c[0] === "alert")).toHaveLength(0);
+  });
+}

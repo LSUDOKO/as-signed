@@ -66,7 +66,9 @@ function Said({ lines }: { lines: Seg[] }) {
 }
 
 /** Eyes stay on the person signing. The whole screen changes only when a line needs a check. */
-export function Live({ way, source, points, onEnd, onExit, startQuiet }: { startQuiet: boolean; way: Way; source: Source; points: string[]; onEnd: (recording: Blob, marks: Moment[]) => Promise<void>; onExit: () => void }) {
+export type Pace = "adaptive" | "standard" | "extra";
+
+export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: { pace: Pace; startQuiet: boolean; way: Way; source: Source; points: string[]; onEnd: (recording: Blob, marks: Moment[]) => Promise<void>; onExit: () => void }) {
   const asl = way === "to-asl";
   const view = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<"start" | "queue" | "on" | "off">("start");
@@ -133,6 +135,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       if (phone) phone.alert(headOf(line, asl), asl ? `Said aloud, not seen signed: “${line.voiced}”` : why(line));
       else navigator.vibrate?.([200, 100, 200]);
     };
+    const waitForSigning = asl && pace === "extra" ? 12 : LAG_ASL;
     const triedEarly = new Set<string>();
     let retryAt = 0;
     const checkSpeech = async () => {
@@ -140,12 +143,12 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       const key = (s: Seg) => s.id + s.text;
       const speech = joined(all.current.voiced);
       const pending = speech.filter(s => s.end >= began / 1000 + SETTLE && !shown.current.has(key(s)));
-      const due = pending.filter(s => now - s.end >= LAG_ASL).slice(-6);
+      const due = pending.filter(s => now - s.end >= waitForSigning).slice(-6);
       if (weakUntil.current > now) return due.forEach(s => shown.current.add(key(s)));
       if (checking || now < retryAt) return;
       // Give overdue lines priority. Try at most one early request per sentence.
       let day: string | undefined;
-      if (!due.length) {
+      if (!due.length && pace === "adaptive") {
         for (const s of pending) {
           if (triedEarly.has(key(s))) continue;
           day = earlyDay(s, speech[speech.indexOf(s) + 1], all.current.signed, draft.current, now);
@@ -159,7 +162,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       if (!nearby.length) return;
       checking = true;
       const open: Seg[] = draft.current ? [{ id: "draft", start: now, end: now, text: draft.current }] : [];
-      const r = await compareSides([...nearby, ...open], due, way);
+      const r = await compareSides([...nearby, ...open], due, way, controller.signal);
       checking = false;
       if (gone) return;
       setTrouble(!r.ok);
@@ -191,7 +194,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       if (checking || !open.length || !all.current.voiced.length || (heard === all.current.voiced.length && !due)) return;
       checking = true;
       heard = all.current.voiced.length;
-      const r = await compareSides(open, all.current.voiced.slice(-12));
+      const r = await compareSides(open, all.current.voiced.slice(-12), way, controller.signal);
       checking = false;
       if (gone) return;
       setTrouble(!r.ok);
@@ -269,10 +272,10 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
             setPhase("on");
           }
           if (e.type === "weak" && began) {
-            noteGap(moments.current, (Date.now() - began) / 1000, LAG_ASL);
+            noteGap(moments.current, (Date.now() - began) / 1000, waitForSigning);
             // Silence would look like "all is well", so a phone buzzes once.
             if (!quietNow.current && weakUntil.current < Date.now() / 1000) { if (phone) phone.alert("Weak connection", WEAK); else navigator.vibrate?.(400); }
-            weakUntil.current = Date.now() / 1000 + LAG_ASL;
+            weakUntil.current = Date.now() / 1000 + waitForSigning;
           }
           if (e.type === "signing") setSigning(e.on);
           if (e.type === "partial" && e.side === "signed") draft.current = e.text;

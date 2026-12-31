@@ -6,7 +6,7 @@ import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
 import { link, tell, unlink, watchCode } from "../watch";
 import { Capture } from "./Capture";
 import { Interpret } from "./Interpret";
-import { Live, type Source } from "./Live";
+import { Live, type Pace, type Source } from "./Live";
 import type { Moment } from "./moments";
 import { Result } from "./Result";
 
@@ -34,6 +34,7 @@ export function Check() {
     points: way === "to-voice" ? points : [],
     includePoints, setIncludePoints,
   };
+  const [pace, setPace] = useState<Pace>("adaptive");
   const [quiet, setQuiet] = useState(false);
   const [open, setOpen] = useState(true);
   /** A video that another app shared with the Android app. */
@@ -97,7 +98,7 @@ export function Check() {
     setView({ at: "result", session, marks });
   };
   const cards = <button className="btn" onClick={() => { setup.setAgreed(false); setProblem(""); setView({ at: "cards" }); }}>Ask without recording</button>;
-  if (view.at === "live") return <Live startQuiet={quiet} way={way} source={view.source} points={sessionPoints} onEnd={readLiveRecording} onExit={back} />;
+  if (view.at === "live") return <Live pace={pace} startQuiet={quiet} way={way} source={view.source} points={sessionPoints} onEnd={readLiveRecording} onExit={back} />;
   return (
     <>
       <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn small" onClick={back}><Icon name="back" /> Back</button>}</Bar>
@@ -119,6 +120,18 @@ export function Check() {
                 </select>
               </label>
               <p className="note">You can mark any moment for replay. Keeping alerts for later turns off the gold screen, vibrations and word notifications. Connection warnings stay visible.</p>
+              {way === "to-asl" && <>
+                <label className="field"><span>Time for the interpreter to catch up</span>
+                  <select aria-describedby="pace-help" value={pace} onChange={e => setPace(e.target.value as Pace)}>
+                    <option value="adaptive">Adaptive · 5 to 9 seconds</option>
+                    <option value="standard">Always wait 9 seconds</option>
+                    <option value="extra">Give me 12 seconds</option>
+                  </select>
+                </label>
+                <p className="note" id="pace-help">{pace === "adaptive"
+                  ? "We can check a missing weekday early if the signing has moved on. Other details wait 9 seconds."
+                  : "Early checks are off. A longer wait gives the interpreter more time, but you may need to ask later."} The wait starts when the speech text arrives. Comparing takes extra time.</p>
+              </>}
               <Setup {...setup} live />
               <div className="row">
                 <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
