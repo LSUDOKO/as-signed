@@ -653,7 +653,7 @@ test("a held alert can be answered locally and a new upload excludes the private
   await page.route("**/api/compare", r => r.fulfill({ json: { ok: true, lines: [{ ...line, kind: "same" }] } }));
   await click("Upload for review");
   await expect(page.getByText("No line stands out")).toBeVisible();
-  await expect(page.getByText("Private response 15", { exact: true })).toBeVisible();
+  await expect(page.locator(".recap").getByText("Private response 15")).toBeVisible();
   await click("Save this record");
   expect((await calls(page)).at(-1)?.[1]).not.toContain("Private response");
   await click("Save confirmed replies only");
