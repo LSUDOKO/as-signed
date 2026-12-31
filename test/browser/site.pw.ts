@@ -354,6 +354,8 @@ test("holding alerts preserves the question without disclosing words to phone or
   await expect(page.locator(".live.alert")).toContainText("Bring 15 reports");
   await page.getByRole("button", { name: "Keep alerts for later" }).click();
   await page.getByRole("button", { name: "End session" }).click();
+  // A bookmark is not a flag. Count the held detail only once after revealing it.
+  await expect(page.getByText(/Time live on this device: 0:[0-5]\d\. Details flagged for review: 1\./)).toBeVisible();
   await page.getByText("Review moments on this device (2)").click();
   await expect(page.getByText(/Your bookmark at/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Replay alert 2" })).toBeVisible();

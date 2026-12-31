@@ -87,6 +87,7 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
   const [marked, setMarked] = useState<number | null>(null);
   const started = useRef(0);
   const moments = useRef<Moment[]>([]);
+  const [summary, setSummary] = useState<{ seconds: number; flags: number } | null>(null);
   const [recap, setRecap] = useState<Moment[]>([]);
   /** Probably our own misreading. It is said quietly, without a buzz or a yellow screen. */
   const [maybe, setMaybe] = useState<Line | null>(null);
@@ -122,6 +123,7 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
     const parts: Blob[] = [];
     let checking = false;
     let began = 0;
+    let connectedAt = 0;
 
     const raise = (line: Line, uncertain = false) => {
       // Live timestamps measure arrival, not where the sign began. Include context on both sides.
@@ -256,6 +258,10 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
       setAlerts([]);
       setAsking(null);
       setPip(null);
+      if (began) setSummary({
+        seconds: Math.floor((performance.now() - connectedAt) / 1000),
+        flags: moments.current.filter(m => m.line).length,
+      });
       setRecap([...moments.current]);
       setPhase("off");
       setNote(message);
@@ -292,6 +298,7 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
           if (e.type === "on") {
             try { recorder!.start(1000); }
             catch { return finish("The recording could not start. Try a different browser."); }
+            connectedAt = performance.now();
             began = Date.now();
             started.current = began;
             setPhase("on");
@@ -410,6 +417,10 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
           <>
             <Mark busy={phase !== "off" || preparing} width="110" />
             <h1 className="big long">{note}</h1>
+            {phase === "off" && summary && <p className="lead">
+              Time live on this device: {clock(summary.seconds)}. Details flagged for review: {summary.flags}.
+              {" "}Includes held and uncertain flags. Check the replay to decide which were useful.
+            </p>}
             {preparing && <p role="status">Finishing the recording on this device…</p>}
             {phase === "off" && recap.length > 0 && <Recap onResolve={uploading ? undefined : (m, reply) => setRecap(all => toggleQuestion(all, m, reply))} moments={recap} file={review} way={way} />}
             {uploadError && <p role="alert" className="bad">{uploadError}</p>}

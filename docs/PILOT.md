@@ -1,12 +1,26 @@
 # Can I check the detail before the meeting moves on?
 
-This is a proposed usability study. The [informal feedback from one tester](../README.md#first-user-feedback) is separate from this proposed study. Its purpose is to learn whether the alerts help a Deaf participant act in time and what they cost in attention.
+This is a proposed usability study. The [informal feedback from two testers](../README.md#first-user-feedback) is separate from this proposed study. Its purpose is to learn whether the alerts help a Deaf participant act in time and what they cost in attention.
 
 ## Before a session
 
 Invite Deaf ASL users and working interpreters as paid collaborators. Agree on compensation, language access and an accessible stop signal. Ask Deaf collaborators to review the questions and sample scenarios first. Use fictional workplace examples. People can skip any task or stop without losing compensation.
 
 Start with the saved [meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) and [interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). No camera is needed. Avoid personal information. Do not record participants by default. Get separate permission for any recording, provider processing, quotes or publication. For live tests, explain [retention and AI use](PRIVACY.md) in the participant’s preferred language, check provider terms and obtain everyone's agreement. Offer a saved-sample session to anyone who declines.
+
+## A short live check
+
+After agreement, use fictional details and one session of at most three minutes. Have a signer and someone who can check both languages agree on the intended meaning. Include one changed weekday, one faithful paraphrase and one corrected number. Record what was actually signed and spoken as match or mismatch. Exclude ambiguous cases and report how many you excluded. Avoid names and private words.
+
+After **End session**, the screen shows time live on this device and details flagged, including held or uncertain items. Bookmarks do not count. These numbers cannot tell whether a flag was right. Review the moments locally before discarding the recording. Use a separate row per detail.
+
+| Detail | Meaning matched? | Flagged? | Visible before topic changed? | Asked in time? | Correct answer confirmed? |
+| --- | --- | --- | --- | --- | --- |
+| Weekday | | | | | |
+| Paraphrase | | | | | |
+| Number | | | | | |
+
+Count mismatches flagged, mismatches missed and matches flagged by mistake separately. Report timely confirmations over all actual mismatches. Label the input (human or avatar), alert mode and measured live time. Keep replay and setup time separate. A session with no mismatches has no recovery rate.
 
 ## Tasks
 
