@@ -34,6 +34,7 @@ export function Check() {
     points: way === "to-voice" ? points : [],
     includePoints, setIncludePoints,
   };
+  const [discreet, setDiscreet] = useState(false);
   const [pace, setPace] = useState<Pace>("adaptive");
   const [quiet, setQuiet] = useState(false);
   const [open, setOpen] = useState(true);
@@ -98,7 +99,7 @@ export function Check() {
     setView({ at: "result", session, marks });
   };
   const cards = <button className="btn" onClick={() => { setup.setAgreed(false); setProblem(""); setView({ at: "cards" }); }}>Ask without recording</button>;
-  if (view.at === "live") return <Live pace={pace} startQuiet={quiet} way={way} source={view.source} points={sessionPoints} onEnd={readLiveRecording} onExit={back} />;
+  if (view.at === "live") return <Live discreet={discreet} pace={pace} startQuiet={quiet} way={way} source={view.source} points={sessionPoints} onEnd={readLiveRecording} onExit={back} />;
   return (
     <>
       <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn small" onClick={back}><Icon name="back" /> Back</button>}</Bar>
@@ -132,6 +133,16 @@ export function Check() {
                   ? "We can check a missing weekday early if the signing has moved on. Other details wait 9 seconds."
                   : "Early checks are off. A longer wait gives the interpreter more time, but you may need to ask later."} The wait starts when the speech text arrives. Comparing takes extra time.</p>
               </>}
+              <label className="field"><span>Watch and Android notifications</span>
+                <select value={discreet ? "private" : "detail"} aria-describedby="notification-help"
+                  onChange={e => setDiscreet(e.target.value === "private")}>
+                  <option value="detail">Show the detail and context</option>
+                  <option value="private">Hide conversation words</option>
+                </select>
+              </label>
+              <p className="note" id="notification-help">{discreet
+                ? "You can still feel the buzz. Look at the live page for the words. Anyone who sees that page can read them. Choose this again after reloading."
+                : "Anyone who sees your watch or notification may read part of the conversation."} Held alerts stay silent.</p>
               <Setup {...setup} live />
               <div className="row">
                 <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
