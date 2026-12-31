@@ -68,7 +68,7 @@ function Said({ lines }: { lines: Seg[] }) {
 /** Eyes stay on the person signing. The whole screen changes only when a line needs a check. */
 export type Pace = "adaptive" | "standard" | "extra";
 
-export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: { pace: Pace; startQuiet: boolean; way: Way; source: Source; points: string[]; onEnd: (recording: Blob, marks: Moment[]) => Promise<void>; onExit: () => void }) {
+export function Live({ discreet, pace, way, source, points, onEnd, onExit, startQuiet }: { discreet: boolean; pace: Pace; startQuiet: boolean; way: Way; source: Source; points: string[]; onEnd: (recording: Blob, marks: Moment[]) => Promise<void>; onExit: () => void }) {
   const asl = way === "to-asl";
   const view = useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = useState<"start" | "queue" | "on" | "off">("start");
@@ -80,6 +80,9 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
   const [quiet, setQuiet] = useState(startQuiet);
   // Recognition callbacks outlive renders. Always honor the current notification preference.
   const quietNow = useRef(startQuiet);
+  // Consecutive private alerts need distinct payloads for the watch. A
+  // heartbeat for the same alert must not cause another vibration.
+  const alertNumber = useRef(1);
   const alert = quiet ? undefined : alerts[0];
   const [marked, setMarked] = useState<number | null>(null);
   const started = useRef(0);
@@ -132,7 +135,8 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
       if (uncertain) return setMaybe(line);
       setAlerts((a) => [...a, line]);
       if (quietNow.current) return;
-      if (phone) phone.alert(headOf(line, asl), asl ? `Said aloud, not seen signed: “${line.voiced}”` : why(line));
+      if (phone && discreet) phone.alert("Check a detail", "Open As Signed to review it.");
+      else if (phone) phone.alert(headOf(line, asl), asl ? `Said aloud, not seen signed: “${line.voiced}”` : why(line));
       else navigator.vibrate?.([200, 100, 200]);
     };
     const waitForSigning = asl && pace === "extra" ? 12 : LAG_ASL;
@@ -320,7 +324,9 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
   useEffect(() => { if (phase === "on") return stayAwake(); }, [phase]);
   // A linked watch always shows what this screen shows.
   useEffect(() => {
-    const word = phase !== "on" ? null : alert ? { about: asl ? "Said aloud. We did not see it signed." : why(alert), title: headOf(alert, asl), text: asl ? `“${alert.voiced}”` : alert.voicedKey || alert.voiced || "Not voiced yet" }
+    const word = phase !== "on" ? null
+      : alert && discreet ? { about: "As Signed", title: "Check a detail", text: `Alert ${alertNumber.current}. Open the live page.` }
+      : alert ? { about: asl ? "Said aloud. We did not see it signed." : why(alert), title: headOf(alert, asl), text: asl ? `“${alert.voiced}”` : alert.voicedKey || alert.voiced || "Not voiced yet" }
       : quiet ? { quiet: true, about: "Live now", title: weak ? "Weak connection" : "Alerts held", text: weak ? WEAK : "Review on your device when ready." }
       : weak ? { about: "We raise nothing for now.", title: "Weak connection", text: "We cannot see the signing well enough." }
       : { quiet: true, about: "Live now", title: asl ? "Eyes on your interpreter" : "Watching and listening", text: "This watch buzzes when we catch something. We can miss things." };
@@ -330,7 +336,7 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
     // Repeated, so that the watch knows we are still here, and we know that the watch is.
     const again = setInterval(say, 20_000);
     return () => clearInterval(again);
-  }, [phase, alert, weak, quiet]);
+  }, [phase, alert, weak, quiet, discreet]);
   // Without this, a watch would look as if we were still watching after the page is closed.
   useEffect(() => {
     const end = () => void tell(null);
@@ -363,7 +369,7 @@ export function Live({ pace, way, source, points, onEnd, onExit, startQuiet }: {
       setAsking(line);
     }
   };
-  const next = () => { phone?.quiet(); setAsking(null); setAlerts((a) => a.slice(1)); };
+  const next = () => { alertNumber.current++; phone?.quiet(); setAsking(null); setAlerts((a) => a.slice(1)); };
   const keepQuestion = (line: Line) => {
     const moment = moments.current.find(m => m.line === line);
     if (!moment?.line) return;

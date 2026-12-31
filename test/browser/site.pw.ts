@@ -663,3 +663,34 @@ test("a held alert can be answered locally and a new upload excludes the private
   await expect(page.getByText("Save open questions only")).toBeVisible();
   expect(requests.some(r => r.includes(" leak") || r.includes("Private"))).toBe(false);
 });
+
+test("private watch alerts stay distinct without sending either reading to the watch or phone", async ({ page }) => {
+  const lines = ["Thursday", "Friday"].map((day, i) => ({
+    ...missed.lines[0], id: "l" + i, signedId: "s" + i, voicedIds: ["v" + i],
+    signed: "Private appointment", voiced: "Confidential visit on " + day, voicedKey: day,
+  }));
+  await stub(page, { ok: true, lines });
+  const sent: any[] = [];
+  await page.addInitScript(() => localStorage.setItem("as-signed.watch", "ACDEFH"));
+  await page.route("**/api/watch/*", r => {
+    sent.push(r.request().postDataJSON().word);
+    return r.fulfill({ json: { listening: true } });
+  });
+  await page.goto("/check?live");
+  await page.getByLabel("Watch and Android notifications").selectOption("private");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByText("Keep your eyes on your interpreter")).toBeVisible();
+  await page.waitForTimeout(3300);
+  await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s0", text: "Private appointment", status: "final" }] });
+  for (const l of lines) await emit(page, { type: "asr.transcript.done", item_id: l.voicedIds[0], text: l.voiced + "." });
+  for (const [i, l] of lines.entries()) {
+    await expect(page.locator(".live .big")).toHaveText(l.voicedKey, { timeout: 20000 });
+    await expect.poll(() => sent.at(-1)).toEqual({ about: "As Signed", title: "Check a detail", text: `Alert ${i + 1}. Open the live page.` });
+    await page.getByRole("button", { name: /I saw it/ }).click();
+  }
+  await expect.poll(() => sent.at(-1)?.quiet).toBe(true);
+  const notifications = (await calls(page)).filter(c => c[0] === "alert");
+  expect(notifications).toHaveLength(2);
+  expect(JSON.stringify([sent, notifications])).not.toMatch(/Thursday|Friday|confidential|appointment|visit/i);
+});

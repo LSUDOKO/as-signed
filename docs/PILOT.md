@@ -1,6 +1,6 @@
 # Can I check the detail before the meeting moves on?
 
-This is a proposed usability study. No participants have tried it yet. Its purpose is to learn whether the alerts help a Deaf participant act in time and what they cost in attention.
+This is a proposed usability study. The [informal feedback from one tester](../README.md#first-user-feedback) is separate from this proposed study. Its purpose is to learn whether the alerts help a Deaf participant act in time and what they cost in attention.
 
 ## Before a session
 
@@ -30,3 +30,9 @@ Report counts with denominators, unavailable readings, sample size, task order a
 Start at [Check](https://as-signed.adoranto737.workers.dev/check). In the participant’s preferred language, explain that a fictional coworker wants to record a meeting. The participant wants to decline and get a qualified interpreter before continuing. Ask them to show how they would do that, with or without the app. Do not prompt them to use the cards. Have the coworker type an ambiguous reply, then offer a precise time if asked.
 
 With permission, tally whether the participant could decline without triggering capture, ask for a correction, identify who must arrange the interpreter and clear the screen. Record where they preferred signing or a different tool. Ask what they would change or remove. Invite them to revise the requests in their own language and retest the revision. Treat a choice to use another channel as evidence about fit. Do not retain the typed exchange.
+
+## Does the wrist cue help?
+
+Use three matched sets of fictional exchanges and rotate the order of detailed notifications, hidden conversation words and held alerts. Let the participant decline any mode. Give each mode one changed detail and one faithful exchange where no interruption is needed. Count missed cues only when a cue was expected. Before starting, ask what they expect a nearby person could read. Check what actually appears on the linked device. Distinguish a physical Wear OS device from a mirrored Android notification or an emulator.
+
+Record the device type, whether the participant noticed the cue, whether they confirmed the correct detail before the topic changed and whether they had to look away at an inconvenient moment. Ask which mode they would choose next time and why. A preference for a mode is separate from measured task completion. Do not record the participant’s words or screen without separate permission.

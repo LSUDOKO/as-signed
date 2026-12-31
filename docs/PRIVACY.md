@@ -19,8 +19,8 @@ A conversation through an interpreter can be about health, work or the law. So t
 | A correction for Sign-Speak | Sign-Speak, only if you tick the box | By their rules |
 | Counting visits for the daily limit | A hash of the day and your address | Until midnight UTC |
 | Errors | Our Cloudflare log: the error text, without your address or your words | 7 days at most |
-| An alert in the Android app | A notification on your phone, with the word and the sentence. Hidden on a locked screen if your phone hides private content. A paired watch may show it too | Until you press "I saw it" or end the session |
-| An alert on a linked watch, only if you typed its code on the live page | The word and its sentence go through our Worker to the watch app. Anyone who knows the code can send to the watch, and only the watch can read | In the memory of our Worker, never in storage, until you press "I saw it" or end the session. The code itself ends after 4 hours |
+| An alert in the Android app | By default the notification shows the detail and context. With hidden words it shows a generic prompt. Hidden on a locked screen if your phone hides private content. A paired watch may show it too | Until you press "I saw it" or end the session |
+| An alert on a linked watch, only if you typed its code on the live page | By default the detail and context go through our Worker to the watch app. With hidden words the Worker receives a generic cue and alert number for the watch. Anyone who knows the code can send to the watch, and only the watch can read | In the memory of our Worker, never in storage, until you press "I saw it" or end the session. The code itself ends after 4 hours |
 
 There are no accounts, no cookies and no analytics. The Android app adds none: it opens the same site, and asks for the camera and microphone only when you start a live session or a recording.
 
@@ -29,6 +29,8 @@ There are no accounts, no cookies and no analytics. The Android app adds none: i
 Nothing goes to Sign-Speak until you accept its [End User License Agreement](https://www.sign-speak.com/legal/customer) and [Privacy Policy](https://www.sign-speak.com/legal/privacy). The page asks once and remembers the answer on your device.
 
 Sign-Speak does not allow its service for emergencies, a diagnosis, loan decisions, or talking with the police, so As Signed is not for those either.
+
+**Hide conversation words** replaces the conversation text in linked watch alerts and Android notifications with a generic prompt before sending them. The live page can still be read by anyone looking at it. The notification can reveal that you are using As Signed and when an alert arrived. Reloading restores detailed notifications. This setting does not change live recognition or recall earlier notifications.
 
 **Keep alerts for later** changes notifications only. Recording and live processing continue. The app withholds new alert text from the paired watch until you resume alerts. This cannot recall a notification that already arrived.
 

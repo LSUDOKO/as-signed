@@ -41,7 +41,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 **[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
 
-**[Ask without recording](https://as-signed.adoranto737.workers.dev/check?cards).** If someone declines recording or the microphone misses a side, you can still ask for access. Choose **Request an interpreter** or **Write the details**, edit the request and show the screen. Let someone type back, ask for a change, then confirm or discard. Clear both sides when done. Once loaded, the cards work offline. They use written English and cannot arrange interpreting services. The [proposed pilot](docs/PILOT.md) tests whether this works for signers who prefer ASL. We have no participant results yet.
+**[Ask without recording](https://as-signed.adoranto737.workers.dev/check?cards).** If someone declines recording or the microphone misses a side, you can still ask for access. Choose **Request an interpreter** or **Write the details**, edit the request and show the screen. Let someone type back, ask for a change, then confirm or discard. Clear both sides when done. Once loaded, the cards work offline. They use written English and cannot arrange interpreting services. The [proposed pilot](docs/PILOT.md) tests whether this works for signers who prefer ASL. The structured pilot has not run.
 
 **Follow up without uploading the recording.** If you prefer to watch the interpreter without interruptions, select **Keep alerts for later** before going live. After **End session**, open the review on your device. Choose **Keep as a question** on a held alert, then **Show my question**. Let the other person type back. You decide whether to ask for a change or confirm. Save just the unanswered questions or just the replies you confirmed. You can discard the recording without sending it for another reading. Live recognition already used the service.
 
@@ -65,8 +65,8 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
-| **Impact for Deaf people** | The signer decides whether to interrupt, revisit a moment or discard it. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 142 unit and 52 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Impact for Deaf people** | One informal tester singled out the watch for everyday use. The signer chooses what appears on the wrist and when to interrupt. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 142 unit and 53 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -82,6 +82,22 @@ One uncut piece of a live session on 31 December 2026, with nobody touching anyt
 3. Press **Float over my call**. The small window stays on top of everything.
 
 Nothing to install, and nobody else in the call has to change anything. The page refuses a whole screen or window, so only the call is ever shared.
+
+## First user feedback
+
+A friend of the developer tried As Signed and said they could see themselves using it day to day. What stood out was getting an alert directly on the watch. They also said they felt able to control the app in use. This is the developer’s paraphrase of one informal trial.
+
+**What we changed.** That feedback made us look more closely at what a wrist alert should reveal. In a busy room, a nearby person might see a name or appointment time on the watch. We kept the option to see the detail immediately and added a way to feel the cue while keeping conversation words off the watch and Android notification. We have no feedback on the new option yet.
+
+| What you want during a conversation | Choose before going live | What appears |
+| --- | --- | --- |
+| Read the detail at a glance | **Show the detail and context** | A word such as Thursday and its context on the linked watch or Android notification |
+| Feel a cue without displaying the words | **Hide conversation words** | A generic **Check a detail** prompt. The live page still shows the words |
+| Watch the interpreter without interruptions | **Keep alerts for later** | No immediate word alerts. Review them after the session. Connection warnings remain visible |
+
+[Open live settings](https://as-signed.adoranto737.workers.dev/check?live) to compare the choices before granting camera access. Hiding words changes notification content only. Live recognition still processes the conversation.
+
+**What we know so far.** One person described a benefit they expect in everyday use. We have no daily usage counts or timed task results from that trial. The [watch demonstration](#on-your-wrist) and [browser tests](test/browser/site.pw.ts) show how the feature works. The [planned pilot](docs/PILOT.md) asks whether a wrist cue helps people confirm the right detail before the conversation moves on.
 
 ## On your wrist
 
@@ -140,7 +156,7 @@ On an iPhone, open the site in Safari.</td>
 
 **What changes for the signer?** A transcript can show what the speaker said. It cannot show which of those details the interpreter conveyed. In the [meeting example](https://as-signed.adoranto737.workers.dev/check?sample=meeting), both readings include ten. Only the spoken one includes Thursday. The signer can ask about that single word, replay the original signing, challenge the software or confirm the answer without sending a report to a manager. If recording is unwelcome, [private cards](https://as-signed.adoranto737.workers.dev/check?cards) let someone request access without starting a session. The cards still require written English.
 
-**What we still need to learn.** None of these studies tested As Signed. Our [proposed pilot](docs/PILOT.md) asks Deaf signers to try comparable meetings with and without alerts. We’ll count how often they confirm the right detail before the topic changes, how long it takes and how often an alert interrupts them unnecessarily. We have no participant results yet.
+**What we still need to learn.** None of these studies tested As Signed. Our [proposed pilot](docs/PILOT.md) asks Deaf signers to try comparable meetings with and without alerts. We’ll count how often they confirm the right detail before the topic changes, how long it takes and how often an alert interrupts them unnecessarily. The structured pilot has not run.
 
 ## Where it helps
 
@@ -383,7 +399,7 @@ bunx wrangler dev          # http://localhost:8787
 - Live mode ends after 3 minutes on this demo, and there are daily limits, because the site is open to everyone.
 - It is not evidence for a court or a complaint. It is a reason to ask "can we check that?"
 
-**Next** — [a pilot with Deaf signers and working interpreters](docs/PILOT.md). We have no participant results yet.
+**Next** — [compare detailed, discreet and held alerts with Deaf signers and working interpreters](docs/PILOT.md).
 
 ## Made for this hackathon
 
