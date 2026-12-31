@@ -260,7 +260,7 @@ export function Landing() {
             <h2>In the room, use your phone</h2>
             <p>Stand it so that it sees the interpreter. The Android app keeps the screen on, buzzes on the table, and sends the word to your notifications, so a paired watch can show it too. You can also share a video to it from another app.</p>
             <a className="btn main" href={APK}><Icon name="save" /> Get the Android app</a>
-            <p className="note">On an iPhone, open this site in Safari. There is also a <a href="https://github.com/LSUDOKO/as-signed#on-your-wrist">watch app</a>, tested in an emulator. On a real phone the app goes live, but an alert on a real phone or watch is not tested yet. The picture is an illustration.</p>
+            <p className="note">On an iPhone, open this site in Safari. There is also a <a href="https://github.com/LSUDOKO/as-signed#on-your-wrist">watch app</a>, which we tested in an emulator. A test alert from the Android app also reached a real watch through phone notifications. The picture is an illustration.</p>
           </div>
         </section>
         <section className="section" id="why">

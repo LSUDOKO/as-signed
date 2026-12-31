@@ -4,7 +4,7 @@ A small Android app around [as-signed.adoranto737.workers.dev](https://as-signed
 
 ## What it adds to the website
 
-- **An alert you can feel.** When a day, a number or a "not" was said aloud but not seen signed, the phone vibrates in three long pulses, also in silent mode, and shows a notification with the word. There is no sound. Android can show the notification on a paired watch too; not tested.
+- **An alert you can feel.** When a day, a number or a "not" was said aloud but not seen signed, the phone vibrates in three long pulses, also in silent mode, and shows a notification with the word. There is no sound. A watch that mirrors phone notifications can show it too. A test alert showed up on a Noise ColorFit Pro 5.
 - **The screen stays on** during a live session.
 - **Share a video to it.** Pick As Signed in the share sheet of your gallery or another app, and the video opens in the checker.
 - **Turning or unfolding the phone** does not restart a live session.
@@ -21,7 +21,7 @@ If you leave the app during a live session, Android stops the camera. The page i
 
 It says "Not live" when no session runs, and "No connection" when it cannot reach the website. The screen stays on while the app is open, which uses battery. Permissions: internet and vibration.
 
-Tested on a Wear OS 5 emulator, not on a real watch. The buzz has not been felt by anyone. The [Watch workflow](../.github/workflows/watch.yml) starts the emulator in GitHub Actions and films it.
+Our own tests ran on a Wear OS 5 emulator. We have not checked the buzz or timed an alert from this app on a real watch. The [Watch workflow](../.github/workflows/watch.yml) starts the emulator in GitHub Actions and films it.
 
 ```sh
 ./gradlew :watch:assembleRelease
