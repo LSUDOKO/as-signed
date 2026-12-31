@@ -509,6 +509,7 @@ test("private cards work offline on a phone and clear both sides", async ({ page
   await page.getByRole("textbox").fill("Private Thursday");
   await click("Show reply to signer");
   await click("I confirm this reply");
+  await expect(page.locator("dialog:has(.card)")).toHaveCount(0);
   await expect(page.getByText("Private date?")).toBeVisible();
   await expect(page.getByText("Private Thursday")).toBeVisible();
   await click("Clear both and start over");
