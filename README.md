@@ -58,7 +58,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 *The public sample on a phone. Both replies are scripted.*
 
-**What if the app is wrong?** In the [landlord sample](https://as-signed.adoranto737.workers.dev/check?sample=home), the interpreter correctly said six days. IRIS read two. Replay the signing and choose **Fix our reading** to see how the signer can challenge the alert. [More ways to try it](docs/TRY-IT.md).
+**What if the app is wrong?** In the [landlord sample](https://as-signed.adoranto737.workers.dev/check?sample=home), the interpreter correctly said six days. IRIS read two. Replay the signing, open **Fix our reading**, then choose **You misread me**. Change “two” to “six” and press **Check again**. [More ways to try it](docs/TRY-IT.md).
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ It works both ways. **Someone speaks and it is signed to you**, or **you sign an
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/school.jpg" alt="A teacher, an interpreter and a parent in a classroom. A tablet shows one line to check"><br><b>At school.</b> Signed: "My son <b>doesn't have</b> any behavioral problems". Spoken: "My son <b>has had</b> a behavior problem". <a href="https://as-signed.adoranto737.workers.dev/check?sample=school">Open the sample</a></td>
-<td valign="top"><img src="docs/images/landlord.jpg" alt="A landlord, an interpreter and a tenant in a kitchen with a dripping tap. A tablet shows one line to check"><br><b>With the landlord, where we were wrong.</b> The interpreter said six days, as signed, and IRIS read two. Press <b>Fix our reading</b>, fix it, and the line settles. <a href="https://as-signed.adoranto737.workers.dev/check?sample=home">Open the sample</a></td>
+<td valign="top"><img src="docs/images/landlord.jpg" alt="A landlord, an interpreter and a tenant in a kitchen with a dripping tap. A tablet shows one line to check"><br><b>With the landlord, where we were wrong.</b> The interpreter said six days, as signed, and IRIS read two. Open <b>Fix our reading</b>, choose <b>You misread me</b>, correct the number, and the line settles. <a href="https://as-signed.adoranto737.workers.dev/check?sample=home">Open the sample</a></td>
 </tr>
 </table>
 
