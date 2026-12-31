@@ -37,3 +37,27 @@ export function toggleQuestion(moments: Moment[], target: Moment, reply?: string
 
 export const confirmedReplies = (moments: Moment[]) =>
   moments.flatMap(m => m.kind === "resolved" && m.reply ? [m.reply] : []);
+
+export type Mark = { answer: "right" | "wrong" | "unsure"; inTime?: boolean };
+
+/** What the person who was there decided. A miss that nobody looked for is unknown, not zero. */
+export function tally(marks: (Mark | undefined)[], missed: number | null) {
+  const of = (answer: Mark["answer"]) => marks.filter(m => m?.answer === answer).length;
+  return { flagged: marks.length, right: of("right"), wrong: of("wrong"), unsure: of("unsure"), open: marks.filter(m => !m).length,
+    inTime: marks.filter(m => m?.answer === "right" && m.inTime).length, missed };
+}
+
+export const tallyText = (t: ReturnType<typeof tally>, time: string, way: "to-asl" | "to-voice", signer: string) => [
+  "As Signed: one live session, checked by the person who used it",
+  `Direction: ${way === "to-asl" ? "speech into signing" : "signing into speech"}`,
+  `Who signed: ${signer}`,
+  `Time live: ${time}`,
+  `Details flagged: ${t.flagged}`,
+  `Right: ${t.right}`,
+  `Wrong: ${t.wrong}`,
+  `Not sure: ${t.unsure}`,
+  `Not checked: ${t.open}`,
+  `Could ask in time: ${t.inTime} of ${t.right} right`,
+  `Missed: ${t.missed ?? "not checked"}`,
+  "These are one person's answers. One session is not an accuracy rate.",
+].join("\n");

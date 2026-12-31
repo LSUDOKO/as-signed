@@ -364,3 +364,11 @@ dialog.replay { width: min(780px, calc(100vw - 24px)); max-height: 94dvh; }
 .live .now { min-height: 0; }
 .live .me, .me { max-height: 28dvh; }
 .live:not(.ended, .float) .now { max-width: 100%; }
+.tally { text-align: left; }
+.tally fieldset { margin: 14px 0; padding: 14px 18px; border: 1px solid #7c86a8; border-radius: 14px; }
+.tally legend { padding: 0 6px; font-weight: 600; overflow-wrap: anywhere; }
+.tally fieldset label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; }
+.tally .btn { margin: 12px 0; }
+.tally fieldset input { flex: none; width: 22px; height: 22px; }
+.tally .field { display: block; margin: 14px 0; }
+.tally .field input { width: 100%; min-height: 56px; padding: 14px 18px; border: 1px solid #7c86a8; border-radius: 14px; background: #090c18; color: var(--chrome); }

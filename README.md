@@ -75,7 +75,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | Both testers valued wrist alerts. The second reported recovering missing information and noticing no incorrect alerts across two sessions. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. On 60 text pairs it had never seen, it raised **24 of 30** changes and **2 of 30** faithful lines by mistake. 142 unit and 53 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture), [Proof](#proof) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. On 60 text pairs it had never seen, it raised **24 of 30** changes and **2 of 30** faithful lines by mistake. 143 unit and 53 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture), [Proof](#proof) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/W4wr8M-FOVo) · [Try it yourself](#try-it-in-three-minutes) |
@@ -101,7 +101,7 @@ Two people described their experiences informally. We did not verify which build
 
 These are paraphrases. Neither tester supplied counts of missing details or alerts. We cannot calculate a recovery rate or false-alert rate from this feedback.
 
-After **End session**, the app now shows time live on this device and the number of flagged details, including held and uncertain ones. Use the [short trial worksheet](docs/PILOT.md#a-short-live-check) to check those flags against what was actually said and signed.
+After **End session**, the app now shows time live on this device and the number of flagged details, including held and uncertain ones. Use the [short trial worksheet](docs/PILOT.md#a-short-live-check) to check those flags against what was actually said and signed. **Were we right?** lets the person who was there mark each flag right, wrong or unsure, say whether there was time to ask, and add misses they found. **Save counts only** leaves out every word of the conversation. We have no counts from testers yet.
 
 ### What changed after the first trial
 
