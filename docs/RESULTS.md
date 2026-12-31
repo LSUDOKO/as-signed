@@ -165,4 +165,4 @@ The signers are Sign-Speak avatars and the interpreter voices are generated with
 
 ## What has not been tested
 
-No Deaf signer and no working interpreter has used As Signed. We do not know how often it would raise a line in a real appointment, or whether a glance at the live screen is comfortable while signing. Those are the first two questions for a pilot.
+The developer has reported [one informal trial](../README.md#first-user-feedback). The planned study with Deaf signers and working interpreters has not run. We do not know how often it would raise a line in a real appointment, or whether a glance at the live screen is comfortable while signing. Those are the first two questions for a pilot.
