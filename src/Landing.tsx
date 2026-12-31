@@ -242,7 +242,7 @@ export function Landing() {
             <h2>It floats over your video call</h2>
             <p>Share the browser tab with your Google Meet, Zoom or Teams call. A small window stays on top, quiet, until something was said that we did not see signed. Nothing to install, and nobody else has to change anything.</p>
             <a className="btn main" href="/check?live">Go live</a>
-            <p className="note">Chrome or Edge on a computer. Tested with a recorded call in a tab, not yet in a real meeting. We accept one tab, never your whole screen. The picture is an illustration.</p>
+            <p className="note">Chrome or Edge on a computer. Tested in one real Google Meet call, with a signing avatar in place of the interpreter. Zoom and Teams are not tested yet. We accept one tab, never your whole screen. The picture is an illustration.</p>
           </div>
           <div className="glass">
             <img src="/scene/phone.webp" alt="A phone on a stand and a watch. Both are yellow and show the word Thursday." width="1280" height="853" loading="lazy" />
