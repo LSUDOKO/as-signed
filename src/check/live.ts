@@ -29,10 +29,12 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   try { pc = new RTCPeerConnection({ iceServers }); }
   catch (e) { endCall(); throw e; }
   let open = true;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   const close = (reason?: string) => {
     if (!open) return;
     open = false;
     clearInterval(watch);
+    clearTimeout(deadline);
     pc.close();
     signal.removeEventListener("abort", leave);
     endCall();
@@ -56,7 +58,10 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   const channel = pc.createDataChannel("sign-speak-events");
   const reader = locking();
   const final = (segs: Seg[]) => { if (segs.length) on({ type: "final", side: "signed", segs }); };
+  // An open media connection alone cannot deliver interpretation alerts.
+  channel.onerror = channel.onclose = () => close("network");
   channel.onmessage = ({ data }) => {
+    if (!open) return;
     const e = JSON.parse(data as string);
     const side = String(e.type).startsWith("slr.") ? "signed" : "voiced";
     const at = Date.now() / 1000;
@@ -90,7 +95,11 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
     });
     if (!open) return;
     const answer = await post(`/api/live/${call}`, pc.localDescription!.sdp);
-    await pc.setRemoteDescription({ type: "answer", sdp: await answer.text() });
+    const sdp = await answer.text();
+    if (!open) return;
+    // Mirror the server alarm (worker/limits.ts) even if session.ended never arrives.
+    deadline = setTimeout(() => close("hung_up"), 3 * 60_000);
+    await pc.setRemoteDescription({ type: "answer", sdp });
   } catch (e) {
     close();
     throw e;

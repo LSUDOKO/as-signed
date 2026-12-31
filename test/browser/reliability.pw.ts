@@ -11,12 +11,14 @@ async function live(page: Page, way: "to-asl" | "to-voice" = "to-asl") {
     const w = window as any;
     const channel: any = { send() {} };
     w.calls = [];
+    w.dropChannel = () => { channel.onclose?.(); channel.onerror?.(); };
+    w.tracks = [];
     w.emit = (e: unknown) => channel.onmessage({ data: JSON.stringify(e) });
     w.Phone = Object.fromEntries(["live", "alert", "quiet", "share"].map((n) => [n, (...a: unknown[]) => w.calls.push([n, ...a])]));
     w.RTCPeerConnection = class {
       iceGatheringState = "complete";
       localDescription = { sdp: "v=0" };
-      addTrack() { return { getParameters: () => ({}), setParameters: async () => {} }; }
+      addTrack(track: MediaStreamTrack) { w.tracks.push(track); return { getParameters: () => ({}), setParameters: async () => {} }; }
       createDataChannel() { return channel; }
       async createOffer() { return {}; }
       async setLocalDescription() {}
@@ -126,4 +128,27 @@ test("a voice that arrives while we check is heard before we say it is missing",
   await expect.poll(() => raced, { timeout: 10_000 }).toBe(1);
   await page.waitForTimeout(3500);
   expect(await alerts(page)).toBe(0);
+});
+
+test("a lost event channel stops capture once even without a session-ended message", async ({ page }) => {
+  const deletes: string[] = [];
+  page.on("request", req => { if (req.method() === "DELETE") deletes.push(req.url()); });
+  await live(page);
+  await page.waitForTimeout(600);
+  await page.evaluate(() => (window as any).dropChannel());
+  await expect(page.getByRole("button", { name: "End session" })).toHaveCount(0, { timeout: 2000 });
+  await expect(page.getByText("The connection was lost.")).toBeVisible();
+  await expect.poll(() => deletes.length).toBe(1);
+  expect(await page.evaluate(() => (window as any).tracks.map((t: MediaStreamTrack) => t.readyState))).toEqual(["ended", "ended"]);
+  await expect(page.getByRole("button", { name: "Discard recording" })).toBeVisible();
+});
+
+test("the browser ends live capture at three minutes if the server goes silent", async ({ page }) => {
+  await page.clock.install();
+  await live(page);
+  await page.waitForTimeout(600);
+  await page.clock.fastForward(180_000);
+  await expect(page.getByText("The live session reached its 3 minute limit.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "End session" })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).tracks.map((t: MediaStreamTrack) => t.readyState))).toEqual(["ended", "ended"]);
 });
