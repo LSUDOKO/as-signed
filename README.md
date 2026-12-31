@@ -16,6 +16,8 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://youtu.be/W4wr8M-FOVo">Watch the 2:58 demo</a></strong> ·
+  <a href="#first-user-feedback">First user feedback</a> ·
   <a href="#in-a-real-google-meet-call">Google Meet</a> ·
   <a href="#on-your-wrist">Watch</a> ·
   <a href="#where-it-helps">Where it helps</a> ·
@@ -29,19 +31,21 @@ Most sign language tools step in when there is **no** interpreter. As Signed is 
 
 ## One missing word
 
-A manager says "The team meeting moves to **Thursday** at ten." The interpreter is a few seconds behind and signs "The team meeting will be at ten." The signing is clear and complete. Nothing tells the Deaf colleague that a word is missing, so they come on the wrong day.
+A manager says "The team meeting moves to **Thursday** at ten." The interpreter is a few seconds behind and signs "The team meeting will be at ten." The signing is clear and complete. Nothing tells the Deaf colleague that a word is missing, so they could turn up on the wrong day.
 
 <img src="docs/images/one-reading.jpg" alt="Two lanes. Said aloud: Thanks for coming everyone. The team meeting moves to Thursday at ten. If you can't come, please send me an email and bring two copies of the report. Signed to you: Thank you for coming. The team meeting will be at 10:00. No Thursday. If you can't come, please send me an email, and bring two copies of the report. Below, in gold: Thursday" width="100%">
 
 This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is what was said. Blue is what was signed.** You can **Ask again**, **See it in ASL** or keep a question for later. The rest of the time the screen stays dark, because your eyes belong on the person signing.
 
-**Why not captions?** Captions show every word, in a second language, while you should be watching the interpreter. As Signed reads the signing as well, so it can stay silent until there is something you did not get.
+**What does this add to captions?** Captions can tell you the speaker said Thursday. As Signed also checks the signing for that day. If you prefer to keep watching the interpreter, you can choose a short cue and decide when to look. Either reading can miss a detail.
 
 ## For the judges
 
 **[Watch the 2:58 demo](https://youtu.be/W4wr8M-FOVo)** · [Google Meet at 0:53](https://youtu.be/W4wr8M-FOVo?t=53) · [Signing for yourself at 1:30](https://youtu.be/W4wr8M-FOVo?t=90) · [The API at 2:07](https://youtu.be/W4wr8M-FOVo?t=127)
 
-**One minute, no camera or account.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) and find **Thursday**. Press **Ask again**, then **Type a reply here** and type “Friday”. Show it to the signer, ask for a change to “Thursday at ten”, and confirm. Only the signer can accept an answer.
+**Watch for one decision.** The two readings agree on ten o’clock. Only the spoken one includes Thursday. The alert gives the signer a specific question to ask before the meeting moves on.
+
+**Try it in one minute, no camera or account.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) and find **Thursday**. Press **Ask again**, then **Type a reply here** and type “Friday”. Show it to the signer, ask for a change to “Thursday at ten”, and confirm. Only the signer can accept an answer.
 
 <table>
 <tr>
@@ -52,7 +56,9 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 </tr>
 </table>
 
-*The public sample on a phone. Both replies are scripted.* [More to try](docs/TRY-IT.md): [ask without recording](https://as-signed.adoranto737.workers.dev/check?cards), question a line the AI did not flag, replay a moment.
+*The public sample on a phone. Both replies are scripted.*
+
+**What if the app is wrong?** In the [landlord sample](https://as-signed.adoranto737.workers.dev/check?sample=home), the interpreter correctly said six days. IRIS read two. Replay the signing, open **Fix our reading**, then choose **You misread me**. Change “two” to “six” and press **Check again**. [More ways to try it](docs/TRY-IT.md).
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
@@ -84,7 +90,9 @@ Nothing to install, and nobody else in the call has to change anything. The page
 
 This is the developer’s paraphrase of one person’s informal trial. He knows the developer. We did not measure alert frequency, missed details or response times.
 
-**What we changed.** That feedback made us look more closely at what a wrist alert should reveal. In a busy room, a nearby person might see a name or appointment time on the watch. We kept the option to see the detail immediately and added a way to feel the cue while keeping conversation words off the watch and Android notification. We have no feedback on the new option yet.
+**How the feedback shaped the design.** The classmate valued getting a cue on his wrist. That raised a privacy question for us. In a waiting room, should the person next to you be able to read your appointment details? We [added a choice](https://github.com/LSUDOKO/as-signed/pull/49) to keep the buzz and hide the words. The signer can still review the full detail on the live page.
+
+**Check the change yourself.** Open [live settings](https://as-signed.adoranto737.workers.dev/check?live) and choose **Hide conversation words** under **Watch and Android notifications**. The [browser test](test/browser/site.pw.ts#L667) checks two consecutive alerts. Each sends a distinct generic cue to the simulated watch, and neither notification channel receives the conversation words. We have no user feedback on this privacy option yet.
 
 | What you want during a conversation | Choose before going live | What appears |
 | --- | --- | --- |
@@ -92,7 +100,7 @@ This is the developer’s paraphrase of one person’s informal trial. He knows 
 | Feel a cue without displaying the words | **Hide conversation words** | A generic **Check a detail** prompt. The live page still shows the words |
 | Watch the interpreter without interruptions | **Keep alerts for later** | No immediate word alerts. Review them after the session. Connection warnings remain visible |
 
-[Open live settings](https://as-signed.adoranto737.workers.dev/check?live) to compare the choices before granting camera access. Hiding words changes notification content only. Live recognition still processes the conversation.
+You can inspect these choices before granting camera access. Hiding words changes notification content only. Live recognition still processes the conversation.
 
 **What we know so far.** One person’s good day is encouraging. It cannot show how often an alert is right or helps in time. The [watch demonstration](#on-your-wrist) and [browser tests](test/browser/site.pw.ts) show how the feature works. The [planned pilot](docs/PILOT.md) asks whether a wrist cue helps people confirm the right detail before the conversation moves on.
 
@@ -166,7 +174,7 @@ It works both ways. **Someone speaks and it is signed to you**, or **you sign an
 </tr>
 <tr>
 <td valign="top"><img src="docs/images/school.jpg" alt="A teacher, an interpreter and a parent in a classroom. A tablet shows one line to check"><br><b>At school.</b> Signed: "My son <b>doesn't have</b> any behavioral problems". Spoken: "My son <b>has had</b> a behavior problem". <a href="https://as-signed.adoranto737.workers.dev/check?sample=school">Open the sample</a></td>
-<td valign="top"><img src="docs/images/landlord.jpg" alt="A landlord, an interpreter and a tenant in a kitchen with a dripping tap. A tablet shows one line to check"><br><b>With the landlord, where we were wrong.</b> The interpreter said six days, as signed, and IRIS read two. Press <b>You misread me</b>, fix it, and the line settles. <a href="https://as-signed.adoranto737.workers.dev/check?sample=home">Open the sample</a></td>
+<td valign="top"><img src="docs/images/landlord.jpg" alt="A landlord, an interpreter and a tenant in a kitchen with a dripping tap. A tablet shows one line to check"><br><b>With the landlord, where we were wrong.</b> The interpreter said six days, as signed, and IRIS read two. Open <b>Fix our reading</b>, choose <b>You misread me</b>, correct the number, and the line settles. <a href="https://as-signed.adoranto737.workers.dev/check?sample=home">Open the sample</a></td>
 </tr>
 </table>
 
@@ -179,7 +187,7 @@ Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those 
 | **During a conversation** | One gold word when a detail may be missing, on the page, floating over a call, on a phone or a watch. **Ask again**, **See it in ASL**, **What did I miss?** or keep it for later |
 | **When you sign and someone voices you** | A changed fact is raised. **Show my correction** in large letters, spoken out loud if you want |
 | **Afterwards** | Replay the moment slowly, mark your own, and save only the open questions or only the replies you confirmed |
-| **When we are wrong** | **You misread me** fixes our reading and compares again |
+| **When we are wrong** | Open **Fix our reading** and edit the text to compare again |
 | **When recording is unwelcome** | Request cards that work offline, with no camera, microphone or AI |
 
 [Every feature](docs/TRY-IT.md#every-feature)
