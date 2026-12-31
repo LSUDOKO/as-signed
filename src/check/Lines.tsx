@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Kind, Line, Way } from "../../shared/types";
 import { sendCorrection, speak, toAsl } from "../api";
 import { decisionLabel, type Decision } from "./review";
-import { BLANK, Icon, Join } from "../ui";
+import { Avatar } from "./Avatar";
+import { Icon, Join } from "../ui";
 
 const WHY: Record<Exclude<Kind, "same">, string> = {
   number: "A number, day or time is different",
@@ -78,12 +79,8 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision,
         {canPlay && <button className="btn" onClick={onPlay}><Icon name="play" /> Replay this moment</button>}
       </div>
       {avatar.error && <p className="bad" role="alert">{avatar.error}</p>}
-      {avatar.url && (
-        <div className="avatar">
-          <video src={avatar.url} poster={BLANK} autoPlay loop muted playsInline controls aria-label={`An avatar signs: ${line.voiced}`} />
-          <p className="dim">An avatar signs the English that was {asl ? "said aloud" : "voiced"}: “{line.voiced}”</p>
-        </div>
-      )}
+      {avatar.url && <Avatar url={avatar.url} text={line.voiced} />}
+      {typeof decision === "object" && <p><strong>Reply I confirmed</strong><br />{decision.reply}</p>}
       <div className="decide" role="group" aria-label="You decide">
         {state === "open" && <div className="acts">
           {decision ? <button className="btn small" onClick={() => decide()}>Undo decision</button> : <>
@@ -118,8 +115,15 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision,
 }
 
 /** A full-screen card to turn towards the room, with a voice for people who are not looking. */
-export function RoomCard({ text, title = "A correction from the person who is signing:", onClose }: { text: string; title?: string; onClose: () => void }) {
+export function RoomCard({ text, title = "A correction from the person who is signing:", onClose, onConfirm, onEnd }: {
+  text: string; title?: string; onClose: () => void;
+  onConfirm?: (reply: string) => void;
+  onEnd?: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [step, setStep] = useState<"show" | "reply" | "review">("show");
+  const [reply, setReply] = useState("");
+  const heading = useRef<HTMLParagraphElement>(null);
   const [words, setWords] = useState(text);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -134,10 +138,13 @@ export function RoomCard({ text, title = "A correction from the person who is si
   };
   useEffect(() => {
     ref.current?.showModal();
-    // The dialog would focus the text, and a phone would cover half of the card with its keyboard.
-    ref.current?.querySelector("button")?.focus();
     return stop;
   }, []);
+  useEffect(() => {
+    if (step !== "show") { heading.current?.focus(); return; }
+    // The dialog would focus the text, and a phone would cover half of the card with its keyboard.
+    ref.current?.querySelector("button")?.focus();
+  }, [step]);
   const say = async () => {
     setBusy(true);
     setStatus("Getting the voice…");
@@ -160,13 +167,43 @@ export function RoomCard({ text, title = "A correction from the person who is si
   return (
     <dialog ref={ref} onClose={onClose} aria-label="Card to show the room">
       <div className="card">
-        <p>{title}</p>
+        {step === "show" ? <>
+        <div><p>{title}</p>{onEnd && <p>Live recording continues while this card is open.</p>}</div>
         <textarea aria-label="The words on the card. You can change them." value={words} maxLength={600} readOnly={busy} onChange={(e) => { setWords(e.target.value); setStatus(""); }} />
         <div className="row">
           <button className="btn main" onClick={say} disabled={busy || !words.trim()}><Icon name="voice" /> Say it out loud</button>
+          {onConfirm && <button className="btn" disabled={busy || !words.trim()} onClick={() => setStep("reply")}>Type a reply here</button>}
           <button className="btn" onClick={() => ref.current?.close()}>Close</button>
+          {onEnd && <button className="btn" onClick={onEnd}>End session</button>}
           <p role="status">{status}</p>
+          <small>Speaking sends the card text to Sign-Speak.</small>
         </div>
+        </> : step === "reply" ? <>
+          <div>
+            <p ref={heading} tabIndex={-1}><strong>For the person replying</strong></p>
+            <p>{words}</p>
+            <label htmlFor="room-reply">Type the detail in your own words. Then give the screen back to the signer.</label>
+          </div>
+          <textarea id="room-reply" maxLength={400} value={reply} autoComplete="off" spellCheck={false}
+            onChange={e => setReply(e.target.value)} />
+          <div className="row">
+            <button className="btn main" disabled={!reply.trim()} onClick={() => setStep("review")}>Show reply to signer</button>
+            <button className="btn" onClick={() => { setReply(""); setStep("show"); }}>Cancel reply</button>
+            <small>The app keeps your reply on this device. The signer can save it separately.</small>
+          </div>
+        </> : <>
+          <div>
+            <p ref={heading} tabIndex={-1}><strong>For the signer · Did this answer your question?</strong></p>
+            <p>{words}</p>
+          </div>
+          <p className="answer">{reply.trim()}</p>
+          <div className="row">
+            <button className="btn main" onClick={() => { onConfirm?.(reply.trim()); ref.current?.close(); }}>I confirm this reply</button>
+            <button className="btn" onClick={() => setStep("reply")}>Ask for a change</button>
+            <button className="btn" onClick={() => ref.current?.close()}>Discard reply</button>
+            <small>Only confirm if you’re sure. This keeps the reply with your review until you leave.</small>
+          </div>
+        </>}
       </div>
     </dialog>
   );

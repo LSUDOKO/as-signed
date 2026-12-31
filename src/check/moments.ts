@@ -2,7 +2,7 @@ import type { Line } from "../../shared/types";
 
 /** Seconds since recording began. Only an automatic alert has two machine readings. */
 export type Moment = { start: number; end: number; at: number } & (
-  | { kind: "alert"; line: Line }
+  | { kind: "alert" | "question" | "resolved"; line: Line }
   | { kind: "bookmark" | "gap"; line?: never }
 );
 
@@ -19,5 +19,14 @@ export function noteGap(moments: Moment[], at: number, buffer: number) {
 }
 
 export function momentTitle(m: Moment) {
-  return (m.kind === "bookmark" ? "Your bookmark" : m.kind === "gap" ? "Weak video" : "Alert") + " at " + clock(m.at);
+  return (m.kind === "bookmark" ? "Your bookmark" : m.kind === "gap" ? "Weak video" : m.kind === "question" ? "Open question" : m.kind === "resolved" ? "Answered question" : "Alert") + " at " + clock(m.at);
+}
+
+
+/** Keep a signer's decision independent of any second machine reading. */
+export function toggleQuestion(moments: Moment[], target: Moment): Moment[] {
+  return moments.map(m => {
+    if (m !== target || (m.kind !== "question" && m.kind !== "resolved")) return m;
+    return { ...m, kind: m.kind === "question" ? "resolved" : "question" };
+  });
 }

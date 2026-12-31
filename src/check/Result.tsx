@@ -7,7 +7,7 @@ import { BLANK, Icon, InAsl } from "../ui";
 import { askFor, decisionLabel, questions, replaceQuote, replayWindow, reviewKey, type Decision } from "./review";
 import { Replay } from "./Replay";
 import { CheckLine, Pair, RoomCard } from "./Lines";
-import { bookmark, clock, type Moment } from "./moments";
+import { bookmark, clock, toggleQuestion, type Moment } from "./moments";
 import { Recap } from "./Recap";
 
 function record(session: Session, lines: Line[], decisions: Map<string, Decision>): string {
@@ -71,6 +71,8 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
   const lines = compared.ok && !incomplete ? compared.lines : [];
   const checks = lines.filter((l) => l.kind !== "same");
   const pending = checks.filter((l) => !decisions.has(reviewKey(l)));
+  const openLive = marks.flatMap(m => m.kind === "question" ? [m.line] : []);
+  const lastMark = marks.findLast(m => m.kind === "bookmark");
   const total = Math.max(1, ...signed.map((s) => s.end), ...voiced.map((s) => s.end), video.current?.duration || 0);
   const alerts = useMemo(() => new Set(checks.flatMap((l) => [...(l.signedIds ?? [l.signedId]), ...l.voicedIds])), [compared]);
 
@@ -108,12 +110,17 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
       : [...source, { id: "fix-" + crypto.randomUUID(), start: at, end: at, text }].sort((x, y) => x.start - y.start);
     return side === "signed" ? again(updated, voiced) : again(signed, updated);
   };
-  const save = (followUp: boolean) => {
-    const text = followUp ? questions(pending, session.way) : record(session, lines, decisions);
+  const replies = checks.flatMap(l => {
+    const choice = decisions.get(reviewKey(l));
+    return typeof choice === "object" ? [choice.reply] : [];
+  });
+  const save = (what: "questions" | "replies" | "record") => {
+    const text = what === "replies" ? ["Typed replies I confirmed", ...replies].join("\n\n")
+      : what === "questions" ? questions([...openLive, ...pending], session.way) : record(session, lines, decisions);
     if (phone) return phone.share(text);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-    a.download = followUp ? "as-signed-questions.txt" : "as-signed-record.txt";
+    a.download = `as-signed-${what}.txt`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -151,11 +158,11 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
           <div className="row">
             <button className="btn small" onClick={() => {
               const t = video.current?.currentTime ?? 0;
-              setMarks((old) => old.some((m) => Math.abs(m.at - t) < 0.5) ? old : [...old, bookmark(t)]);
+              setMarks((old) => old.some((m) => m.kind === "bookmark" && Math.abs(m.at - t) < 0.5) ? old : [...old, bookmark(t)]);
             }}><Icon name="bookmark" /> Mark this moment</button>
-            <span className="note" role="status">{marks.length ? `Last marked at ${clock(marks.at(-1)!.at)}` : "Save a moment for replay, even without an alert."}</span>
+            <span className="note" role="status">{lastMark ? `Last marked at ${clock(lastMark.at)}` : "Save a moment for replay, even without an alert."}</span>
           </div>
-          <Recap moments={marks} file={session.video} way={session.way} practice={session.practice} beforeReplay={() => video.current?.pause()} />
+          <Recap onResolve={question => setMarks(all => toggleQuestion(all, question))} moments={marks} file={session.video} way={session.way} practice={session.practice} beforeReplay={() => video.current?.pause()} />
         </>}
         {!asl && <Points points={points} voiced={voiced} />}
         <InAsl clip={asl ? "missed" : "result"} label="How to read this, in ASL" />
@@ -164,11 +171,12 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
       <div>
         <div className="verdict" role="status">
           <h1 ref={heading} tabIndex={-1} style={{ outline: "none" }}>
-            {busy ? "Checking again" : incomplete ? !signed.length && !voiced.length ? "No signing or speech came through" : !signed.length ? "We could not read the signing" : "We could not hear the speech" : !compared.ok || !lines.length ? "We could not compare the two sides" : checks.length === 0 ? "No line stands out" : !pending.length ? "Review complete" : pending.length === 1 ? "1 line to check" : `${pending.length} lines to check`}
+            {busy ? "Checking again" : incomplete ? !signed.length && !voiced.length ? "No signing or speech came through" : !signed.length ? "We could not read the signing" : "We could not hear the speech" : !compared.ok || !lines.length ? "We could not compare the two sides" : checks.length === 0 ? "No line stands out" : !pending.length ? openLive.length ? "Live questions remain" : "Review complete" : pending.length === 1 ? "1 line to check" : `${pending.length} lines to check`}
           </h1>
           <p className="dim">
             {incomplete ? "We need both sides to compare. Check that the microphone picks up the speaker and the camera shows the signer’s hands and face." : !compared.ok ? "Both texts are below. We are not making any claim about them." : checks.length ? asl ? "You watched the signing, so you decide. We can be wrong about either side." : "Look at your own video, then decide. We can be wrong about either side." : lines.length ? asl ? "We found no number, day, “not” or condition missing from the signing. We can miss one, so read both sides below." : "That does not prove every word was right. Read both sides below." : "Try a brighter picture with your hands and face inside the frame."}
           </p>
+          {!!openLive.length && <p>Also check your {openLive.length} saved live {openLive.length === 1 ? "question" : "questions"} by the video. These stay separate from this reading and are included in open questions.</p>}
           {!!checks.length && <p className="progress"><progress aria-label="Lines reviewed" max={checks.length} value={checks.length - pending.length} /> {checks.length - pending.length} of {checks.length} reviewed</p>}
         </div>
         {!incomplete && !compared.ok && <button className="btn main" onClick={() => again(signed, voiced)} disabled={busy}>Try the comparison again</button>}
@@ -190,19 +198,21 @@ export function Result({ session, points, onBack, initialMarks = [] }: { initial
                 video.current?.pause();
                 if (clip) setReplay({ line: l, ...clip });
               }}
-              onFix={(side, text) => void fix(l, side, text)} onCard={() => setCard(l)} />;
+              onFix={(side, text) => void fix(l, side, text)} onCard={() => { video.current?.pause(); setCard(l); }} />;
           })}
           {lines.filter((l) => l.kind === "same").map((l) => <li key={l.id + l.signed + l.voiced} className="line same"><Pair line={l} way={session.way} /></li>)}
         </ul>
         <div className="row">
-          {!!pending.length && <button className="btn main" onClick={() => save(true)} disabled={busy}><Icon name="save" /> Save open questions only</button>}
-          <button className="btn" onClick={() => save(false)} disabled={!lines.length || busy}><Icon name="save" /> Save this record</button>
+          {!!(pending.length + openLive.length) && <button className="btn main" onClick={() => save("questions")} disabled={busy}><Icon name="save" /> Save open questions only</button>}
+          {!!replies.length && <button className="btn" onClick={() => save("replies")} disabled={busy}><Icon name="save" /> Save confirmed replies only</button>}
+          <button className="btn" onClick={() => save("record")} disabled={!lines.length || busy}><Icon name="save" /> Save this record</button>
           <button className="btn quiet" onClick={onBack}><Icon name="bin" /> Delete and go back</button>
         </div>
-        <p className="note">The full record includes both readings and your decisions. Saved files may contain private words. Closing this page clears the review.</p>
+        <p className="note">The full record includes both readings and your decisions. Typed replies are saved separately. Saved files may contain private words. Closing this page clears the review.</p>
       </div>
       {replay && session.video && <Replay practice={session.practice} {...replay} src={session.video} way={session.way} onClose={() => setReplay(null)} />}
-      {card !== null && <RoomCard text={asl ? askFor(card) : card.signed} title={asl ? "From the person who is Deaf:" : undefined} onClose={() => setCard(null)} />}
+      {card !== null && <RoomCard text={asl ? askFor(card) : card.signed} title={asl ? "From the person who is Deaf:" : undefined} onConfirm={reply => setDecisions(old => new Map(old).set(reviewKey(card), { reply }))}
+        onClose={() => setCard(null)} />}
     </div>
   );
 }

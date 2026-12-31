@@ -355,3 +355,89 @@ test("holding alerts preserves the question without disclosing words to phone or
   await expect(page.getByRole("button", { name: "Replay alert 2" })).toBeVisible();
   await clean(page);
 });
+
+test("a reply requires the signer’s decision and saves separately from the readings", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 750 });
+  const network: string[] = [];
+  page.on("request", r => { if (r.url().includes("/api/")) network.push(r.url()); });
+  await page.goto("/check?sample=meeting");
+  await page.getByRole("button", { name: "Ask again" }).first().click();
+  await page.getByText("Type a reply here").click();
+  const show = page.getByText("Show reply to signer");
+  await expect(show).toBeDisabled();
+  await page.getByLabel(/Type the detail/).fill("Friday");
+  await show.click();
+  await page.getByText("Ask for a change").click();
+  await page.getByLabel(/Type the detail/).fill("Thursday in room C");
+  await show.click();
+  await clean(page);
+  await page.getByText("I confirm this reply").click();
+  await expect(page.getByText("Review complete")).toBeVisible();
+  const download = async (name: string) => {
+    const file = page.waitForEvent("download");
+    await page.getByRole("button", { name }).click();
+    return (await import("node:fs/promises")).readFile(await (await file).path(), "utf8");
+  };
+  expect(await download("Save confirmed replies only")).toBe("Typed replies I confirmed\n\nThursday in room C");
+  expect(await download("Save this record")).not.toContain("room C");
+  await page.getByText("Undo decision").click();
+  await expect(page.getByText("Save confirmed replies only")).toHaveCount(0);
+  await expect(page.getByText("1 line to check")).toBeVisible();
+  expect(network).toEqual([]);
+});
+
+test("dismissed reply never clears the line or enters an export", async ({ page }) => {
+  await page.goto("/check?sample=interview");
+  await page.getByRole("button", { name: /Correct it/ }).first().click();
+  await page.getByText("Type a reply here").click();
+  await page.getByLabel(/Type the detail/).fill("Do not save this draft");
+  await page.getByText("Show reply to signer").click();
+  await page.getByText("Discard reply").click();
+  await expect(page.getByText("0 of 2 reviewed")).toBeVisible();
+  await expect(page.getByText("Save confirmed replies only")).toHaveCount(0);
+  await expect(page.getByText("Do not save this draft")).toHaveCount(0);
+});
+
+test("a live question survives a fresh reading with no alert, without sending the question", async ({ page }) => {
+  await stub(page, missed);
+  await page.goto("/check?live");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByText("Keep your eyes on your interpreter")).toBeVisible();
+  await page.waitForTimeout(3500);
+  await emit(page, { type: "slr.transcript.delta", segments: [{ id: "s1", text: "The team meeting will be at 10:00.", status: "final" }] });
+  await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The team meeting moves to Thursday at ten." });
+  await page.getByRole("button", { name: /I’m not sure/ }).click({ timeout: 20000 });
+  await expect(page.getByText("1 saved for review")).toBeVisible();
+  await page.getByText("End session").click();
+  await page.getByText("We cleared it up").click();
+  await page.getByText("Reopen question").click();
+  await page.getByText("Show my question").click();
+  await expect(page.getByRole("textbox")).toHaveValue(/Thursday/);
+  await page.keyboard.press("Escape");
+  const side = { segments: [{ id: "s2", text: "Another reading.", start: 0, end: 1 }], status: "completed" };
+  await page.route("**/api/read?*", (r) => r.fulfill({ json: r.request().method() === "POST" ? { file: "one" } : { done: true, signed: side, voiced: side } }));
+  await page.route("**/api/compare", r => {
+    expect(r.request().postData()).not.toContain("Thursday");
+    return r.fulfill({ json: { ok: true, lines: [{ ...missed.lines[0], signed: "Another reading.", voiced: "Another reading.", kind: "same" }] } });
+  });
+  await page.getByText("Upload for review").click();
+  await expect(page.getByText("No line stands out")).toBeVisible();
+  await expect(page.getByText(/1 open question from live mode/)).toBeVisible();
+  await page.getByText("Save open questions only").click();
+  expect(JSON.stringify(await calls(page))).toContain("check this part");
+  await page.getByText("We cleared it up").click();
+  await expect(page.getByText("Save open questions only")).toHaveCount(0);
+});
+
+test("the avatar can be slowed and replayed without requesting another interpretation", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("as-signed.terms", "yes"));
+  let jobs = 0;
+  await page.route("**/api/sign*", r => r.fulfill({ json: r.request().method() === "POST" ? { id: String(++jobs) } : { status: "completed", url: "/samples/meeting.mp4" } }));
+  await page.goto("/check?sample=meeting");
+  await page.getByText("See it in ASL").click();
+  await page.getByText("Slow signing off").click();
+  await page.getByText("Replay signing").click();
+  await expect(page.locator(".avatar video")).toHaveJSProperty("playbackRate", .65);
+  expect(jobs).toBe(1);
+});

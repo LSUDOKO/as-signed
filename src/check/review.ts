@@ -1,12 +1,13 @@
 import type { Line, Seg, Way } from "../../shared/types";
 
-export type Decision = "fine" | "clarified";
+export type Decision = "fine" | "clarified" | { reply: string };
 
 /** Rechecking can renumber lines or split a segment. Never carry a decision onto changed words. */
 export const reviewKey = (l: Line) =>
   JSON.stringify([l.signedIds ?? [l.signedId], l.voicedIds, l.signed, l.voiced, l.kind, l.signedKey, l.voicedKey]);
 
 export function decisionLabel(choice: Decision, way: Way) {
+  if (typeof choice === "object") return "I confirmed the typed reply.";
   if (choice === "clarified") return "I checked this with the room.";
   return way === "to-asl" ? "I saw it signed." : "The voicing is fine.";
 }
@@ -24,7 +25,7 @@ export function replayWindow(line: Line, signed: Seg[], voiced: Seg[]) {
   };
 }
 
-export const askFor = (l: Line) => `Could you sign that again, please? I did not see this part: “${l.voicedKey || l.voiced}”`;
+export const askFor = (l: Line) => `Could you sign that again, please? I’d like to check this part: “${l.voicedKey || l.voiced}”`;
 
 /** Only unresolved questions, with no unrelated transcript or identifying session details. */
 export function questions(lines: Line[], way: Way) {
