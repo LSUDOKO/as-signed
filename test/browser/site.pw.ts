@@ -187,8 +187,106 @@ for (const [size, width, height] of [["phone", 390, 844], ["computer", 1280, 800
     test(`accessible on a ${size}: ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: "reduce" });
+      if (path.includes("?live")) await page.route("**/api/open", (r) => r.fulfill({ json: { open: true } }));
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
       if (path.includes("sample")) await expect(page.locator(".line.check").first()).toBeVisible();
       await clean(page);
     });
+
+test("live: let the signer edit a correction before showing it and keep the alert until acknowledged", async ({ page }) => {
+  const line = { ...missed.lines[0], signedId: "s1", signed: "I have 15 reports.", voiced: "I have 50 reports.", signedKey: "15", voicedKey: "50" };
+  await stub(page, { ok: true, lines: [line] });
+  await page.goto("/check");
+  await page.getByRole("radio", { name: /said for me/ }).check({ force: true });
+  await page.getByRole("button", { name: /Go live/ }).click();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByRole("heading", { name: "Watching and listening" })).toBeVisible();
+  await emit(page, { type: "slr.transcript.done", item_id: "s1", text: line.signed });
+  await emit(page, { type: "asr.transcript.done", item_id: "v1", text: line.voiced });
+  await page.getByRole("button", { name: "Show my correction" }).click();
+  await expect(page.getByRole("textbox")).toHaveValue(line.signed);
+  await page.getByRole("textbox").fill("I have fifteen reports.");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.locator(".live.alert")).toBeVisible();
+  await page.getByRole("button", { name: "I saw it" }).click();
+  await expect(page.locator(".live.alert")).toHaveCount(0);
+  const uploads: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/api/read")) uploads.push(r.url()); });
+  await page.getByRole("button", { name: "End session" }).click();
+  await page.getByText("Review live alerts on this device (1)").click();
+  await page.getByRole("button", { name: "Replay alert 1" }).click();
+  await expect(page.getByRole("dialog")).toContainText("I have 15 reports.");
+  await expect(page.getByRole("dialog").locator("video")).toHaveAttribute("src", /^blob:/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Discard recording" }).click();
+  await expect(page.getByText("Review live alerts on this device")).toHaveCount(0);
+  expect(uploads).toEqual([]);
+});
+
+test("replay keeps the signing visible at a slower speed without another upload", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const api: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/api/")) api.push(r.url()); });
+  await page.goto("/check?sample=meeting");
+  await page.getByRole("button", { name: "Replay this moment" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Thursday");
+  await expect(dialog.locator("video")).toHaveJSProperty("paused", false);
+  await dialog.getByRole("button", { name: "Slow motion off" }).click();
+  await expect(dialog.locator("video")).toHaveJSProperty("playbackRate", 0.65);
+  await clean(page);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Replay this moment" })).toBeFocused();
+  expect(api).toEqual([]);
+});
+
+test("the editable card doesn't resolve an alert and the signer can undo or export only open questions", async ({ page }) => {
+  await page.goto("/check?sample=interview");
+  await page.getByRole("button", { name: /Correct it/ }).first().click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("0 of 2 reviewed")).toBeVisible();
+  await page.getByRole("button", { name: "We cleared it up" }).first().click();
+  await expect(page.getByText("1 of 2 reviewed")).toBeVisible();
+  await clean(page);
+  const download = async (name: string) => {
+    const file = page.waitForEvent("download");
+    await page.getByRole("button", { name }).click();
+    const { readFile } = await import("node:fs/promises");
+    return readFile(await (await file).path(), "utf8");
+  };
+  const note = await download("Save open questions only");
+  expect(note).toContain("in writing");
+  expect(note).not.toMatch(/I led|Dana|twelve/);
+  const record = await download("Save this record");
+  expect(record).toContain("I checked this with the room.");
+  expect(record).toContain("Still to check");
+  await page.getByRole("button", { name: "The voicing is fine" }).click();
+  await expect(page.getByRole("heading", { name: "Review complete" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save open questions only" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo decision" }).first().click();
+  await expect(page.getByRole("heading", { name: "1 line to check" })).toBeVisible();
+});
+
+test("a missing sound track is not evidence of a missing fact", async ({ page }) => {
+  await page.route("**/samples/meeting.json", (r) => r.fulfill({ json: { ...meeting, voiced: { ...meeting.voiced, segments: [] } } }));
+  await page.goto("/check?sample=meeting");
+  await expect(page.getByRole("heading", { name: "We could not hear the speech" })).toBeVisible();
+  await expect(page.getByText("Thank you for coming.", { exact: false }).last()).toBeVisible();
+  await expect(page.locator(".line.check")).toHaveCount(0);
+});
+
+test("a direct link to Change a word opens the exercise and changing text clears the verdict", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/compare", (r) => r.fulfill({ json: missed }));
+  await page.goto("/#try");
+  await expect(page.getByLabel("Spoken line 1")).toBeInViewport();
+  const check = page.getByRole("button", { name: "Check it" });
+  await check.click();
+  await expect(page.locator("#try .line.check")).toBeVisible();
+  for (let i = 1; i <= 4; i++) await page.getByLabel("Spoken line " + i).fill("");
+  await expect(page.locator("#try .line.check")).toHaveCount(0);
+  await expect(check).toBeDisabled();
+});

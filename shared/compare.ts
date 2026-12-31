@@ -257,7 +257,7 @@ export async function compare(signed: Seg[], voiced: Seg[], chat: Chat, way: Way
   return {
     ok: true,
     lines: r.lines.map((l): Line => {
-      const turned = { ...l, signed: l.voiced, voiced: l.signed, signedKey: l.voicedKey, voicedKey: l.signedKey, signedId: l.voicedIds[0] ?? "", voicedIds: [l.signedId] };
+      const turned = { ...l, signed: l.voiced, voiced: l.signed, signedKey: l.voicedKey, voicedKey: l.signedKey, signedId: l.voicedIds[0] ?? "", signedIds: l.voicedIds, voicedIds: [l.signedId] };
       // Interpreters may rename, merge and drop. Only what someone would act on is worth a second look.
       if (l.kind === "same" || l.kind === "opposite" || (l.kind !== "thing" && weighty(l.signed))) return turned;
       return { ...turned, kind: "same", quiet: true };

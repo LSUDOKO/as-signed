@@ -25,7 +25,7 @@
   <a href="#run-it-yourself">Run it</a>
 </p>
 
-Most sign language tools step in when there is **no** interpreter. As Signed is for when there **is** one. It reads the interpreter's signing with Sign-Speak's IRIS 5, hears the room, and compares the two **by meaning**. It speaks up only when a fact went missing, while the Deaf person can still ask.
+Most sign language tools step in when there is **no** interpreter. As Signed is for when there **is** one. It reads the interpreter's signing with Sign-Speak's IRIS 5, hears the room, and compares the two **by meaning**. It flags a possible difference while the Deaf person can still ask. Either reading can be wrong.
 
 ## One missing word
 
@@ -39,13 +39,18 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 ## For the judges
 
+**[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
+
+**Try the new review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
+
+
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | It reports to the Deaf person, not to the agency, and in time to ask. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 102 unit and 20 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 110 unit and 31 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
-| **Demo** | Works now, with no account, no camera and no signer | [Three minutes](#try-it-in-three-minutes) |
+| **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
 
 ## In a real Google Meet call
 
@@ -130,6 +135,10 @@ Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those 
 | **Ask again** | A polite question for the call chat, or a large card in a room. It blames nobody |
 | **What did I miss?** | The last things that were said, raised or not. An avatar can sign any of them |
 | **Record or upload** | Both sides on one timeline. Press a line, and your own video plays that moment |
+| **Show my correction** | During a live voicing alert, edit a large card and optionally ask Sign-Speak to read it out loud |
+| **Review live alerts on this device** | After ending a session, revisit alerts and replay the local video without another upload. Discard it or explicitly upload it for a second reading |
+| **Replay this moment** | See the original signing at normal or reduced speed alongside both readings |
+| **Save open questions only** | Mark what you saw or clarified, undo decisions and save just the details that still need an answer |
 | **Correct it, out loud** | Your correction in large letters, spoken to the room |
 | **You misread me** | Fix our reading and compare again. The line settles if we were the ones who were wrong |
 | **Key points** | Write what must be said before you go in. Each one is ticked when it was voiced |
@@ -192,7 +201,7 @@ There are three steps because a language model alone raised too much. If the com
 | **What it says** | Every word, or a score | One word, and only when it matters |
 | **When it is unsure** | Says nothing about it | Shows both readings and says "you decide" |
 
-The closest public work we found: [AccessGap](https://github.com/lumuti118/accessgap) finds stretches of a recording where speech goes on and nobody signs, for the people who produce it. Call extensions translate signing when nobody interprets.
+Other public projects tackle related problems. [AccessGap](https://github.com/lumuti118/accessgap) finds periods when speech continues without signing. [Spoken For](https://github.com/Marc-Dvci/spoken-for) checks what a presenter signs against what an interpreter voices. Our main example starts with continuous signing and a day spoken to a Deaf colleague. A private alert gives the colleague a chance to ask about that day.
 
 **It never scores an interpreter** and never uses the word mistake. "Said aloud. We did not see it signed" can mean that the word was not signed, that IRIS missed it, or that speech-to-text misheard.
 
@@ -318,7 +327,7 @@ bunx wrangler dev          # http://localhost:8787
 - Live mode ends after 3 minutes on this demo, and there are daily limits, because the site is open to everyone.
 - It is not evidence for a court or a complaint. It is a reason to ask "can we check that?"
 
-**Next:** a pilot with Deaf signers and working interpreters.
+**Next** — [a pilot with Deaf signers and working interpreters](docs/PILOT.md). We have no participant results yet.
 
 ## Made for this hackathon
 

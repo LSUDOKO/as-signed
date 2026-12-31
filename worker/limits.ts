@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type { Way } from "../shared/types";
-import { api } from "./signspeak";
+import { api, ApiError } from "./signspeak";
 
 /** What one visitor and all visitors together may use in a day. The credit is finite and the site is open. */
 export const LIMITS = {
@@ -75,13 +75,20 @@ export class Call extends DurableObject<Env> {
 
   /** Remove an upload even when the page was closed before both sides were read. */
   async forget(file: string): Promise<void> {
-    await this.ctx.storage.put("file", file);
     await this.ctx.storage.setAlarm(Date.now() + 15 * 60_000);
+    await this.ctx.storage.put("file", file);
   }
 
   async hangup(): Promise<void> {
     const file = await this.ctx.storage.get<string>("file");
-    if (file) await api(this.env.SIGN_SPEAK_API_KEY, "DELETE", `/files/${file}`).catch(() => {});
+    if (file) {
+      try {
+        await api(this.env.SIGN_SPEAK_API_KEY, "DELETE", `/files/${file}`);
+      } catch (e) {
+        // Keep the ID on failure. The alarm can try again, and Cloudflare retries failed alarms.
+        if (!(e instanceof ApiError && (e.status === 404 || e.status === 410))) throw new Error("Upload cleanup failed.");
+      }
+    }
     const url = await this.ctx.storage.get<string>("url");
     // Already ended is as good as ended.
     if (url) await api(this.env.SIGN_SPEAK_API_KEY, "DELETE", url).catch(() => {});

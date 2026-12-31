@@ -323,3 +323,19 @@ dialog.ask { width: min(600px, calc(100vw - 32px)); height: fit-content; margin:
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Put the original signing and both readings in reach, including on a narrow screen. */
+.line, .pair, .card textarea, .live .now { overflow-wrap: anywhere; min-width: 0; }
+.line.reviewed { border: 1px solid var(--signed-hi); }
+.line.reviewed h2 { display: flex; align-items: center; gap: 12px; font-size: 1.4rem; }
+.line.reviewed h2 svg { width: 30px; flex: none; color: var(--signed-hi); }
+.progress { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.progress progress { width: min(160px, 100%); height: 12px; accent-color: var(--signed-hi); }
+dialog.replay { width: min(780px, calc(100vw - 24px)); max-height: 94dvh; }
+.replay video { width: 100%; max-height: 50dvh; border-radius: 12px; background: var(--ink); }
+.replay [aria-pressed="true"] { color: var(--ink); background: var(--signed-hi); }
+.replay mark { background: var(--gold-hi); color: var(--ink); }
+.live .now { align-content: safe center; }
+.live .recap { max-width: 850px; }
+.recap .lines { margin-top: 14px; }
+.recap mark { background: var(--gold-hi); color: var(--ink); }

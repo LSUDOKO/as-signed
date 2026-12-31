@@ -39,8 +39,8 @@ const id = (v: string | null, prefix: string) => {
 const chatWith = (env: Env): Chat => async (system, user) => {
   try {
     return await sarvam(env.SARVAM_API_KEY)(system, user);
-  } catch (e) {
-    console.warn("sarvam failed, using Workers AI:", e instanceof Error ? e.message : e);
+  } catch {
+    console.warn("Sarvam failed, using Workers AI.");
     const out = (await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
       temperature: 0,
       max_tokens: 3000,
@@ -50,7 +50,8 @@ const chatWith = (env: Env): Chat => async (system, user) => {
   }
 };
 
-async function upload(req: Request, key: string): Promise<string> {
+async function upload(req: Request, env: Env): Promise<string> {
+  const key = env.SIGN_SPEAK_API_KEY;
   const type = req.headers.get("content-type") ?? "";
   if (!/^(video|audio)\//.test(type)) throw new Refused(415, "Send a video or audio file.");
   if (Number(req.headers.get("content-length")) > MAX_BYTES) throw new Refused(413, "That file is over 50 MB. Trim it, or record a shorter one.");
@@ -62,16 +63,30 @@ async function upload(req: Request, key: string): Promise<string> {
   form.append("file", new Blob([bytes], { type }), `clip.${type.split(/[/;]/)[1]}`);
   type Stored = { id: string; status: string; duration_sec?: number | null; error?: { message: string } | null };
   let file: Stored = await (await api(key, "POST", "/files", form)).json();
-  for (let i = 0; file.status === "processing" && i < 40; i++) {
-    await new Promise((r) => setTimeout(r, 500));
-    file = await (await api(key, "GET", `/files/${file.id}`)).json();
+  const fileId = file.id;
+  const schedule = () => env.CALL.get(env.CALL.idFromName(fileId)).forget(fileId);
+  let scheduled = false;
+  try {
+    // A poll can time out, return unreadable JSON, or outlive the page. Arm cleanup first.
+    await schedule();
+    scheduled = true;
+    for (let i = 0; file.status === "processing" && i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      file = await (await api(key, "GET", `/files/${fileId}`)).json();
+    }
+    if (file.status !== "ready" || (file.duration_sec ?? Infinity) > MAX_SECONDS) {
+      throw new Refused(422, file.status === "ready" ? "That recording is over 3 minutes. Trim it and try again." : (file.error?.message ?? "Sign-Speak could not read that file."));
+    }
+    return fileId;
+  } catch (e) {
+    // Also covers a failure to schedule the alarm itself.
+    try {
+      await api(key, "DELETE", `/files/${fileId}`);
+    } catch {
+      if (!scheduled) await schedule().catch(() => console.error("Upload cleanup could not be scheduled."));
+    }
+    throw e;
   }
-  const seconds = file.duration_sec ?? Infinity;
-  if (file.status !== "ready" || seconds > MAX_SECONDS) {
-    await api(key, "DELETE", `/files/${file.id}`).catch(() => {});
-    throw new Refused(422, file.status === "ready" ? "That recording is over 3 minutes. Trim it and try again." : (file.error?.message ?? "Sign-Speak could not read that file."));
-  }
-  return file.id;
 }
 
 const side = (j: Job | null) => j && { status: j.status, model: j.model, confidence: j.confidence ?? null, segments: (j.segments ?? []).filter((s) => s.text.trim()), error: j.error?.message ?? null };
@@ -104,8 +119,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     const want = url.searchParams.get("want") ?? "both";
     if (want !== "voiced") await credit();
     const hint = url.searchParams.get("hint")?.slice(0, 200) || undefined;
-    const file = await upload(req, key);
-    await env.CALL.get(env.CALL.idFromName(file)).forget(file);
+    const pending = upload(req, env);
+    // Give the Worker time to register the file even if the browser disconnects mid-upload.
+    ctx.waitUntil(pending.catch(() => {}));
+    const file = await pending;
     const start = async (path: string, model: string) => ((await (await api(key, "POST", path, { model, input: { file_id: file }, hint })).json()) as Job).id;
     const [signed, voiced] = await Promise.all([
       want !== "voiced" ? start("/sign/translations", want === "signed" ? "iris.5.glance" : "iris.5.gaze") : null,
@@ -118,10 +135,11 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
   if (at === "GET /api/read") {
     const [file, s, v] = [id(url.searchParams.get("file"), "file"), id(url.searchParams.get("signed"), "slrtx"), id(url.searchParams.get("voiced"), "[a-z]+")];
+    if (!s && !v) throw new Refused(400, "Supply at least one reading job.");
     const [signed, voiced] = await Promise.all([s ? job(key, `/sign/translations/${s}`) : null, v ? job(key, `/audio/transcriptions/${v}`) : null]);
     const done = over(signed) && over(voiced);
     // The recording is only kept until both sides have been read.
-    if (done && file) ctx.waitUntil(api(key, "DELETE", `/files/${file}`).catch(() => {}));
+    if (done && file) ctx.waitUntil(env.CALL.get(env.CALL.idFromName(file)).hangup().catch(() => console.error("Upload cleanup deferred to the alarm.")));
     return Response.json({ done, signed: side(signed), voiced: side(voiced) });
   }
 
@@ -147,7 +165,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     await take("say");
     const b = await body();
     const audio = await api(key, "POST", "/audio/speech", { input: text(b.text, 600, "Text"), voice: b.voice === "male" ? "default-male" : "default-female" });
-    return new Response(audio.body, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store" } });
+    return new Response(audio.body, { headers: { "content-type": "audio/mpeg" } });
   }
 
   // The signer says IRIS misread a line, and chose to send the right words back.
@@ -190,7 +208,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (code && req.method === "GET") {
     const news = await watch(code).listen(req.headers.get("x-watch-key") ?? "", Number(url.searchParams.get("after")) || 0);
     if (!news) throw new Refused(404, "This code has ended.");
-    return Response.json(news, { headers: { "cache-control": "no-store" } });
+    return Response.json(news);
   }
   if (code && req.method === "POST") {
     await take("watch");
@@ -218,19 +236,24 @@ export async function part(req: Request, whole: Response): Promise<Response> {
   return new Response(bytes.slice(from, to + 1), { status: 206, headers });
 }
 
+function failure(e: unknown): Response {
+  if (e instanceof Refused) return Response.json({ error: e.message }, { status: e.status });
+  // Provider errors can quote a person's words. Keep those out of Worker logs.
+  console.error(e instanceof ApiError ? `Sign-Speak ${e.status} ${e.code}` : "API request failed.");
+  if (e instanceof ApiError) return Response.json({ error: e.code === "quota_exceeded" || e.status === 402 ? "The Sign-Speak credit for this demo is used up. The samples still work." : `Sign-Speak: ${e.message}` }, { status: 502 });
+  return Response.json({ error: "Something went wrong on our side. Please try again." }, { status: 500 });
+}
+
 export default {
   async fetch(req, env, ctx) {
-    if (!new URL(req.url).pathname.startsWith("/api/")) return part(req, await env.ASSETS.fetch(req));
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith("/api/")) return part(req, await env.ASSETS.fetch(req));
     // The page and the API share one address, so another site has no reason to call this.
     const origin = req.headers.get("origin");
-    if (origin && new URL(origin).host !== new URL(req.url).host && new URL(origin).hostname !== "localhost") return Response.json({ error: "Not from this site." }, { status: 403 });
-    try {
-      return await route(req, env, ctx);
-    } catch (e) {
-      if (e instanceof Refused) return Response.json({ error: e.message }, { status: e.status });
-      console.error(e instanceof ApiError ? `${e.status} ${e.code} ${e.message}` : e);
-      if (e instanceof ApiError) return Response.json({ error: e.code === "quota_exceeded" || e.status === 402 ? "The Sign-Speak credit for this demo is used up. The samples still work." : `Sign-Speak: ${e.message}` }, { status: 502 });
-      return Response.json({ error: "Something went wrong on our side. Please try again." }, { status: 500 });
-    }
+    const foreign = origin && origin !== url.origin && !/^https?:\/\/localhost(:\d+)?$/.test(origin);
+    const response = foreign ? Response.json({ error: "Not from this site." }, { status: 403 }) : await route(req, env, ctx).catch(failure);
+    // Covers transcripts, temporary links, device credentials and error messages alike.
+    response.headers.set("cache-control", "no-store");
+    return response;
   },
 } satisfies ExportedHandler<Env>;

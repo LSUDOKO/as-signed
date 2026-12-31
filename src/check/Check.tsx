@@ -24,6 +24,14 @@ export function Check() {
   const [scene, setScene] = useState<Scene>("interview");
   const [way, setWay] = useState<Way>("to-asl");
   const [agreed, setAgreed] = useState(false);
+  const [includePoints, setIncludePoints] = useState(false);
+  const sessionPoints = way === "to-voice" && agreed && includePoints ? points : [];
+  const setup = {
+    scene, setScene, agreed,
+    setAgreed: (yes: boolean) => { setAgreed(yes); if (!yes) setIncludePoints(false); },
+    points: way === "to-voice" ? points : [],
+    includePoints, setIncludePoints,
+  };
   const [open, setOpen] = useState(true);
   /** A video that another app shared with the Android app. */
   const [shared, setShared] = useState<Blob | null>(null);
@@ -34,7 +42,7 @@ export function Check() {
     setView({ at: "busy", label });
     work().then(
       (session) => { scrollTo(0, 0); setView({ at: "result", session }); },
-      (e: Error) => { setProblem(e.message); setView(from.at === "busy" || from.at === "live" ? { at: "start" } : from); },
+      (e: Error) => { setup.setAgreed(false); setProblem(e.message); setView(from.at === "busy" || from.at === "live" ? { at: "start" } : from); },
     );
   };
   const openSample = (id: string) => run(async () => {
@@ -62,6 +70,8 @@ export function Check() {
   const back = () => {
     if (view.at === "result" && view.session.video?.startsWith("blob:")) URL.revokeObjectURL(view.session.video);
     history.replaceState(null, "", "/check");
+    setup.setAgreed(false);
+    setShared(null);
     setProblem("");
     setView({ at: "start" });
   };
@@ -70,28 +80,28 @@ export function Check() {
     if (opened.current) return;
     opened.current = true;
     const q = new URLSearchParams(location.search);
-    if (q.has("shared")) void fetch("/__shared").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b?.type.startsWith("video/")) { setShared(b); setView({ at: "record" }); } }, () => {});
+    if (q.has("shared")) return void fetch("/__shared").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b?.type.startsWith("video/")) { setShared(b); setView({ at: "record" }); } }, () => {});
     if (q.has("live")) return setView({ at: "consent" });
     const s = q.get("sample");
     if (s && SAMPLES.some((x) => x.id === s)) openSample(s);
     else if (q.has("interpret")) interpret("clinic");
   }, []);
 
-  if (view.at === "live") return <Live way={way} source={view.source} points={points} onEnd={recorded} onExit={back} />;
+  if (view.at === "live") return <Live way={way} source={view.source} points={sessionPoints} onEnd={recorded} onExit={back} />;
   return (
     <>
       <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn small" onClick={back}><Icon name="back" /> Back</button>}</Bar>
       <main id="main" className="app">
         {problem && <p className="bad" role="alert">{problem}</p>}
         {view.at === "busy" && <div className="busy" role="status"><Mark busy /><h1>{view.label}</h1></div>}
-        {view.at === "result" && <Result key={view.session.title + view.session.video} session={view.session} points={points} onBack={back} />}
+        {view.at === "result" && <Result key={view.session.title + view.session.video} session={view.session} points={view.session.avatar ? [] : sessionPoints} onBack={back} />}
         {view.at === "interpret" && <Interpret sample={view.sample} run={run} />}
         {view.at === "consent" && (
           <>
             <header><h1>Before you go live</h1><p className="lead">{way === "to-asl" ? "Point the camera at your interpreter, or share the browser tab with your call. Pin the interpreter so they fill the tab." : "Point the camera at yourself."} We hear the room or the call.</p></header>
             <div className="panel narrow">
               {!open && <p role="status">Live reading is closed until midnight UTC, because today’s share of the Sign-Speak credit is used up. The samples still work.</p>}
-              <Setup {...{ scene, setScene, agreed, setAgreed }} />
+              <Setup {...setup} live />
               <div className="row">
                 <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
                 {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
@@ -106,7 +116,7 @@ export function Check() {
             <header><h1>Record or upload</h1><p className="lead">{way === "to-asl" ? "The interpreter’s hands and face need to be in the picture, and the speaker needs to be heard." : "Your hands and face need to be in the picture, and the interpreter needs to be heard."}</p></header>
             <div className="split">
               <div className="panel">
-                <Setup {...{ scene, setScene, agreed, setAgreed }} />
+                <Setup {...setup} />
                 {agreed && <Capture video audio back={way === "to-asl"} label="Start recording" onDone={recorded} />}
               </div>
               <div className="panel">
@@ -162,15 +172,27 @@ const Go = ({ icon, name, about, onClick }: { icon: IconName; name: string; abou
   <button className="way" onClick={onClick}><Icon name={icon} /><strong>{name}</strong><span>{about}</span></button>
 );
 
-function Setup({ scene, setScene, agreed, setAgreed }: { scene: Scene; setScene: (s: Scene) => void; agreed: boolean; setAgreed: (v: boolean) => void }) {
+type SetupProps = {
+  scene: Scene; setScene: (s: Scene) => void;
+  agreed: boolean; setAgreed: (v: boolean) => void;
+  points: string[]; includePoints: boolean; setIncludePoints: (v: boolean) => void;
+  live?: boolean;
+};
+function Setup({ scene, setScene, agreed, setAgreed, points, includePoints, setIncludePoints, live }: SetupProps) {
   return (
     <>
       <label className="field"><span>Where are you?</span>
         <select value={scene} onChange={(e) => setScene(e.target.value as Scene)}>{Object.entries(SCENES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}</select>
       </label>
       <label className="tick"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">The recording goes to Sign-Speak to be read, then we delete the upload. Sign-Speak may keep what it receives and use it to improve its AI. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
+        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">{live ? "Sign-Speak receives live video and audio for up to 3 minutes. When you stop, choose whether to discard the local recording or upload it for review." : "The recording goes to Sign-Speak to be read, then we delete the upload."} Sign-Speak may keep what it receives and use it to improve its AI. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
       </label>
+      {points.length > 0 && (
+        <label className="tick">
+          <input type="checkbox" disabled={!agreed} checked={includePoints} onChange={(e) => setIncludePoints(e.target.checked)} />
+          <span>Include my saved key points this time ({points.length}). <span className="dim">Optional. Sarvam or Cloudflare will compare them with what was voiced.</span></span>
+        </label>
+      )}
       <InAsl clip="consent" label="Watch this in ASL" />
     </>
   );
@@ -226,7 +248,7 @@ function PointsEditor({ points, change }: { points: string[]; change: (p: string
         <span className="field" style={{ flex: "1 1 300px" }}><input id="point" type="text" maxLength={160} value={text} onChange={(e) => setText(e.target.value)} placeholder="I am allergic to peanuts" /></span>
         <button className="btn" disabled={!text.trim() || points.length >= 8}>Add</button>
       </form>
-      <p className="note">Kept on this device, and sent only to be compared when you check a conversation. Up to 8.</p>
+      <p className="note">Save up to 8 on this device. Choose whether to send them for comparison each time. Samples never use them.</p>
     </section>
   );
 }
