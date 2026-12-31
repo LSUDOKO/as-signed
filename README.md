@@ -41,13 +41,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 **[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
 
-**[Ask without recording](https://as-signed.adoranto737.workers.dev/check?cards).** If someone declines recording or the microphone misses a side, you can still ask for access. Choose **Request an interpreter** or **Write the details**, edit the request and show the screen. Let someone type back, ask for a change, then confirm or discard. Clear both sides when done. Once loaded, the cards work offline. They use written English and cannot arrange interpreting services. The [proposed pilot](docs/PILOT.md) tests whether this works for signers who prefer ASL. The structured pilot has not run.
-
-**Follow up without uploading the recording.** If you prefer to watch the interpreter without interruptions, select **Keep alerts for later** before going live. After **End session**, open the review on your device. Choose **Keep as a question** on a held alert, then **Show my question**. Let the other person type back. You decide whether to ask for a change or confirm. Save just the unanswered questions or just the replies you confirmed. You can discard the recording without sending it for another reading. Live recognition already used the service.
-
-**Try a line the AI did not flag.** In the [meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting), mark the Thursday alert as seen. On the greeting, choose **Check this line too**. Replay the original, ask for a reply or correct a reading. **Save open questions only** now includes the greeting and leaves out the meeting day. Choosing a line makes no API request. It stays labeled as your question, even if neither recognition system reported a problem.
-
-**Check the day together.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting). Choose **Ask again** and **Type a reply here**. Try “Friday”, then **Show reply to signer**. Ask for a change to “Thursday at ten”. Only **I confirm this reply** accepts the typed answer. **Save confirmed replies only** leaves out the transcript. No account, camera or network request to a recognition service is needed.
+**One minute, no camera or account.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting) and find **Thursday**. Press **Ask again**, then **Type a reply here** and type “Friday”. Show it to the signer, ask for a change to “Thursday at ten”, and confirm. Only the signer can accept an answer.
 
 <table>
 <tr>
@@ -58,10 +52,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 </tr>
 </table>
 
-*Mobile browser walkthrough of the public sample. Both replies are scripted to illustrate a correction.*
-
-**Try the review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Try **Mark this moment** under the video and **Replay bookmark 1**. You can revisit a detail even when the software missed it. Close the replay. Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
-
+*The public sample on a phone. Both replies are scripted.* [More to try](docs/TRY-IT.md): [ask without recording](https://as-signed.adoranto737.workers.dev/check?cards), question a line the AI did not flag, replay a moment.
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
@@ -175,28 +166,17 @@ It works both ways. **Someone speaks and it is signed to you**, or **you sign an
 
 Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those out, and so do we.
 
-## Everything it can do
+## What you can do with it
 
-| Feature | What you get |
+| When | What you get |
 | --- | --- |
-| **Go live** | Camera or one shared call tab. Choose **Keep alerts for later** to focus on the interpreter. Live recognition continues and connection warnings remain visible |
-| **I’m not sure** | Keep an alert as your question. Reopen it even if a fresh comparison is silent |
-| **Type a reply here** | After a live session or in recorded review, let someone write back on the same screen. Ask for a change, discard it or confirm and save just their reply |
-| **Mark this moment** | Bookmark an exchange yourself. Replay it after the session alongside any alerts and weak video intervals, even if the comparison missed the exchange |
-| **Float over my call** | A small window on top of the call |
-| **See it in ASL** | An avatar signs the spoken line for you |
-| **Ask again** | A polite question for the call chat, or a large card in a room. It blames nobody |
-| **What did I miss?** | The last things that were said, raised or not. An avatar can sign any of them |
-| **Record or upload** | Both sides on one timeline. Press a line, and your own video plays that moment |
-| **Show my correction** | During a live voicing alert, edit a large card and optionally ask Sign-Speak to read it out loud |
-| **Review live alerts on this device** | After ending a session, revisit alerts and replay the local video without another upload. Discard it or explicitly upload it for a second reading |
-| **Replay this moment** | See the original signing at normal or reduced speed alongside both readings |
-| **Save open questions only** | Mark what you saw or clarified, undo decisions and save just the details that still need an answer |
-| **Correct it, out loud** | Your correction in large letters, spoken to the room |
-| **You misread me** | Fix our reading and compare again. The line settles if we were the ones who were wrong |
-| **Key points** | Write what must be said before you go in. Each one is ticked when it was voiced |
-| **You be the interpreter** | An avatar signs and you voice it, so you can test it alone |
-| **Change a word** | Edit what was said and compare for real, with no camera |
+| **During a conversation** | One gold word when a detail may be missing, on the page, floating over a call, on a phone or a watch. **Ask again**, **See it in ASL**, **What did I miss?** or keep it for later |
+| **When you sign and someone voices you** | A changed fact is raised. **Show my correction** in large letters, spoken out loud if you want |
+| **Afterwards** | Replay the moment slowly, mark your own, and save only the open questions or only the replies you confirmed |
+| **When we are wrong** | **You misread me** fixes our reading and compares again |
+| **When recording is unwelcome** | Request cards that work offline, with no camera, microphone or AI |
+
+[Every feature](docs/TRY-IT.md#every-feature)
 
 <table>
 <tr>
@@ -268,23 +248,13 @@ Other public projects tackle related problems. [AccessGap](https://github.com/lu
 
 ## When can the alert arrive sooner?
 
-**[Choose how long to wait](https://as-signed.adoranto737.workers.dev/check?live)** before turning on the camera. If the interpreter needs to finish a thought before signing the day, an early interruption could make it harder to follow. Under **Time for the interpreter to catch up**, choose a fixed wait of 9 or 12 seconds to turn off early checks. You can also keep alerts for later to avoid a flash or vibration. These choices stay in the open page. Comparing takes additional time.
+About **7 seconds** after the speech is final, for a missing weekday. In a [production browser trial](docs/TIMING.md) the median fell from **10.99 to 6.98 seconds (36.5%)** over three runs per build. That trial used the live comparison service with simulated transcript arrivals for one script, so it leaves out the time to recognize speech and signing.
 
-The adaptive setting remains the default. The measurements below apply to that setting.
+- The page asks early only when a spoken weekday is missing and the signing has already moved on to the next sentence. Everything else waits nine seconds, because interpreters work behind the speaker.
+- [You choose the wait](https://as-signed.adoranto737.workers.dev/check?live): adaptive, always 9 or always 12 seconds, or hold every alert for later.
+- If the missing word is signed while we check, we read the sentence again before interrupting.
 
-**[Production browser trial](docs/TIMING.md) · 10.99 to 6.98 seconds.** Median time from the final speech transcript to seeing Thursday fell by **4.01 seconds (36.5%)** in three runs per build. We used the live comparison service and simulated transcript arrivals for one script. The test excludes the time to recognize speech and signing.
-
-The earlier build waited nine seconds for the interpreter and polled once per second. It could still be waiting after the interpreter had signed the next sentence. The browser now checks every quarter second. It can send a comparison after five seconds if a spoken weekday is missing, the number in that sentence is already in the finalized signing and a word from the next sentence follows it. The server must agree on the weekday. A day that arrives while the request runs cancels the early alert. Weak video still blocks alerts. Other cases keep the full wait.
-
-| Evidence | What happened | What it measures |
-| --- | --- | --- |
-| [Original IRIS sessions](docs/REPLAY.md) | 10.2–10.9 seconds to six weekday alerts | Time from final speech recognition to the screen on the older build |
-| [Offline replay](eval/timing.ts) | Five opportunities at 5.0–7.6 seconds across three of four omission sessions with no weak samples. None in three faithful sessions | Earliest eligible request, excluding server time. Five sessions with weak samples excluded. The faithful script did not say Thursday |
-| [Browser regression tests](test/browser/site.pw.ts) | 5.43 seconds to a visible alert in one simulated run. A late draft containing Thursday suppressed the alert in a second test | Browser behavior with simulated recognition and a saved comparison. Real network and interpreter delays vary |
-
-Run `bun eval/timing.ts` to reproduce the scheduling estimate. The logs retain only the last three phrases per update, so the replay approximates final segments by text. Earlier checks can cost one extra comparison per eligible sentence and may interrupt someone who signs the day later. We still need fresh live trials across signers and speaking speeds.
-
-**What if the words change but the numbers match?** The [comparison tests](test/compare.test.ts) now cover “by six on Monday” versus “after six on Monday” and “over $30” versus “$30 or more”. The same number can change a deadline or who qualifies. The deployed service caught both [previously missed examples](docs/TIMING.md#do-deadlines-survive-comparison) and stayed quiet on both identical controls. These rules operate on transcripts. They cannot recover a word missed by both recognizers.
+[How this was measured, and its limits](docs/TIMING.md)
 
 ## Proof
 

@@ -44,3 +44,23 @@ A comparison takes a second or more, and the interpreter keeps signing. Reviewin
 In a live session the server also gives the first language model six seconds before it turns to the spare, instead of forty.
 
 A second reading adds the time of one more comparison to that alert. It happens only when the very fact that looked missing turned up during the check. These tests simulate media, recognition and the comparison. They show what the page does with a late or lost answer. They do not show how often that happens in a real conversation.
+
+## Choosing the wait, and why it is not shorter
+
+**[Choose how long to wait](https://as-signed.adoranto737.workers.dev/check?live)** before turning on the camera. If the interpreter needs to finish a thought before signing the day, an early interruption could make it harder to follow. Under **Time for the interpreter to catch up**, choose a fixed wait of 9 or 12 seconds to turn off early checks. You can also keep alerts for later to avoid a flash or vibration. These choices stay in the open page. Comparing takes additional time.
+
+The adaptive setting remains the default. The measurements below apply to that setting.
+
+**[Production browser trial](#what-the-clock-measured) · 10.99 to 6.98 seconds.** Median time from the final speech transcript to seeing Thursday fell by **4.01 seconds (36.5%)** in three runs per build. We used the live comparison service and simulated transcript arrivals for one script. The test excludes the time to recognize speech and signing.
+
+The earlier build waited nine seconds for the interpreter and polled once per second. It could still be waiting after the interpreter had signed the next sentence. The browser now checks every quarter second. It can send a comparison after five seconds if a spoken weekday is missing, the number in that sentence is already in the finalized signing and a word from the next sentence follows it. The server must agree on the weekday. A day that arrives while the request runs cancels the early alert. Weak video still blocks alerts. Other cases keep the full wait.
+
+| Evidence | What happened | What it measures |
+| --- | --- | --- |
+| [Original IRIS sessions](REPLAY.md) | 10.2–10.9 seconds to six weekday alerts | Time from final speech recognition to the screen on the older build |
+| [Offline replay](../eval/timing.ts) | Five opportunities at 5.0–7.6 seconds across three of four omission sessions with no weak samples. None in three faithful sessions | Earliest eligible request, excluding server time. Five sessions with weak samples excluded. The faithful script did not say Thursday |
+| [Browser regression tests](../test/browser/site.pw.ts) | 5.43 seconds to a visible alert in one simulated run. A late draft containing Thursday suppressed the alert in a second test | Browser behavior with simulated recognition and a saved comparison. Real network and interpreter delays vary |
+
+Run `bun eval/timing.ts` to reproduce the scheduling estimate. The logs retain only the last three phrases per update, so the replay approximates final segments by text. Earlier checks can cost one extra comparison per eligible sentence and may interrupt someone who signs the day later. We still need fresh live trials across signers and speaking speeds.
+
+**What if the words change but the numbers match?** The [comparison tests](../test/compare.test.ts) now cover “by six on Monday” versus “after six on Monday” and “over $30” versus “$30 or more”. The same number can change a deadline or who qualifies. The deployed service caught both [previously missed examples](#do-deadlines-survive-comparison) and stayed quiet on both identical controls. These rules operate on transcripts. They cannot recover a word missed by both recognizers.
