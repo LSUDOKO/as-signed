@@ -165,4 +165,4 @@ The signers are Sign-Speak avatars and the interpreter voices are generated with
 
 ## What has not been tested
 
-The developer has reported [one informal trial](../README.md#first-user-feedback). The planned study with Deaf signers and working interpreters has not run. We do not know how often it would raise a line in a real appointment, or whether a glance at the live screen is comfortable while signing. Those are the first two questions for a pilot.
+A deaf classmate of the developer used the site for a day, and [his feedback](../README.md#first-user-feedback) is reported as one informal trial. No working interpreter has tested it. The planned study with Deaf signers and working interpreters has not run. We do not know how often it would raise a line in a real appointment, or whether a glance at the live screen is comfortable while signing. Those are the first two questions for a pilot.

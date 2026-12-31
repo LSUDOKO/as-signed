@@ -56,7 +56,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
-| **Impact for Deaf people** | One informal tester singled out the watch for everyday use. The signer chooses what appears on the wrist and when to interrupt. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
+| **Impact for Deaf people** | A deaf classmate used it for a day in his own conversations and singled out the watch. The signer chooses what appears on the wrist and when to interrupt. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
 | **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 142 unit and 53 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
@@ -76,7 +76,9 @@ Nothing to install, and nobody else in the call has to change anything. The page
 
 ## First user feedback
 
-A friend of the developer tried As Signed and said they could see themselves using it day to day. What stood out was getting an alert directly on the watch. They also said they felt able to control the app in use. This is the developer’s paraphrase of one informal trial.
+**A deaf person used As Signed for a day.** On 31 December 2026 a deaf classmate of the developer tried the site in his own everyday conversations. He said he liked it, called it a very good project and could see himself using it day to day. What stood out was getting an alert directly on the watch, and he felt able to control the app in use. He reported nothing that confused him and nothing that failed.
+
+This is the developer’s paraphrase of one person’s informal trial. He knows the developer, and we counted no alerts, misses or times.
 
 **What we changed.** That feedback made us look more closely at what a wrist alert should reveal. In a busy room, a nearby person might see a name or appointment time on the watch. We kept the option to see the detail immediately and added a way to feel the cue while keeping conversation words off the watch and Android notification. We have no feedback on the new option yet.
 
@@ -88,7 +90,7 @@ A friend of the developer tried As Signed and said they could see themselves usi
 
 [Open live settings](https://as-signed.adoranto737.workers.dev/check?live) to compare the choices before granting camera access. Hiding words changes notification content only. Live recognition still processes the conversation.
 
-**What we know so far.** One person described a benefit they expect in everyday use. We have no daily usage counts or timed task results from that trial. The [watch demonstration](#on-your-wrist) and [browser tests](test/browser/site.pw.ts) show how the feature works. The [planned pilot](docs/PILOT.md) asks whether a wrist cue helps people confirm the right detail before the conversation moves on.
+**What we know so far.** One person’s good day is encouraging. It cannot show how often an alert is right or helps in time. The [watch demonstration](#on-your-wrist) and [browser tests](test/browser/site.pw.ts) show how the feature works. The [planned pilot](docs/PILOT.md) asks whether a wrist cue helps people confirm the right detail before the conversation moves on.
 
 ## On your wrist
 
