@@ -117,7 +117,7 @@ The developer knows this tester and paraphrased his feedback. We did not time hi
 
 A second tester used As Signed in the morning and again in the evening. In a follow-up by text, he said he **recovered missing information** and **noticed no incorrect alerts** across the two sessions.
 
-He found it especially helpful to receive alerts directly on his wrist. He also used the voice feature and found it useful. He liked the interface and said he planned to keep using As Signed over the next few days.
+He tried the alerts on a Samsung watch and especially liked getting them directly on his wrist. He also used the voice feature and found it useful. He liked the interface and said he planned to keep using As Signed over the next few days.
 
 He gave permission to share this summary anonymously. His account did not include the total number of alerts or missing details, so we cannot calculate a false-alert rate or a recovery rate.
 
@@ -324,7 +324,7 @@ Sixty text pairs, written by a separate AI that never saw our code or rules. Fir
 | Real Google Meet call | "Thursday" raised in **3 of 4** live sessions | One had a bad connection and raised nothing. One call, one clip, an avatar signing: it is not a rate |
 | Live IRIS 5, twelve logged sessions | The left-out day raised in **5 of 6**, 10.2 to 10.9 seconds after the final speech transcript on the earlier build. **1 false alarm** in all twelve, since fixed | One avatar clip, and we tuned on it. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
 | IRIS 5 on short avatar clips | A number or day misread in **7 of 24** | Why the app never blames the interpreter |
-| Watch app, two live sessions in a Wear OS 5 emulator | "Thursday" on the watch **half a second to 2 seconds** after the page | An emulator cannot show the buzz. A real Wear OS watch comes next |
+| Watch app, two live sessions in a Wear OS 5 emulator | "Thursday" on the watch **half a second to 2 seconds** after the page | These times apply only to the emulator. The [Samsung watch trial](#first-user-feedback) did not measure delivery time or confirm whether alerts came through the Wear OS app or phone notifications |
 | Accessibility check (axe, WCAG 2.2 AA) | **0 violations** on five pages, two sizes and a live alert | Runs in CI on every change. A machine finds only some problems |
 
 The comparison was tested on text, as if both sides had been read perfectly. In a real recording, a misread sign or a misheard word comes on top.
