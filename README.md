@@ -249,6 +249,8 @@ Other public projects tackle related problems. [AccessGap](https://github.com/lu
 
 ## When can the alert arrive sooner?
 
+**[Production browser trial](docs/TIMING.md) · 10.99 to 6.98 seconds.** Median time from the final speech transcript to seeing Thursday fell by **4.01 seconds (36.5%)** in three runs per build. We used the live comparison service and simulated transcript arrivals for one script. The test excludes the time to recognize speech and signing.
+
 The old browser waited nine seconds for the interpreter and polled once per second. It could still be waiting after the interpreter had signed the next sentence. The browser now checks every quarter second. It can send a comparison after five seconds if a spoken weekday is missing, the number in that sentence is already in the finalized signing and a word from the next sentence follows it. The server must agree on the weekday. A day that arrives while the request runs cancels the early alert. Weak video still blocks alerts. Other cases keep the full wait.
 
 | Evidence | What happened | What it measures |
@@ -259,7 +261,7 @@ The old browser waited nine seconds for the interpreter and polled once per seco
 
 Run `bun eval/timing.ts` to reproduce the scheduling estimate. The logs retain only the last three phrases per update, so the replay approximates final segments by text. Earlier checks can cost one extra comparison per eligible sentence and may interrupt someone who signs the day later. We still need fresh live trials across signers and speaking speeds.
 
-**What if the words change but the numbers match?** The [comparison tests](test/compare.test.ts) now cover “by six on Monday” versus “after six on Monday” and “over $30” versus “$30 or more”. The same number can change a deadline or who qualifies. These rules operate on transcripts. They cannot recover a word missed by both recognizers.
+**What if the words change but the numbers match?** The [comparison tests](test/compare.test.ts) now cover “by six on Monday” versus “after six on Monday” and “over $30” versus “$30 or more”. The same number can change a deadline or who qualifies. The deployed service caught both [previously missed examples](docs/TIMING.md#do-deadlines-survive-comparison) and stayed quiet on both identical controls. These rules operate on transcripts. They cannot recover a word missed by both recognizers.
 
 ## Proof
 
