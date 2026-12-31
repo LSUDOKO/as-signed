@@ -199,18 +199,31 @@ function sameClauseSequence(a: string, b: string) {
   return normalize(a) === normalize(b);
 }
 
+// Bare "by eight" can describe a quantity. Require the same explicit clock
+// reference on both sides before overriding a reader about a deadline.
+const deadline = /\b(by|after)\s+((?:\d{1,2}(?::\d\d)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:[ap]\.?m\b|o['’]clock\b|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b))/i;
+
 // With a single shared threshold, including the boundary changes who qualifies.
 // Restrict the check to explicit, unnegated comparisons on the same side of it.
 function boundaryChanged(a: string, b: string) {
   const n = facts(a), m = facts(b);
-  if (n.length !== 1 || m.length !== 1 || n[0] !== m[0] || !Number.isFinite(Number(n[0]))) return false;
-  if (NOT.test(a) || NOT.test(b)) return false;
+  if (NOT.test(a) || NOT.test(b) || n.join() !== m.join()) return false;
+  const xTime = a.toLowerCase().match(deadline), yTime = b.toLowerCase().match(deadline);
+  if (xTime && yTime && xTime[1] !== yTime[1] && xTime[2] === yTime[2] &&
+      n.length === facts(xTime[2]!).length) return true;
+  if (n.length !== 1 || !Number.isFinite(Number(n[0]))) return false;
+  // "Over" may belong to a verb ("hand over") or refer to a location.
+  const threshold = (text: string, direction: RegExp) => {
+    const amount = text.match(direction)?.[1];
+    return !!amount && facts(amount)[0] === n[0];
+  };
   const lower = /\b(less|fewer) than\b/i;
   const upper = /\b(more|greater) than\b/i;
   const includesLow = /\b(at most|or less|or fewer)\b/i;
   const includesHigh = /\b(at least|or more|or greater)\b/i;
   const differs = (x: string, y: string) =>
-    (lower.test(x) && includesLow.test(y)) || (upper.test(x) && includesHigh.test(y));
+    (includesLow.test(y) && !includesLow.test(x) && (lower.test(x) || threshold(x, /\bunder\s+\$?([\w.]+)/i))) ||
+    (includesHigh.test(y) && !includesHigh.test(x) && (upper.test(x) || threshold(x, /\bover\s+\$?([\w.]+)/i)));
   return differs(a, b) || differs(b, a);
 }
 

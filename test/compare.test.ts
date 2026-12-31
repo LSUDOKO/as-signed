@@ -259,6 +259,13 @@ describe("production recheck of the meeting", () => {
 });
 
 it.each([
+  ["Submit by six on Monday.", "Submit after six on Monday.", "number"],
+  ["Check in after 8 pm.", "Check in by 8 pm.", "number"],
+  ["Submit by six on Monday.", "Submit no later than six on Monday.", "same"],
+  ["Call after lunch by 8 pm.", "Call by 8 pm after lunch.", "same"],
+  ["Free for orders over $30.", "Free for orders of $30 or more.", "number"],
+  ["Groups of ten or fewer.", "Groups of under ten.", "number"],
+  ["Hand over ten dollars or more.", "Give at least ten dollars.", "same"],
   ["Entry costs less than 10 dollars.", "Entry costs 10 dollars or less.", "number"],
   ["Meals for at least ten guests.", "Meals for more than ten guests.", "number"],
   ["There are no more than ten seats.", "There are at most ten seats.", "same"],

@@ -536,3 +536,38 @@ test("declining live capture still allows a custom request and discarded reply",
   await page.getByText("Type a reply here").click();
   await expect(page.getByRole("textbox")).toHaveValue("");
 });
+
+for (const late of [false, true]) {
+  test(`live weekday check ${late ? "withdraws on a late sign" : "alerts before the usual nine seconds"}`, async ({ page }) => {
+    await stub(page, missed);
+    let comparisons = 0;
+    const sign = (text: string) => emit(page, { type: "slr.transcript.delta", segments: [
+      { id: "s1", text: "The team meeting will be at 10:00.", status: "final" },
+      { id: "s2", text: "Send an email.", status: "final" },
+      { id: "s3", text, status: "tentative" },
+    ] });
+    await page.route("**/api/compare", async r => {
+      comparisons++;
+      if (late && comparisons === 1) await sign("Thursday");
+      await r.fulfill({ json: comparisons === 1 ? missed : { ok: true, lines: [] } });
+    });
+    await page.goto("/check?live");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Use the camera" }).click();
+    await expect(page.getByRole("heading", { name: "Keep your eyes on your interpreter" })).toBeVisible();
+    await page.waitForTimeout(3200);
+    const start = Date.now();
+    await emit(page, { type: "asr.transcript.done", item_id: "v1", text: "The meeting moves to Thursday at ten." });
+    await emit(page, { type: "asr.transcript.done", item_id: "v2", text: "Send an email." });
+    await page.waitForTimeout(100);
+    await sign("Bring copies.");
+    if (!late) {
+      await expect(page.locator(".live .big")).toHaveText("Thursday", { timeout: 8300 });
+      console.log("Simulated weekday alert after final speech (ms)", Date.now() - start);
+    }
+    await expect.poll(() => comparisons, { timeout: 8500 }).toBeGreaterThan(0);
+    await page.waitForTimeout(Math.max(0, start + 9800 - Date.now()));
+    expect((await calls(page)).filter(c => c[0] === "alert")).toHaveLength(late ? 0 : 1);
+    expect(comparisons).toBeGreaterThanOrEqual(2);
+  });
+}

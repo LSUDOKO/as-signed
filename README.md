@@ -63,8 +63,8 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
-| **Impact for Deaf people** | It reports to the Deaf person, not to the agency, and in time to ask. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 130 unit and 42 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Impact for Deaf people** | The signer decides whether to interrupt, revisit a moment or discard it. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 138 unit and 44 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -124,6 +124,21 @@ On an iPhone, open the site in Safari.</td>
 <td width="38%" valign="top"><img src="docs/images/phone-app.gif" alt="The Android app on a Pixel 10: a sample is sent to Sign-Speak, comes back with one gold line about Thursday, Ask again opens a card, then live mode starts" width="100%"><br><sub>Recorded on a real Google Pixel 10.</sub></td>
 </tr>
 </table>
+
+## Why it matters
+
+**Could I check the deadline before the meeting moves on?** A useful alert has to help someone ask in time. It also has to be worth looking away from the interpreter.
+
+- **Following the details.** In [Crume and Langer’s art lesson study](https://doi.org/10.1093/jdsade/enae053), 19 deaf adults fluent in ASL answered **41.6%** of questions about specific lesson segments correctly after watching school interpreters. Sixteen hearing adults who watched the teacher directly answered **94.5%** correctly. Those scores measure comprehension in one lesson. They cannot tell us how often interpreters omit words.
+- **Knowing where to look.** In [an eye-tracking experiment at Rochester Institute of Technology](https://pmc.ncbi.nlm.nih.gov/articles/PMC1440927/), 22 deaf students spent about **63%** of their viewing time on the interpreter and **22%** on the visual display. Their gaze also shifted to the instructor. An alert adds another place to look. That’s why As Signed shows a short prompt and lets you save a question for later.
+- **Using video at the clinic.** In [a 2016–2018 US survey](https://rehab.jmir.org/2019/1/e13233), **327 of 555** deaf adults who used ASL as a primary language and had used video remote interpreting in health care in the past year rated the service unsatisfactory. The survey measured satisfaction with the service as a whole. It cannot pinpoint what went wrong in a conversation.
+
+- The other direction is just as hidden. Asked about judging it, a Deaf leader said: "It is however hard for me to assess that, **it's even impossible**." ([Haug and others, 2017](https://doi.org/10.1556/084.2017.18.1.5), 14 Deaf leaders in 7 countries)
+- Deaf academics describe **pausing to lipread the interpreter**, and watching whether people laugh at the right moment. ([O'Brien and others, 2023](https://doi.org/10.12807/ti.115202.2023.a02))
+
+**What changes for the signer?** A transcript can show what the speaker said. It cannot show which of those details the interpreter conveyed. In the [meeting example](https://as-signed.adoranto737.workers.dev/check?sample=meeting), both readings include ten. Only the spoken one includes Thursday. The signer can ask about that single word, replay the original signing, challenge the software or confirm the answer without sending a report to a manager. If recording is unwelcome, [private cards](https://as-signed.adoranto737.workers.dev/check?cards) let someone request access without starting a session. The cards still require written English.
+
+**What we still need to learn.** None of these studies tested As Signed. Our [proposed pilot](docs/PILOT.md) asks Deaf signers to try comparable meetings with and without alerts. We’ll count how often they confirm the right detail before the topic changes, how long it takes and how often an alert interrupts them unnecessarily. We have no participant results yet.
 
 ## Where it helps
 
@@ -191,7 +206,7 @@ Without IRIS 5 there is no As Signed. Every reading of signs, every spoken word 
 **What we learned by running it live, and built in:**
 
 - **A final phrase can lose a number that an earlier draft held.** We keep that draft, which removed a source of false alarms.
-- **Interpreters work seconds behind the speaker.** Each spoken sentence is judged once, 9 seconds after it was heard, against signing from up to 25 seconds before it.
+- **Interpreters work seconds behind the speaker.** The usual wait is nine seconds after the final speech transcript. [A narrower weekday check](#when-can-the-alert-arrive-sooner) can start at five seconds if the signing has moved on.
 - **On a weak upload the browser shrinks the picture, and IRIS then reads things nobody signed.** We ask the browser to drop frames before it shrinks the hands, measure what is really sent every 1.5 seconds, and raise nothing until the picture is clear.
 - **A confidence of 0.99 did not mean the reading was right.** So an alert shows what was said and what we read, and leaves the decision to the person who saw the signing.
 
@@ -232,6 +247,20 @@ Other public projects tackle related problems. [AccessGap](https://github.com/lu
 | An "if", "until" or "unless" that got lost | ASL grammar: topic first, plainer words, merged sentences |
 | For what was said in your name: also a different medicine, person, place or thing, and whole statements | Anything it cannot compare. It says so |
 
+## When can the alert arrive sooner?
+
+The old browser waited nine seconds for the interpreter and polled once per second. It could still be waiting after the interpreter had signed the next sentence. The browser now checks every quarter second. It can send a comparison after five seconds if a spoken weekday is missing, the number in that sentence is already in the finalized signing and a word from the next sentence follows it. The server must agree on the weekday. A day that arrives while the request runs cancels the early alert. Weak video still blocks alerts. Other cases keep the full wait.
+
+| Evidence | What happened | What it measures |
+| --- | --- | --- |
+| [Original IRIS sessions](docs/REPLAY.md) | 10.2–10.9 seconds to six weekday alerts | Time from final speech recognition to the screen on the older build |
+| [Offline replay](eval/timing.ts) | Five opportunities at 5.0–7.6 seconds across three of four omission sessions with no weak samples. None in three faithful sessions | Earliest eligible request, excluding server time. Five sessions with weak samples excluded. The faithful script did not say Thursday |
+| [Browser regression tests](test/browser/site.pw.ts) | 5.43 seconds to a visible alert in one simulated run. A late draft containing Thursday suppressed the alert in a second test | Browser behavior with simulated recognition and a saved comparison. Real network and interpreter delays vary |
+
+Run `bun eval/timing.ts` to reproduce the scheduling estimate. The logs retain only the last three phrases per update, so the replay approximates final segments by text. Earlier checks can cost one extra comparison per eligible sentence and may interrupt someone who signs the day later. We still need fresh live trials across signers and speaking speeds.
+
+**What if the words change but the numbers match?** The [comparison tests](test/compare.test.ts) now cover “by six on Monday” versus “after six on Monday” and “over $30” versus “$30 or more”. The same number can change a deadline or who qualifies. These rules operate on transcripts. They cannot recover a word missed by both recognizers.
+
 ## Proof
 
 <img src="docs/images/proof.jpg" alt="Thirty tiles for changed lines, 24 of them gold: caught. Thirty tiles for faithful lines, 2 of them gold: raised by mistake" width="100%">
@@ -249,7 +278,7 @@ Sixty text pairs, written by a separate AI that never saw our code or rules. Fir
 | Said for you: changes raised | **36, 39, 38 of 40** | Three runs |
 | Said for you: faithful voicings raised by mistake | **4, 3, 3 of 40** | The same runs |
 | Real Google Meet call | "Thursday" raised in **3 of 4** live sessions | One had a bad connection and raised nothing. One call, one clip, an avatar signing: it is not a rate |
-| Live IRIS 5, twelve logged sessions | The left-out day raised in **5 of 6**, 10 to 11 seconds after it was said. **1 false alarm** in all twelve, since fixed | One avatar clip, and we tuned on it. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
+| Live IRIS 5, twelve logged sessions | The left-out day raised in **5 of 6**, 10.2 to 10.9 seconds after the final speech transcript on the earlier build. **1 false alarm** in all twelve, since fixed | One avatar clip, and we tuned on it. The [13 sessions before](docs/RESULTS.md#live-with-iris-5) had more false alarms, and they are published too |
 | IRIS 5 on short avatar clips | A number or day misread in **7 of 24** | Why the app never blames the interpreter |
 | Watch app, two live sessions in a Wear OS 5 emulator | "Thursday" on the watch **half a second to 2 seconds** after the page | An emulator cannot show the buzz. A real Wear OS watch comes next |
 | Accessibility check (axe, WCAG 2.2 AA) | **0 violations** on five pages, two sizes and a live alert | Runs in CI on every change. A machine finds only some problems |
@@ -282,12 +311,6 @@ The comparison was tested on text, as if both sides had been read perfectly. In 
 </tr>
 </table>
 </details>
-
-## Why it matters
-
-- In a 2024 study, 19 deaf adults watched the same ten-minute art lesson through working school interpreters and answered **41.6%** of the questions correctly. 16 hearing adults who listened to the teacher answered **94.5%**. One of the deaf adults said: **"I shouldn't have to assume or guess."** ([Crume and Langer, 2024](https://doi.org/10.1093/jdsade/enae053)) It is one lesson and small groups, so read it as a sign of the problem, not as a rate.
-- The other direction is just as hidden. Asked about judging it, a Deaf leader said: "It is however hard for me to assess that, **it's even impossible**." ([Haug and others, 2017](https://doi.org/10.1556/084.2017.18.1.5), 14 Deaf leaders in 7 countries)
-- Deaf academics describe **pausing to lipread the interpreter**, and watching whether people laugh at the right moment. ([O'Brien and others, 2023](https://doi.org/10.12807/ti.115202.2023.a02))
 
 ## Accessibility
 
