@@ -43,13 +43,24 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 **Check the day together.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting). Choose **Ask again** and **Type a reply here**. Try “Friday”, then **Show reply to signer**. Ask for a change to “Thursday at ten”. Only **I confirm this reply** accepts the typed answer. **Save confirmed replies only** leaves out the transcript. No account, camera or network request to a recognition service is needed.
 
+<table>
+<tr>
+<td width="25%"><img src="docs/images/reply-1.png" alt="Question card asking to check Thursday"></td>
+<td width="25%"><img src="docs/images/reply-2.png" alt="The typed answer says Friday. The signer can ask for a change."></td>
+<td width="25%"><img src="docs/images/reply-3.png" alt="The revised answer says Thursday at ten. Only the signer confirms."></td>
+<td width="25%"><img src="docs/images/reply-4.png" alt="Confirmed reply stays separate from the machine readings. Undo remains available."></td>
+</tr>
+</table>
+
+*Mobile browser walkthrough of the public sample. Both replies are scripted to illustrate a correction.*
+
 **Try the review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Try **Mark this moment** under the video and **Replay bookmark 1**. You can revisit a detail even when the software missed it. Close the replay. Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
 
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | It reports to the Deaf person, not to the agency, and in time to ask. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 120 unit and 38 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 130 unit and 38 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -223,7 +234,7 @@ Other public projects tackle related problems. [AccessGap](https://github.com/lu
 
 **What survives recognition?** On the [five saved scenes](docs/REPLAY.md), the highlighted words name 6 of 7 changes. One of 12 faithful pairs raises an alert. The missed headcount and the false alarm both illustrate how recognition can fail. Run `bun eval/replay.ts` offline to check the recorded decisions, the numeric rules against 24 IRIS readings and all 25 logged live sessions.
 
-A [harder set of 48 synthetic text pairs](docs/EXCHANGES.md) exposed errors around dates, quantities and conditions. The original build caught 13 of 24 changes and flagged 5 of 24 faithful pairs. The new comparison asks for a second reading when the same numbers might lead to different actions.
+A [harder set of 48 synthetic text pairs](docs/EXCHANGES.md) exposed errors around dates, quantities and conditions. The original build caught 13 of 24 changes and flagged 5 of 24 faithful pairs. After development on those cases, the next build caught 22 of 24 and flagged 1 of 24. On a **separate 32-pair first pass** it caught 15 of 16 changes and flagged 3 of 16 faithful pairs. These are text comparisons. We subsequently changed the clock and quantity checks again. Each run is tied to its version in the evaluation notes.
 
 Sixty text pairs, written by a separate AI that never saw our code or rules. First try. Every pair, every miss and every live log is in this repository: [docs/RESULTS.md](docs/RESULTS.md).
 

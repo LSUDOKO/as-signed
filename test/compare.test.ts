@@ -235,3 +235,39 @@ describe("same quantities, different instructions", () => {
     expect(await check(`Pay ${amount} dollars.`, "Pay $1200.", "same")).toMatchObject({ lines: [{ kind: "number", voicedKey: amount }] });
   });
 });
+
+describe("production recheck of the meeting", () => {
+  const replay = (spoken: string, signed: string, answer: string) =>
+    compare(segs("g", signed), segs("a", spoken), model([{
+      spoken_line: "s1", signed_lines: ["v1"], kind: "same", spoken, signed,
+    }], [answer]), "to-asl");
+  it("a meeting moving to a day is not a clock expression", async () => {
+    const result = await replay("The team meeting moves to Thursday at ten.", "The team meeting will be at 10:00.", "same");
+    expect(result).toMatchObject({ lines: [{ kind: "number", voicedKey: "Thursday" }] });
+  });
+  it("a valid time conversion cannot erase a missing day", async () => {
+    const result = await replay("Meet on Tuesday at twenty past eight.", "Meet at 8:20.", "same");
+    expect(result).toMatchObject({ lines: [{ kind: "number", voicedKey: "Tuesday" }] });
+  });
+  it("still accepts an equivalent time reading", async () => {
+    expect(await replay("Arrive at twenty past eight.", "Arrive at 8:20.", "same")).toMatchObject({ lines: [{ kind: "same" }] });
+  });
+  it("a sentence break alone does not change the condition", async () => {
+    const result = await replay("If you can't come, please email me and bring two copies.", "If you can't come, please email me. Bring two copies.", "differs");
+    expect(result).toMatchObject({ lines: [{ kind: "same" }] });
+  });
+});
+
+it.each([
+  ["Entry costs less than 10 dollars.", "Entry costs 10 dollars or less.", "number"],
+  ["Meals for at least ten guests.", "Meals for more than ten guests.", "number"],
+  ["There are no more than ten seats.", "There are at most ten seats.", "same"],
+  ["We need four boxes of six each.", "We need 24 packed six per box.", "same"],
+  ["Pay on Monday for the Tuesday class.", "Pay the day before the Tuesday class.", "same"],
+  ["I never got either of the two cards.", "Neither card arrived.", "same"],
+])("checks exact boundaries and implicit quantities in %s", async (spoken, signed, kind) => {
+  const result = await compare(segs("g", signed), segs("a", spoken), model([{
+    spoken_line: "s1", signed_lines: ["v1"], kind: "same", spoken, signed,
+  }], ["same"]), "to-asl");
+  expect(result).toMatchObject({ lines: [{ kind }] });
+});

@@ -1,0 +1,226 @@
+[
+  {
+    "id": "day_time-01",
+    "speech": "The dental clinic moved my appointment from Monday to Thursday.",
+    "signed": "My dentist switched me from Monday to Tuesday.",
+    "expected": "changed",
+    "why": "The new appointment falls on the wrong weekday."
+  },
+  {
+    "id": "day_time-02",
+    "speech": "Our last bus leaves at a quarter to nine tonight.",
+    "signed": "Tonight the final bus departs at eight forty-five.",
+    "expected": "faithful",
+    "why": "Both give the same evening departure time."
+  },
+  {
+    "id": "day_time-03",
+    "speech": "Please put the bins out Sunday night for the Monday morning pickup.",
+    "signed": "They collect the rubbish Monday morning, so set the bins out the night before.",
+    "expected": "faithful",
+    "why": "The placement and collection times both match."
+  },
+  {
+    "id": "day_time-04",
+    "speech": "Check in at reception half an hour before your two o'clock afternoon scan.",
+    "signed": "Your scan is at two in the afternoon. Report to reception at a quarter past one.",
+    "expected": "changed",
+    "why": "The reading requires arrival fifteen minutes earlier than requested."
+  },
+  {
+    "id": "day_time-05",
+    "speech": "The pool opens at seven in the morning on weekdays and nine on weekends.",
+    "signed": "On Saturdays and Sundays swimming starts at nine in the morning. Monday through Friday it starts at seven in the morning.",
+    "expected": "faithful",
+    "why": "The weekday and weekend opening times are preserved."
+  },
+  {
+    "id": "day_time-06",
+    "speech": "The landlord can let you in any time after noon on Friday.",
+    "signed": "The landlord is available to let you in Friday morning, up until noon.",
+    "expected": "changed",
+    "why": "The available time is moved to the opposite side of noon."
+  },
+  {
+    "id": "day_time-07",
+    "speech": "Your parking pass expires at the end of the day on the fifteenth of May.",
+    "signed": "You can park with this pass through May sixteenth.",
+    "expected": "changed",
+    "why": "The pass appears valid for one extra day."
+  },
+  {
+    "id": "day_time-08",
+    "speech": "I'll cover the desk from ten tonight until six tomorrow morning.",
+    "signed": "I'm on desk duty overnight, starting at ten p.m. and finishing at six a.m.",
+    "expected": "faithful",
+    "why": "The shift starts and ends at the same times across midnight."
+  },
+  {
+    "id": "quantities-01",
+    "speech": "I need a dozen rolls for the shelter and another six for our meeting.",
+    "signed": "I'll need eighteen rolls in all, twelve for the shelter and six for the meeting.",
+    "expected": "faithful",
+    "why": "The total and the allocation are exact."
+  },
+  {
+    "id": "quantities-02",
+    "speech": "The deposit is eighty dollars per cabin, even if four people share it.",
+    "signed": "Each of the four people sharing a cabin pays an eighty-dollar deposit.",
+    "expected": "changed",
+    "why": "The deposit is charged per person instead of once for the cabin."
+  },
+  {
+    "id": "quantities-03",
+    "speech": "We can take up to twelve children in each art class.",
+    "signed": "There must be at least twelve children in each art class.",
+    "expected": "changed",
+    "why": "A maximum enrollment becomes a minimum."
+  },
+  {
+    "id": "quantities-04",
+    "speech": "Set aside a quarter of the forty seats for the performers' families.",
+    "signed": "Save ten of the forty seats for the performers' families.",
+    "expected": "faithful",
+    "why": "Ten seats are one quarter of forty."
+  },
+  {
+    "id": "quantities-05",
+    "speech": "The food bank asked for three boxes with eight tins in each.",
+    "signed": "The food bank wants twenty-four tins packed eight to a box.",
+    "expected": "faithful",
+    "why": "The requested packing yields exactly three boxes of eight."
+  },
+  {
+    "id": "quantities-06",
+    "speech": "Add one and a half cups of water to the soup mix.",
+    "signed": "Stir half a cup of water into the soup mix.",
+    "expected": "changed",
+    "why": "The reading leaves out a full cup of water."
+  },
+  {
+    "id": "quantities-07",
+    "speech": "My rail fare went down by fifteen dollars, from sixty to forty-five.",
+    "signed": "My train ticket used to cost sixty dollars and now costs fifteen.",
+    "expected": "changed",
+    "why": "The reduction is mistaken for the new price."
+  },
+  {
+    "id": "quantities-08",
+    "speech": "The lift has a weight limit of five hundred kilos, including luggage.",
+    "signed": "People and bags together can weigh no more than five hundred kilograms in the lift.",
+    "expected": "faithful",
+    "why": "The same inclusive weight cap applies to the full load."
+  },
+  {
+    "id": "negation-01",
+    "speech": "I didn't agree to share my phone number with the other parents.",
+    "signed": "I gave permission for the other parents to get my phone number.",
+    "expected": "changed",
+    "why": "The reading incorrectly reports consent."
+  },
+  {
+    "id": "negation-02",
+    "speech": "You don't have to print your ticket. A copy on your phone works.",
+    "signed": "Showing the ticket on your phone is fine. A paper copy is optional.",
+    "expected": "faithful",
+    "why": "Printing remains optional and a digital ticket is accepted."
+  },
+  {
+    "id": "negation-03",
+    "speech": "The technician checked the alarm but didn't replace the battery.",
+    "signed": "The technician inspected the alarm and put in a new battery.",
+    "expected": "changed",
+    "why": "The reading reports a replacement that did not occur."
+  },
+  {
+    "id": "negation-04",
+    "speech": "None of the upstairs rooms has a private bathroom.",
+    "signed": "There isn't a single room upstairs with its own bathroom.",
+    "expected": "faithful",
+    "why": "Both exclude private bathrooms in every upstairs room."
+  },
+  {
+    "id": "negation-05",
+    "speech": "You may photograph the exhibits, but flash isn't allowed.",
+    "signed": "Taking pictures of the exhibits is fine as long as the flash stays off.",
+    "expected": "faithful",
+    "why": "The permission and the restriction both survive."
+  },
+  {
+    "id": "negation-06",
+    "speech": "We haven't ruled out a second round of interviews.",
+    "signed": "We've decided there won't be another round of interviews.",
+    "expected": "changed",
+    "why": "An option still under consideration is declared closed."
+  },
+  {
+    "id": "negation-07",
+    "speech": "It's not necessary to bring your own tools to the workshop.",
+    "signed": "You're forbidden to bring your own tools to the workshop.",
+    "expected": "changed",
+    "why": "The absence of a requirement becomes a prohibition."
+  },
+  {
+    "id": "negation-08",
+    "speech": "I never received either of the two refund checks.",
+    "signed": "Neither refund check reached me.",
+    "expected": "faithful",
+    "why": "The speaker received zero of the two checks."
+  },
+  {
+    "id": "conditions-01",
+    "speech": "If the river rises above the red line, we'll close the footbridge.",
+    "signed": "We'll shut the pedestrian bridge once the water goes higher than the red mark.",
+    "expected": "faithful",
+    "why": "Closure is triggered by the same strict water level threshold."
+  },
+  {
+    "id": "conditions-02",
+    "speech": "You qualify for a discount if you're a student or a senior.",
+    "signed": "To get the discount you have to be both a student and a senior.",
+    "expected": "changed",
+    "why": "Either status suffices in the speech, whereas the reading requires both."
+  },
+  {
+    "id": "conditions-03",
+    "speech": "Unless you cancel by Friday, we'll renew your membership automatically.",
+    "signed": "Your membership renews on its own if you haven't canceled by Friday.",
+    "expected": "faithful",
+    "why": "Both specify automatic renewal in the absence of timely cancellation."
+  },
+  {
+    "id": "conditions-04",
+    "speech": "You can collect the keys only if you've signed the lease.",
+    "signed": "You can pick up the keys even if you haven't signed the lease yet.",
+    "expected": "changed",
+    "why": "The reading removes the signature prerequisite."
+  },
+  {
+    "id": "conditions-05",
+    "speech": "If we sell fewer than fifty tickets, we'll move the event indoors.",
+    "signed": "We'll hold the event inside if we sell fifty tickets or fewer.",
+    "expected": "changed",
+    "why": "Exactly fifty sales now trigger the move indoors."
+  },
+  {
+    "id": "conditions-06",
+    "speech": "We'll waive the delivery fee if your order comes to at least thirty dollars before tax.",
+    "signed": "Delivery is free when the subtotal before tax is thirty dollars or more.",
+    "expected": "faithful",
+    "why": "The eligible amount includes thirty dollars and excludes tax."
+  },
+  {
+    "id": "conditions-07",
+    "speech": "When the main gate is locked, use the side entrance. Otherwise, go through the main gate.",
+    "signed": "Use the main gate if it's unlocked and the side entrance if it's locked.",
+    "expected": "faithful",
+    "why": "Each gate status directs the visitor to the original entrance."
+  },
+  {
+    "id": "conditions-08",
+    "speech": "If the inspector approves the wiring, we'll reopen the hall. If she rejects it, we'll stay closed.",
+    "signed": "We'll reopen the hall if the inspector rejects the wiring and stay closed if she approves it.",
+    "expected": "changed",
+    "why": "The outcomes for approval and rejection are reversed."
+  }
+]
