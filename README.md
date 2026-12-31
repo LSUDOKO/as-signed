@@ -64,7 +64,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | The signer decides whether to interrupt, revisit a moment or discard it. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 138 unit and 44 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 138 unit and 46 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -249,9 +249,13 @@ Other public projects tackle related problems. [AccessGap](https://github.com/lu
 
 ## When can the alert arrive sooner?
 
+**[Choose how long to wait](https://as-signed.adoranto737.workers.dev/check?live)** before turning on the camera. If the interpreter needs to finish a thought before signing the day, an early interruption could make it harder to follow. Under **Time for the interpreter to catch up**, choose a fixed wait of 9 or 12 seconds to turn off early checks. You can also keep alerts for later to avoid a flash or vibration. These choices stay in the open page. Comparing takes additional time.
+
+The adaptive setting remains the default. The measurements below apply to that setting.
+
 **[Production browser trial](docs/TIMING.md) · 10.99 to 6.98 seconds.** Median time from the final speech transcript to seeing Thursday fell by **4.01 seconds (36.5%)** in three runs per build. We used the live comparison service and simulated transcript arrivals for one script. The test excludes the time to recognize speech and signing.
 
-The old browser waited nine seconds for the interpreter and polled once per second. It could still be waiting after the interpreter had signed the next sentence. The browser now checks every quarter second. It can send a comparison after five seconds if a spoken weekday is missing, the number in that sentence is already in the finalized signing and a word from the next sentence follows it. The server must agree on the weekday. A day that arrives while the request runs cancels the early alert. Weak video still blocks alerts. Other cases keep the full wait.
+The earlier build waited nine seconds for the interpreter and polled once per second. It could still be waiting after the interpreter had signed the next sentence. The browser now checks every quarter second. It can send a comparison after five seconds if a spoken weekday is missing, the number in that sentence is already in the finalized signing and a word from the next sentence follows it. The server must agree on the weekday. A day that arrives while the request runs cancels the early alert. Weak video still blocks alerts. Other cases keep the full wait.
 
 | Evidence | What happened | What it measures |
 | --- | --- | --- |
