@@ -76,9 +76,13 @@ Nothing to install, and nobody else in the call has to change anything. The page
 
 ## First user feedback
 
-**A deaf person used As Signed for a day.** On 31 December 2026 a deaf classmate of the developer tried the site in his own everyday conversations. He said he liked it, called it a very good project and could see himself using it day to day. What stood out was getting an alert directly on the watch, and he felt able to control the app in use. He reported nothing that confused him and nothing that failed.
+**One day of everyday use.** On 31 December 2026, a deaf classmate of the developer tried As Signed in his own conversations. He said he could see himself using it every day. He reported no confusion or failures during the trial.
 
-This is the developer’s paraphrase of one person’s informal trial. He knows the developer, and we counted no alerts, misses or times.
+**What stood out to him.** He liked getting alerts directly on his wrist and found the watch easy to carry around. Being able to manage an alert from his wrist helped him feel in control. He also liked the voice feature.
+
+**What the controls do.** On the [Wear OS app](android/watch), a tap acknowledges the alert on the watch. The live page keeps the detail available for review. On that page, the signer chooses which words appear in notifications or holds alerts for later. To speak a correction to the room, the signer can edit the card and choose **Say it out loud**.
+
+This is the developer’s paraphrase of one person’s informal trial. He knows the developer. We did not measure alert frequency, missed details or response times.
 
 **What we changed.** That feedback made us look more closely at what a wrist alert should reveal. In a busy room, a nearby person might see a name or appointment time on the watch. We kept the option to see the detail immediately and added a way to feel the cue while keeping conversation words off the watch and Android notification. We have no feedback on the new option yet.
 
