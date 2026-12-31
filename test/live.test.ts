@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Line } from "../shared/types";
-import { faint, LAG, locking, oncePerSentence, readAs, ready, since, weak } from "../src/check/live";
+import { earlyDay, faint, LAG, locking, oncePerSentence, readAs, ready, since, weak } from "../src/check/live";
 
 it("shows a changed fact at once and gives a missing one time to arrive", () => {
   expect(ready("same", 0)).toBe("done");
@@ -57,4 +57,21 @@ it("two copies read as a copy is a known slip, and anything else is not", () => 
 it("a day that was signed for something else long ago does not hide a new one", () => {
   const seg = (id: string, at: number) => ({ id, text: "Thursday", start: at, end: at });
   expect(since([seg("old", 10), seg("near", 90), seg("new", 104)], [seg("said", 100)]).map((s) => s.id)).toEqual(["near", "new"]);
+});
+
+it("checks a weekday early only after a final number and a distinct word from the next sentence", () => {
+  const seg = (text: string, end: number, id = "s") => ({ text, start: end, end, id });
+  const speech = seg("Return Monday at nine.", 10);
+  const next = seg("Bring the receipt.", 12);
+  const check = (s: ReturnType<typeof seg>, draft = "", now = 15) => earlyDay(speech, next, [s], draft, now);
+  const locked = seg("Return at 9:00. Bring the receipt.", 14);
+  expect(check(locked)).toBe("monday");
+  expect(check(locked, "", 14.9)).toBeUndefined();
+  expect(check(locked, "Mondays")).toBeUndefined();
+  expect(check(seg(locked.text, 9))).toBeUndefined();
+  expect(check(seg(locked.text, 14, "draft-9"))).toBeUndefined();
+  expect(check(seg("Bring the receipt at nine.", 14))).toBeUndefined();
+  expect(check(seg("Return at eight. Bring the receipt.", 14))).toBeUndefined();
+  expect(check(seg("Return Monday at nine. Bring the receipt.", 14))).toBeUndefined();
+  expect(check(seg("Return at nine.", 14), "Bring the receipt.")).toBeUndefined();
 });

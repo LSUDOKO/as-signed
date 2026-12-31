@@ -184,3 +184,23 @@ export function readAs(line: Line): string {
   const best = [...read].sort((a, b) => b.shared - a.shared).slice(0, 2).filter((x, i) => i === 0 || x.shared > 0);
   return read.filter((x) => best.includes(x)).map((x) => x.s).join(" ");
 }
+
+/** A missing weekday can be checked sooner when the interpreter has already
+ * reached the next sentence. Drafts can veto a check but never trigger one. */
+export function earlyDay(spoken: Seg, next: Seg | undefined, signed: Seg[], draft: string, now: number) {
+  if (!next || now - spoken.end < 5 || !/[.!?]$/.test(spoken.text)) return;
+  const details = facts(spoken.text);
+  const day = details.find(f => f.endsWith("day"));
+  const number = details.find(f => /^\d/.test(f));
+  if (!day || !number || details.length !== 2 || facts(draft).includes(day)) return;
+  const recent = since(signed, [spoken]);
+  if (recent.some(s => facts(s.text).includes(day))) return;
+  const locked = recent.filter(s => s.end > spoken.end && !s.id.startsWith("draft-")).map(s => s.text).join(" ");
+  if (!facts(locked).includes(number)) return;
+  // Require a distinctive word from the following sentence after the number.
+  const before = wordsOf(spoken.text);
+  const after = [...wordsOf(next.text)].filter(w => !before.has(w) && !/^(this|that|with|have|will|from|they|your|there|about|would|could|should|please|then|when|what|were|just)$/.test(w));
+  for (const match of locked.toLowerCase().matchAll(/[a-z']{4,}/g)) {
+    if (after.includes(match[0]) && facts(locked.slice(0, match.index)).includes(number)) return day;
+  }
+}

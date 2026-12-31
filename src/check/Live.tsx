@@ -9,7 +9,7 @@ import { tell } from "../watch";
 import { mediaProblem } from "./Capture";
 import { Avatar } from "./Avatar";
 import { RoomCard, why } from "./Lines";
-import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
+import { earlyDay, faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
 import { Points } from "./Result";
 import { Recap } from "./Recap";
 import { bookmark, clock, noteGap, toggleQuestion, type Moment } from "./moments";
@@ -133,14 +133,26 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       if (phone) phone.alert(headOf(line, asl), asl ? `Said aloud, not seen signed: “${line.voiced}”` : why(line));
       else navigator.vibrate?.([200, 100, 200]);
     };
-    /** What was said aloud is judged once, after the interpreter has had time to sign it. */
+    const triedEarly = new Set<string>();
+    let retryAt = 0;
     const checkSpeech = async () => {
       const now = Date.now() / 1000;
       const key = (s: Seg) => s.id + s.text;
-      const due = joined(all.current.voiced).filter((s) => now - s.end > LAG_ASL && !shown.current.has(key(s))).slice(-6);
-      if (weakUntil.current > now) return due.forEach((s) => shown.current.add(key(s)));
-      for (const s of due.filter((s) => s.end < began / 1000 + SETTLE)) { shown.current.add(key(s)); due.splice(due.indexOf(s), 1); }
-      if (checking || !due.length) return;
+      const speech = joined(all.current.voiced);
+      const pending = speech.filter(s => s.end >= began / 1000 + SETTLE && !shown.current.has(key(s)));
+      const due = pending.filter(s => now - s.end >= LAG_ASL).slice(-6);
+      if (weakUntil.current > now) return due.forEach(s => shown.current.add(key(s)));
+      if (checking || now < retryAt) return;
+      // Give overdue lines priority. Try at most one early request per sentence.
+      let day: string | undefined;
+      if (!due.length) {
+        for (const s of pending) {
+          if (triedEarly.has(key(s))) continue;
+          day = earlyDay(s, speech[speech.indexOf(s) + 1], all.current.signed, draft.current, now);
+          if (day) { triedEarly.add(key(s)); due.push(s); break; }
+        }
+      }
+      if (!due.length) return;
       // Nobody signing in the picture is a camera problem, not a missing fact.
       const nearby = since(all.current.signed, due);
       setUnseen(!nearby.length);
@@ -151,7 +163,17 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       checking = false;
       if (gone) return;
       setTrouble(!r.ok);
-      if (!r.ok) return;
+      if (!r.ok) { retryAt = Date.now() / 1000 + 1; return; }
+      if (day) {
+        // A late sign or a revised draft can resolve the question in flight.
+        // Other findings still get the usual nine-second window.
+        const s = due[0]!;
+        const next = speech[speech.indexOf(s) + 1];
+        const alerts = oncePerSentence(r.lines);
+        if (weakUntil.current > Date.now() / 1000 || alerts.length !== 1 ||
+            alerts[0]!.voicedKey.toLowerCase() !== day ||
+            earlyDay(s, next, all.current.signed, draft.current, now) !== day) return;
+      }
       due.forEach((s) => shown.current.add(key(s)));
       // The connection can fail while the comparison runs. Then the signing was cut short before we knew it.
       if (weakUntil.current > Date.now() / 1000) return;
@@ -188,7 +210,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       if (gone || !began) return;
       setWeak(weakUntil.current > Date.now() / 1000);
       void (asl ? checkSpeech : checkSigning)();
-    }, asl ? 1000 : 2000);
+    }, asl ? 250 : 2000);
 
     // The browser's Stop sharing button, a failed connection and a manual stop all
     // release the devices immediately. A second upload always needs its own click.
