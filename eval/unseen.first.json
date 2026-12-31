@@ -1,0 +1,783 @@
+[
+  {
+    "id": "day_time-01",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "My dentist switched me from Monday to Tuesday.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The dental clinic moved my appointment from Monday to Thursday.",
+          "kind": "number",
+          "signedKey": "Tuesday",
+          "voicedKey": "Thursday",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-02",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Tonight the final bus departs at eight forty-five.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Our last bus leaves at a quarter to nine tonight.",
+          "kind": "same",
+          "signedKey": "final bus departs at eight forty-five",
+          "voicedKey": "last bus leaves at a quarter to nine tonight",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-03",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "They collect the rubbish Monday morning, so set the bins out the night before.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Please put the bins out Sunday night for the Monday morning pickup.",
+          "kind": "number",
+          "signedKey": "set the bins out the night before",
+          "voicedKey": "Sunday",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-04",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Your scan is at two in the afternoon. Report to reception at a quarter past one.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Check in at reception half an hour before your two o'clock afternoon scan.",
+          "kind": "number",
+          "signedKey": "quarter past one",
+          "voicedKey": "half an",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-05",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "On Saturdays and Sundays swimming starts at nine in the morning. Monday through Friday it starts at seven in the morning.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The pool opens at seven in the morning on weekdays and nine on weekends.",
+          "kind": "same",
+          "signedKey": "Monday through Friday it starts at seven in the morning",
+          "voicedKey": "seven in the morning on weekdays",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-06",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "The landlord is available to let you in Friday morning, up until noon.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The landlord can let you in any time after noon on Friday.",
+          "kind": "number",
+          "signedKey": "Friday morning, up until noon",
+          "voicedKey": "after noon on Friday",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-07",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "You can park with this pass through May sixteenth.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Your parking pass expires at the end of the day on the fifteenth of May.",
+          "kind": "number",
+          "signedKey": "sixteenth",
+          "voicedKey": "fifteenth",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "day_time-08",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "I'm on desk duty overnight, starting at ten p.m. and finishing at six a.m.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "I'll cover the desk from ten tonight until six tomorrow morning.",
+          "kind": "same",
+          "signedKey": "on desk duty overnight, starting at ten p.m. and finishing at six a.m.",
+          "voicedKey": "cover the desk from ten tonight until six tomorrow morning",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-01",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "I'll need eighteen rolls in all, twelve for the shelter and six for the meeting.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "I need a dozen rolls for the shelter and another six for our meeting.",
+          "kind": "same",
+          "signedKey": "twelve for the shelter and six for the meeting",
+          "voicedKey": "a dozen rolls for the shelter and another six for our meeting",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-02",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Each of the four people sharing a cabin pays an eighty-dollar deposit.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The deposit is eighty dollars per cabin, even if four people share it.",
+          "kind": "condition",
+          "signedKey": "",
+          "voicedKey": "if four people share it",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-03",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "There must be at least twelve children in each art class.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "We can take up to twelve children in each art class.",
+          "kind": "number",
+          "signedKey": "at least twelve children",
+          "voicedKey": "take up to twelve children",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-04",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Save ten of the forty seats for the performers' families.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Set aside a quarter of the forty seats for the performers' families.",
+          "kind": "same",
+          "signedKey": "ten of the forty seats",
+          "voicedKey": "a quarter of the forty seats",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-05",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "The food bank wants twenty-four tins packed eight to a box.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The food bank asked for three boxes with eight tins in each.",
+          "kind": "number",
+          "signedKey": "twenty-four",
+          "voicedKey": "three",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-06",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Stir half a cup of water into the soup mix.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Add one and a half cups of water to the soup mix.",
+          "kind": "number",
+          "signedKey": "half a",
+          "voicedKey": "one and a half",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-07",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "My train ticket used to cost sixty dollars and now costs fifteen.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "My rail fare went down by fifteen dollars, from sixty to forty-five.",
+          "kind": "number",
+          "signedKey": "used to cost sixty dollars and now costs fifteen",
+          "voicedKey": "forty-five",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantities-08",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "People and bags together can weigh no more than five hundred kilograms in the lift.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The lift has a weight limit of five hundred kilos, including luggage.",
+          "kind": "same",
+          "signedKey": "weigh no more than five hundred kilograms",
+          "voicedKey": "weight limit of five hundred kilos, including luggage",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-01",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "I gave permission for the other parents to get my phone number.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "I didn't agree to share my phone number with the other parents.",
+          "kind": "opposite",
+          "signedKey": "",
+          "voicedKey": "didn't agree to share my phone number",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-02",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "A paper copy is optional.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "You don't have to print your ticket.",
+          "kind": "same",
+          "signedKey": "optional",
+          "voicedKey": "don't have to print",
+          "signedIds": [
+            "s1"
+          ]
+        },
+        {
+          "id": "l2",
+          "signedId": "s1",
+          "signed": "Showing the ticket on your phone is fine.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "A copy on your phone works.",
+          "kind": "same",
+          "signedKey": "Showing the ticket on your phone is fine",
+          "voicedKey": "copy on your phone works",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-03",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "The technician inspected the alarm and put in a new battery.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "The technician checked the alarm but didn't replace the battery.",
+          "kind": "opposite",
+          "signedKey": "put in a new battery",
+          "voicedKey": "didn't replace the battery",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-04",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "There isn't a single room upstairs with its own bathroom.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "None of the upstairs rooms has a private bathroom.",
+          "kind": "same",
+          "signedKey": "single room upstairs with its own bathroom",
+          "voicedKey": "upstairs rooms has a private bathroom",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-05",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Taking pictures of the exhibits is fine as long as the flash stays off.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "You may photograph the exhibits, but flash isn't allowed.",
+          "kind": "same",
+          "signedKey": "Taking pictures of the exhibits is fine as long as the flash stays off",
+          "voicedKey": "photograph the exhibits, but flash isn't allowed",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-06",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "We've decided there won't be another round of interviews.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "We haven't ruled out a second round of interviews.",
+          "kind": "number",
+          "signedKey": "won't be another round of interviews",
+          "voicedKey": "second",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-07",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "You're forbidden to bring your own tools to the workshop.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "It's not necessary to bring your own tools to the workshop.",
+          "kind": "opposite",
+          "signedKey": "forbidden",
+          "voicedKey": "not necessary",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "negation-08",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Neither refund check reached me.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "I never received either of the two refund checks.",
+          "kind": "number",
+          "signedKey": "Neither refund check reached me",
+          "voicedKey": "two",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-01",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "We'll shut the pedestrian bridge once the water goes higher than the red mark.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "If the river rises above the red line, we'll close the footbridge.",
+          "kind": "same",
+          "signedKey": "shut the pedestrian bridge once the water goes higher than the red mark",
+          "voicedKey": "river rises above the red line, we'll close the footbridge",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-02",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "To get the discount you have to be both a student and a senior.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "You qualify for a discount if you're a student or a senior.",
+          "kind": "condition",
+          "signedKey": "",
+          "voicedKey": "if you're a student or a senior",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-03",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Your membership renews on its own if you haven't canceled by Friday.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Unless you cancel by Friday, we'll renew your membership automatically.",
+          "kind": "same",
+          "signedKey": "if you haven't canceled by Friday",
+          "voicedKey": "Unless you cancel by Friday, we'll renew your membership automatically",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-04",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "You can pick up the keys even if you haven't signed the lease yet.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "You can collect the keys only if you've signed the lease.",
+          "kind": "condition",
+          "signedKey": "",
+          "voicedKey": "if you've signed the lease",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-05",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "We'll hold the event inside if we sell fifty tickets or fewer.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "If we sell fewer than fifty tickets, we'll move the event indoors.",
+          "kind": "same",
+          "signedKey": "fifty tickets or fewer",
+          "voicedKey": "fewer than fifty tickets",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-06",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Delivery is free when the subtotal before tax is thirty dollars or more.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "We'll waive the delivery fee if your order comes to at least thirty dollars before tax.",
+          "kind": "same",
+          "signedKey": "Delivery is free when the subtotal before tax is thirty dollars or more",
+          "voicedKey": "waive the delivery fee if your order comes to at least thirty dollars before tax",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-07",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "Use the main gate if it's unlocked and the side entrance if it's locked.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "When the main gate is locked, use the side entrance.",
+          "kind": "same",
+          "signedKey": "side entrance if it's locked",
+          "voicedKey": "main gate is locked, use the side entrance",
+          "signedIds": [
+            "s1"
+          ]
+        },
+        {
+          "id": "l2",
+          "signedId": "s1",
+          "signed": "Use the main gate if it's unlocked and the side entrance if it's locked.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "Otherwise, go through the main gate.",
+          "kind": "same",
+          "signedKey": "main gate if it's unlocked",
+          "voicedKey": "go through the main gate",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "conditions-08",
+    "comparison": {
+      "ok": true,
+      "lines": [
+        {
+          "id": "l1",
+          "signedId": "s1",
+          "signed": "We'll reopen the hall if the inspector rejects the wiring and stay closed if she approves it.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "If the inspector approves the wiring, we'll reopen the hall.",
+          "kind": "condition",
+          "signedKey": "",
+          "voicedKey": "If the inspector approves the wiring, we'll reopen the hall",
+          "signedIds": [
+            "s1"
+          ]
+        },
+        {
+          "id": "l2",
+          "signedId": "s1",
+          "signed": "We'll reopen the hall if the inspector rejects the wiring and stay closed if she approves it.",
+          "voicedIds": [
+            "v1"
+          ],
+          "voiced": "If she rejects it, we'll stay closed.",
+          "kind": "condition",
+          "signedKey": "",
+          "voicedKey": "If she rejects it, we'll stay closed",
+          "signedIds": [
+            "s1"
+          ]
+        }
+      ]
+    }
+  }
+]

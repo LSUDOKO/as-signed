@@ -161,18 +161,58 @@ function read(reply: string, signed: Seg[], voiced: Seg[], from = "signed", to =
 const scope = /\b(each|per|apiece|every|altogether|total|combined|at least|at most|more than|less than|over|under|by|before|after|from|between|through|noon|midnight|midday|instead|only)\b/i;
 const exclusion = /\b(exclude[ds]?|excluding|omit(?:ted)?|leave .{1,60} out|except|prohibit(?:ed)?|forbid(?:den)?)\b/i;
 const measure = /\b(weekdays?|weekends?|hours?|minutes?|seconds?|lit(?:er|re)s?|millilit(?:er|re)s?|ml|milligrams?|grams?|kg|mg|pounds?|ounces?|cents?|dollars?|percent|half|quarter|past)\b|[$%]/i;
-const equivalents = [
+const unitEquivalents = [
   [/\bminutes?\b/i, /\bhours?\b/i],
   [/\b(millilit(?:er|re)s?|ml)\b/i, /\blit(?:er|re)s?\b/i],
   [/\b(milligrams?|mg)\b/i, /\bgrams?\b/i],
   [/\bgrams?\b/i, /\b(kilograms?|kg)\b/i],
   [/\bcents?\b/i, /\bdollars?\b|\$/i],
-  [/\b(past|to|after)\b/i, /\b\d{1,2}:\d\d\b/],
+  [/\b(\d{1,2}|five|ten|fifteen|twenty|twenty[- ]five|quarter|half)(?: minutes?)? (past|to|after) (\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i, /\b\d{1,2}:\d\d\b/],
+] as const;
+const calendarEquivalents = [
   [/\bmonday\b.{0,20}\bfriday\b/i, /\bweekdays?\b/i],
   [/\bsaturday\b.{0,20}\bsunday\b/i, /\bweekends?\b/i],
 ] as const;
-const possibleConversion = (a: string, b: string) => equivalents.some(([x, y]) =>
-  (x.test(a) && y.test(b) && !x.test(b)) || (y.test(a) && x.test(b) && !y.test(b)));
+function possibleConversion(a: string, b: string) {
+  // A clock or unit conversion cannot explain a missing calendar fact.
+  const target = facts(b);
+  const calendar = facts(a).filter(f => /^[a-z]/.test(f) && !target.includes(f));
+  // Relative dates, implicit pairs and regrouped quantities can express the
+  // same instruction without repeating each number. Ask the verifier.
+  if (calendar.length && /\b(day|night|morning|evening) (before|after|following|prior)\b/i.test(b)) return true;
+  if (!calendar.length) {
+    const source = facts(a);
+    if (source.includes("2") && /\b(neither|both|pair)\b/i.test(b)) return true;
+    const [x, y] = source.map(Number);
+    if (source.length === 2 && x && y && target.includes(String(x * y)) &&
+        (target.includes(String(x)) || target.includes(String(y))) && /\b(each|every|per|apiece)\b/i.test(a)) return true;
+  }
+  const pairs = calendar.length ? calendarEquivalents : unitEquivalents;
+  return pairs.some(([x, y]) =>
+    (x.test(a) && y.test(b) && !x.test(b)) || (y.test(a) && x.test(b) && !y.test(b)));
+}
+
+// ASR joins breaths with "and" where a sign reading may end a sentence.
+// Do not confuse that punctuation change with a different condition.
+function sameClauseSequence(a: string, b: string) {
+  const normalize = (s: string) => s.toLowerCase().replace(/\s+and\s+|\.\s+/g, " ").replace(/\.$/, "").trim();
+  return normalize(a) === normalize(b);
+}
+
+// With a single shared threshold, including the boundary changes who qualifies.
+// Restrict the check to explicit, unnegated comparisons on the same side of it.
+function boundaryChanged(a: string, b: string) {
+  const n = facts(a), m = facts(b);
+  if (n.length !== 1 || m.length !== 1 || n[0] !== m[0] || !Number.isFinite(Number(n[0]))) return false;
+  if (NOT.test(a) || NOT.test(b)) return false;
+  const lower = /\b(less|fewer) than\b/i;
+  const upper = /\b(more|greater) than\b/i;
+  const includesLow = /\b(at most|or less|or fewer)\b/i;
+  const includesHigh = /\b(at least|or more|or greater)\b/i;
+  const differs = (x: string, y: string) =>
+    (lower.test(x) && includesLow.test(y)) || (upper.test(x) && includesHigh.test(y));
+  return differs(a, b) || differs(b, a);
+}
 
 function needsContext(a: string, b: string): Kind | undefined {
   if (a.toLowerCase() === b.toLowerCase()) return;
@@ -192,7 +232,7 @@ function needsContext(a: string, b: string): Kind | undefined {
  *    When the numbers agree but the model still sees a difference ("9 am", "9 pm"), the second reading decides.
  *    A different relative ("wife", "mother") needs no second reading either.
  *    It also raises a statement that depends on something when no word in its voicing keeps that.
- * 3. The model reads every reworded line a second time, as a listener. Only lines both readings raise stay.
+ * 3. A second reading checks ambiguous cases as a listener, including matches with sensitive units or conditions.
  *    A statement the first reading found nowhere in the voicing stays raised: there are no words to read again.
  */
 async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<Compared> {
@@ -225,6 +265,8 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
           const conversion = possibleConversion(l.signed, l.voiced);
           return { ...l, kind: "number" as const, settled: !conversion, unsure: conversion };
         }
+        if (sameClauseSequence(l.signed, l.voiced)) return { ...l, kind: "same" as const };
+        if (boundaryChanged(l.signed, l.voiced)) return { ...l, kind: "number" as const, settled: true };
         const context = needsContext(l.signed, l.voiced);
         if (context) return { ...l, kind: context, unsure: true, context: true };
         if (l.kind === "number" && has(l.voiced) && !otherPart(l.signed, l.voiced)) return { ...l, kind: "same" as const };
