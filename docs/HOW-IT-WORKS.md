@@ -38,6 +38,12 @@ The same comparison runs both ways ([`compare(…, "to-asl")`](../shared/compare
 
 Speech-to-text cuts where the speaker breathes. For speech into signing the pieces are joined into whole sentences first, or half a sentence would look like something left out.
 
+## Confirming a detail
+
+In a recorded result, open a question or correction card. **Type a reply here** lets another person write back on the same device. The signer can ask for a change, discard the reply or accept it. It never replaces either machine reading. Saving replies includes only accepted answers. Undoing the decision removes the answer from this review. A copy you downloaded is yours to delete.
+
+During live mode, **I’m not sure** takes a line out of the alert queue and marks it as a question. A tentative recognition warning has the same option. Check the original exchange when recording ends. You can resolve and reopen the question. An optional upload starts a new comparison while keeping the question separate. The question and its status stay local. This avoids treating a different machine reading as the signer’s decision.
+
 ## Live mode
 
 1. The page asks the Worker for a session. The Worker creates a Sign-Speak client secret and keeps it in a Durable Object. The page gets only the ICE servers.

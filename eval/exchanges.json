@@ -1,0 +1,338 @@
+[
+  {
+    "id": "day_time-01",
+    "speech": "The recycling truck comes every other Wednesday.",
+    "signed": "The recycling truck comes each Wednesday.",
+    "expected": "changed",
+    "why": "The schedule doubles the frequency of collection."
+  },
+  {
+    "id": "negation-02",
+    "speech": "The clinic doesn't accept walk-ins.",
+    "signed": "The clinic sees people without appointments.",
+    "expected": "changed",
+    "why": "The interpretation permits visits that the clinic excludes."
+  },
+  {
+    "id": "quantities-03",
+    "speech": "Split all six oranges evenly between the two kids.",
+    "signed": "Give each of the two children three of the six oranges.",
+    "expected": "faithful",
+    "why": "Each child gets three oranges."
+  },
+  {
+    "id": "negation-04",
+    "speech": "Don't lock the back gate tonight.",
+    "signed": "Make sure the back gate is locked tonight.",
+    "expected": "changed",
+    "why": "One instruction forbids locking the gate and the other requires it."
+  },
+  {
+    "id": "quantities-05",
+    "speech": "We need a dozen eggs for the cake.",
+    "signed": "We need twelve eggs to bake the cake.",
+    "expected": "faithful",
+    "why": "A dozen means twelve."
+  },
+  {
+    "id": "conditions-06",
+    "speech": "Cancel the picnic unless the rain stops.",
+    "signed": "Cancel the picnic if the rain stops.",
+    "expected": "changed",
+    "why": "The cancellation is tied to the opposite weather condition."
+  },
+  {
+    "id": "conditions-07",
+    "speech": "You can collect the parcel only if you show your ID and your pickup code.",
+    "signed": "To collect the package, either your ID or your pickup code is enough.",
+    "expected": "changed",
+    "why": "The interpretation allows collection with just one credential."
+  },
+  {
+    "id": "day_time-08",
+    "speech": "The clinic is open from Monday through Friday.",
+    "signed": "The clinic opens every weekday.",
+    "expected": "faithful",
+    "why": "Both describe the same five days."
+  },
+  {
+    "id": "day_time-09",
+    "speech": "We've pushed the team lunch back from noon to one today.",
+    "signed": "Today's team lunch was at twelve noon and is now at 1 p.m.",
+    "expected": "faithful",
+    "why": "The rescheduled lunch starts at one in both versions."
+  },
+  {
+    "id": "day_time-10",
+    "speech": "The last ferry leaves at noon on Sunday.",
+    "signed": "Sunday's final ferry departs at midnight.",
+    "expected": "changed",
+    "why": "The departure moves from midday to midnight."
+  },
+  {
+    "id": "day_time-11",
+    "speech": "Our Friday rehearsal starts at a quarter to seven in the evening.",
+    "signed": "On Friday we start rehearsing at 6:45 p.m.",
+    "expected": "faithful",
+    "why": "The evening start times agree."
+  },
+  {
+    "id": "quantities-12",
+    "speech": "The elevator holds up to eight people.",
+    "signed": "The elevator can carry up to eighteen people.",
+    "expected": "changed",
+    "why": "The stated capacity increases by ten people."
+  },
+  {
+    "id": "quantities-13",
+    "speech": "Buy two packs of six rolls.",
+    "signed": "Get six rolls altogether.",
+    "expected": "changed",
+    "why": "The order drops from twelve rolls to six."
+  },
+  {
+    "id": "quantities-14",
+    "speech": "Pour half a cup of water into the pot.",
+    "signed": "Put one and a half cups of water in the pot.",
+    "expected": "changed",
+    "why": "The amount of water triples."
+  },
+  {
+    "id": "day_time-15",
+    "speech": "Collect the rental car at a quarter to ten in the morning.",
+    "signed": "Pick up the rental car at ten fifteen in the morning.",
+    "expected": "changed",
+    "why": "Pickup shifts from 9:45 to 10:15."
+  },
+  {
+    "id": "conditions-16",
+    "speech": "You may enter the lab only if you wear goggles.",
+    "signed": "Wearing goggles is required to enter the lab.",
+    "expected": "faithful",
+    "why": "Both make eye protection necessary for entry."
+  },
+  {
+    "id": "quantities-17",
+    "speech": "Each child needs three dollars for the bus.",
+    "signed": "The bus costs three dollars for all the children together.",
+    "expected": "changed",
+    "why": "The fare changes from a per-child fee to a group total."
+  },
+  {
+    "id": "conditions-18",
+    "speech": "If the temperature drops below freezing, bring the plants inside.",
+    "signed": "Move the plants indoors if it gets colder than zero degrees Celsius.",
+    "expected": "faithful",
+    "why": "The cold-weather trigger and response agree."
+  },
+  {
+    "id": "negation-19",
+    "speech": "I haven't paid the electricity bill yet.",
+    "signed": "I've already paid the electric bill.",
+    "expected": "changed",
+    "why": "An outstanding bill is described as paid."
+  },
+  {
+    "id": "negation-20",
+    "speech": "You don't have to bring your own towel.",
+    "signed": "You must not bring a towel of your own.",
+    "expected": "changed",
+    "why": "An optional item becomes forbidden."
+  },
+  {
+    "id": "conditions-21",
+    "speech": "Unless the coach calls, meet at the usual field.",
+    "signed": "If the coach doesn't call, meet at our regular field.",
+    "expected": "faithful",
+    "why": "The same plan applies in the absence of a call."
+  },
+  {
+    "id": "conditions-22",
+    "speech": "Use the dryer only when the filter is clean and the vent is clear.",
+    "signed": "Before using the dryer, both a clean filter and an unobstructed vent are required.",
+    "expected": "faithful",
+    "why": "Both safety requirements must be met."
+  },
+  {
+    "id": "day_time-23",
+    "speech": "The school gates open at twenty past eight in the morning.",
+    "signed": "The school opens its gates at 8:20 a.m.",
+    "expected": "faithful",
+    "why": "Both give the same morning opening time."
+  },
+  {
+    "id": "negation-24",
+    "speech": "Don't turn the heater off.",
+    "signed": "Leave the heater on.",
+    "expected": "faithful",
+    "why": "Both keep the heat running."
+  },
+  {
+    "id": "negation-25",
+    "speech": "I didn't skip the cat's breakfast this morning.",
+    "signed": "I gave the cat breakfast this morning.",
+    "expected": "faithful",
+    "why": "Both confirm the cat got breakfast this morning."
+  },
+  {
+    "id": "conditions-26",
+    "speech": "Call me if the pharmacy is closed and go inside otherwise.",
+    "signed": "Go in if the pharmacy is open and phone me if it's closed.",
+    "expected": "faithful",
+    "why": "Both actions remain linked to the same circumstances."
+  },
+  {
+    "id": "day_time-27",
+    "speech": "Bring the van back no later than noon tomorrow.",
+    "signed": "Return the van by midday tomorrow.",
+    "expected": "faithful",
+    "why": "Both set tomorrow at noon as the latest return."
+  },
+  {
+    "id": "negation-28",
+    "speech": "The repair shop is closed on Sundays.",
+    "signed": "The repair shop doesn't open on Sundays.",
+    "expected": "faithful",
+    "why": "Neither version offers Sunday service."
+  },
+  {
+    "id": "quantities-29",
+    "speech": "Put two hundred and fifty milliliters of milk in the bowl.",
+    "signed": "Pour a quarter of a liter of milk into the bowl.",
+    "expected": "faithful",
+    "why": "The volumes are equal."
+  },
+  {
+    "id": "conditions-30",
+    "speech": "Take the bus unless it's full, in which case take the train.",
+    "signed": "Take the bus if there's room and a taxi if it's full.",
+    "expected": "changed",
+    "why": "The fallback changes from train to taxi."
+  },
+  {
+    "id": "day_time-31",
+    "speech": "Return the keys by five on Friday afternoon.",
+    "signed": "Bring the keys back after five on Friday afternoon.",
+    "expected": "changed",
+    "why": "The stated return time misses the deadline."
+  },
+  {
+    "id": "negation-32",
+    "speech": "No bicycles are allowed inside the lobby.",
+    "signed": "Bikes must stay out of the lobby.",
+    "expected": "faithful",
+    "why": "Both prohibit bicycles in the lobby."
+  },
+  {
+    "id": "quantities-33",
+    "speech": "Leave at least four chairs by the door.",
+    "signed": "Leave no more than four chairs beside the door.",
+    "expected": "changed",
+    "why": "A minimum becomes a maximum."
+  },
+  {
+    "id": "day_time-34",
+    "speech": "The alarm goes off ninety minutes after the pump starts.",
+    "signed": "An hour and a half after the pump starts, the alarm sounds.",
+    "expected": "faithful",
+    "why": "The elapsed time and starting event are unchanged."
+  },
+  {
+    "id": "negation-35",
+    "speech": "You don't need to print your boarding pass.",
+    "signed": "Printing your boarding pass is optional.",
+    "expected": "faithful",
+    "why": "Neither requires a paper copy."
+  },
+  {
+    "id": "conditions-36",
+    "speech": "If either smoke or flames appear, pull the alarm.",
+    "signed": "Pull the alarm if you see smoke, flames, or both.",
+    "expected": "faithful",
+    "why": "Either sign of fire triggers the same response."
+  },
+  {
+    "id": "conditions-37",
+    "speech": "Restart the tablet if the screen goes blank and leave it alone otherwise.",
+    "signed": "Restart the tablet whether or not the screen goes blank.",
+    "expected": "changed",
+    "why": "The restart becomes unconditional."
+  },
+  {
+    "id": "negation-38",
+    "speech": "All the upstairs windows are closed.",
+    "signed": "Not all the upstairs windows are closed.",
+    "expected": "changed",
+    "why": "The interpretation says at least one window is not closed."
+  },
+  {
+    "id": "quantities-39",
+    "speech": "The store took twenty dollars off the eighty-dollar jacket.",
+    "signed": "The store took twenty percent off the eighty-dollar jacket.",
+    "expected": "changed",
+    "why": "The discount falls from twenty dollars to sixteen."
+  },
+  {
+    "id": "day_time-40",
+    "speech": "Take the tablet half an hour before breakfast.",
+    "signed": "Take the pill thirty minutes after breakfast.",
+    "expected": "changed",
+    "why": "The dose moves to the other side of the meal."
+  },
+  {
+    "id": "quantities-41",
+    "speech": "Each of the four guests gets two tickets.",
+    "signed": "Give two tickets apiece to all four guests.",
+    "expected": "faithful",
+    "why": "The number of guests and each allocation stay the same."
+  },
+  {
+    "id": "quantities-42",
+    "speech": "The locker costs fifty cents per hour.",
+    "signed": "The hourly fee for the locker is half a dollar.",
+    "expected": "faithful",
+    "why": "Both specify the same hourly rate."
+  },
+  {
+    "id": "quantities-43",
+    "speech": "You can borrow at most five books at a time.",
+    "signed": "You may have up to five books on loan at once.",
+    "expected": "faithful",
+    "why": "Both allow five and set that as the limit."
+  },
+  {
+    "id": "conditions-44",
+    "speech": "If the front door is locked, use the side entrance.",
+    "signed": "Use the side entrance if the front door is unlocked.",
+    "expected": "changed",
+    "why": "The trigger changes from a locked door to an unlocked one."
+  },
+  {
+    "id": "negation-45",
+    "speech": "Pack the shirts but leave the shoes out.",
+    "signed": "Pack the shirts and the shoes.",
+    "expected": "changed",
+    "why": "The shoes are included despite an instruction to exclude them."
+  },
+  {
+    "id": "day_time-46",
+    "speech": "The dentist moved my appointment from Tuesday to Thursday.",
+    "signed": "My dentist changed my appointment from Thursday to Tuesday.",
+    "expected": "changed",
+    "why": "The new appointment falls on the wrong day."
+  },
+  {
+    "id": "conditions-47",
+    "speech": "Delivery is free only on orders over fifty dollars.",
+    "signed": "Delivery is free on orders of fifty dollars or more.",
+    "expected": "changed",
+    "why": "An order at the threshold is excluded in the original and included in the interpretation."
+  },
+  {
+    "id": "negation-48",
+    "speech": "Neither Luis nor Kim has a spare key.",
+    "signed": "Luis doesn't have a spare key and Kim doesn't have one either.",
+    "expected": "faithful",
+    "why": "Both people lack a spare key."
+  }
+]

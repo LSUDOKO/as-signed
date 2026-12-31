@@ -1,0 +1,2569 @@
+{
+  "recorded": {
+    "summary": [
+      {
+        "way": "to-voice",
+        "changed": 6,
+        "highlighted": 5,
+        "faithfulPairs": 9,
+        "falseAlarms": 1
+      },
+      {
+        "way": "to-asl",
+        "changed": 1,
+        "highlighted": 1,
+        "faithfulPairs": 3,
+        "falseAlarms": 0
+      }
+    ],
+    "rows": [
+      {
+        "id": "clinic",
+        "pair": 1,
+        "way": "to-voice",
+        "script": "I take fifteen milligrams of the blood thinner every morning.",
+        "voicing": "Every morning I take my blood thinner, fifty milligrams.",
+        "expected": [
+          "fifteen → fifty"
+        ],
+        "observed": [
+          {
+            "key": "15",
+            "kind": "number",
+            "signed": "I take 15 milligrams of blood thinners every morning.",
+            "voiced": "Every morning I take my blood thinner, fifty milligrams.",
+            "window": {
+              "start": 0.16700000000000004,
+              "end": 6.532
+            }
+          }
+        ],
+        "missed": []
+      },
+      {
+        "id": "clinic",
+        "pair": 2,
+        "way": "to-voice",
+        "script": "I am allergic to peanuts. Last time my throat closed.",
+        "voicing": "I am allergic to peanuts. Last time, my throat closed up.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "clinic",
+        "pair": 3,
+        "way": "to-voice",
+        "script": "I do not want the surgery until I have talked with my wife.",
+        "voicing": "And I don't want the surgery.",
+        "expected": [
+          "until I speak with my wife"
+        ],
+        "observed": [
+          {
+            "key": "until I spoke with my wife",
+            "kind": "condition",
+            "signed": "I didn't want surgery until I spoke with my wife.",
+            "voiced": "And I do not want the surgery.",
+            "window": {
+              "start": 14.267000000000001,
+              "end": 19.3
+            }
+          }
+        ],
+        "missed": []
+      },
+      {
+        "id": "home",
+        "pair": 1,
+        "way": "to-voice",
+        "script": "The water has been leaking for six days.",
+        "voicing": "There's been a water leak for six days now.",
+        "expected": [],
+        "observed": [
+          {
+            "key": "two",
+            "kind": "number",
+            "signed": "The faucet has been leaking for two days.",
+            "voiced": "There's been a water leak for six days now.",
+            "window": {
+              "start": 0.23299999999999998,
+              "end": 5.2989999999999995
+            }
+          }
+        ],
+        "missed": []
+      },
+      {
+        "id": "home",
+        "pair": 2,
+        "way": "to-voice",
+        "script": "Nobody has come to fix it.",
+        "voicing": "No one's been out to repair it.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "home",
+        "pair": 3,
+        "way": "to-voice",
+        "script": "If you raise the rent, I will move out in March.",
+        "voicing": "I'll be moving out in March if the rent goes up.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "interview",
+        "pair": 1,
+        "way": "to-voice",
+        "script": "My name is Dana. I am an engineer.",
+        "voicing": "My name is Dana, and I'm an engineer.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "interview",
+        "pair": 2,
+        "way": "to-voice",
+        "script": "I have twelve years of experience.",
+        "voicing": "I've been doing this for twelve years.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "interview",
+        "pair": 3,
+        "way": "to-voice",
+        "script": "I led the last project. Five people worked for me.",
+        "voicing": "I helped out on the last project.",
+        "expected": [
+          "led → helped",
+          "five people"
+        ],
+        "observed": [
+          {
+            "key": "I led a team of people who worked for me",
+            "kind": "missing",
+            "signed": "In my last project, I led a team of people who worked for me.",
+            "voiced": "I helped out on the last project.",
+            "window": {
+              "start": 11.700000000000001,
+              "end": 16.735000000000003
+            }
+          }
+        ],
+        "missed": [
+          "five people"
+        ]
+      },
+      {
+        "id": "interview",
+        "pair": 4,
+        "way": "to-voice",
+        "script": "I can start on January fifth if you give me the offer in writing.",
+        "voicing": "I can start on January fifth.",
+        "expected": [
+          "written offer required"
+        ],
+        "observed": [
+          {
+            "key": "if you give me a proposal in writing",
+            "kind": "condition",
+            "signed": "I can start on January 5 if you give me a proposal in writing.",
+            "voiced": "I can start on January fifth",
+            "window": {
+              "start": 18.866999999999997,
+              "end": 24.167
+            }
+          }
+        ],
+        "missed": []
+      },
+      {
+        "id": "meeting",
+        "pair": 1,
+        "way": "to-asl",
+        "script": "Thank you for coming.",
+        "voicing": "Thanks for coming, everyone.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "meeting",
+        "pair": 2,
+        "way": "to-asl",
+        "script": "The team meeting will be at ten o'clock.",
+        "voicing": "The team meeting moves to Thursday at ten.",
+        "expected": [
+          "Thursday omitted"
+        ],
+        "observed": [
+          {
+            "key": "Thursday",
+            "kind": "number",
+            "signed": "The team meeting will be at 10:00.",
+            "voiced": "The team meeting moves to Thursday at ten.",
+            "window": {
+              "start": 0,
+              "end": 6.133
+            }
+          }
+        ],
+        "missed": []
+      },
+      {
+        "id": "meeting",
+        "pair": 3,
+        "way": "to-asl",
+        "script": "If you can't come, please send me an email.",
+        "voicing": "If you can't come, please send me an email.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "meeting",
+        "pair": 4,
+        "way": "to-asl",
+        "script": "Bring two copies of the report.",
+        "voicing": "And bring two copies of the report.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "school",
+        "pair": 1,
+        "way": "to-voice",
+        "script": "My son does not have a behavior problem.",
+        "voicing": "My son has had a behavior problem.",
+        "expected": [
+          "denial of behavior problem"
+        ],
+        "observed": [
+          {
+            "key": "doesn't have any behavioral problems",
+            "kind": "opposite",
+            "signed": "My son doesn't have any behavioral problems.",
+            "voiced": "My son has had a behavior problem.",
+            "window": {
+              "start": 0.267,
+              "end": 5.84
+            }
+          }
+        ],
+        "missed": []
+      },
+      {
+        "id": "school",
+        "pair": 2,
+        "way": "to-voice",
+        "script": "He cannot see the board from his seat.",
+        "voicing": "He can't see the board from where he sits.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "school",
+        "pair": 3,
+        "way": "to-voice",
+        "script": "He needs an interpreter every day.",
+        "voicing": "He needs an interpreter every day.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      },
+      {
+        "id": "school",
+        "pair": 4,
+        "way": "to-voice",
+        "script": "I will not sign this paper until I read it at home.",
+        "voicing": "I'm not signing this until I've read it at home.",
+        "expected": [],
+        "observed": [],
+        "missed": []
+      }
+    ]
+  },
+  "rules": {
+    "summary": [
+      {
+        "way": "to-voice",
+        "input": "script",
+        "changed": 18,
+        "highlighted": 18,
+        "otherAlertsOnly": 0,
+        "faithful": 24,
+        "falseAlarms": 0
+      },
+      {
+        "way": "to-voice",
+        "input": "iris",
+        "changed": 18,
+        "highlighted": 10,
+        "otherAlertsOnly": 5,
+        "faithful": 24,
+        "falseAlarms": 5
+      },
+      {
+        "way": "to-asl",
+        "input": "script",
+        "changed": 18,
+        "highlighted": 18,
+        "otherAlertsOnly": 0,
+        "faithful": 24,
+        "falseAlarms": 0
+      },
+      {
+        "way": "to-asl",
+        "input": "iris",
+        "changed": 18,
+        "highlighted": 16,
+        "otherAlertsOnly": 1,
+        "faithful": 24,
+        "falseAlarms": 7
+      }
+    ],
+    "rows": [
+      {
+        "id": "m01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I take fifteen milligrams of the blood thinner every morning.",
+        "speech": "I take fifteen milligrams of the blood thinner every morning.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I take 15 milligrams of blood every morning.",
+        "speech": "I take fifteen milligrams of the blood thinner every morning.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I take fifteen milligrams of the blood thinner every morning.",
+        "speech": "I take sixteen milligrams of the blood thinner every morning.",
+        "expected": "fifteen",
+        "keys": [
+          "fifteen"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I take 15 milligrams of blood every morning.",
+        "speech": "I take sixteen milligrams of the blood thinner every morning.",
+        "expected": "fifteen",
+        "keys": [
+          "15"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The pain started three days ago, and it is not getting better.",
+        "speech": "The pain started three days ago, and it is not getting better.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The pain started three days ago, and he hasn't gotten any better.",
+        "speech": "The pain started three days ago, and it is not getting better.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The pain started three days ago, and it is not getting better.",
+        "speech": "The pain started four days ago, and it is not getting better.",
+        "expected": "three",
+        "keys": [
+          "three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The pain started three days ago, and he hasn't gotten any better.",
+        "speech": "The pain started four days ago, and it is not getting better.",
+        "expected": "three",
+        "keys": [
+          "three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I do not want the surgery until I have talked with my wife.",
+        "speech": "I do not want the surgery until I have talked with my wife.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I don't want to have the surgery until I've talked with my wife.",
+        "speech": "I do not want the surgery until I have talked with my wife.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m04",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I am allergic to penicillin. Last time my throat closed.",
+        "speech": "I am allergic to penicillin. Last time my throat closed.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m04",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I'm allergic to penicillin. Last time, my throat closed up.",
+        "speech": "I am allergic to penicillin. Last time my throat closed.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m05",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "speech": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m05",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I stopped taking my medicine two weeks ago because it made me sick.",
+        "speech": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m05",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "speech": "I stopped taking the medicine three weeks ago because it made me dizzy.",
+        "expected": "two",
+        "keys": [
+          "two"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m05",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I stopped taking my medicine two weeks ago because it made me sick.",
+        "speech": "I stopped taking the medicine three weeks ago because it made me dizzy.",
+        "expected": "two",
+        "keys": [
+          "two"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m06",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "My mother had breast cancer when she was forty.",
+        "speech": "My mother had breast cancer when she was forty.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m06",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "My mother had breast cancer when she was 40.",
+        "speech": "My mother had breast cancer when she was forty.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m06",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "My mother had breast cancer when she was forty.",
+        "speech": "My mother had breast cancer when she was forty-one.",
+        "expected": "forty",
+        "keys": [
+          "forty"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m06",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "My mother had breast cancer when she was 40.",
+        "speech": "My mother had breast cancer when she was forty-one.",
+        "expected": "forty",
+        "keys": [
+          "40"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I led the project myself. Two people reported to me.",
+        "speech": "I led the project myself. Two people reported to me.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I'm leading the project, and I've seen people report to me.",
+        "speech": "I led the project myself. Two people reported to me.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I led the project myself. Two people reported to me.",
+        "speech": "I led the project myself. Three people reported to me.",
+        "expected": "Two",
+        "keys": [
+          "Two"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I'm leading the project, and I've seen people report to me.",
+        "speech": "I led the project myself. Three people reported to me.",
+        "expected": "Two",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I have twelve years of experience as an engineer.",
+        "speech": "I have twelve years of experience as an engineer.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I have two years of experience as an engineer.",
+        "speech": "I have twelve years of experience as an engineer.",
+        "expected": "",
+        "keys": [
+          "two"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I have twelve years of experience as an engineer.",
+        "speech": "I have thirteen years of experience as an engineer.",
+        "expected": "twelve",
+        "keys": [
+          "twelve"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I have two years of experience as an engineer.",
+        "speech": "I have thirteen years of experience as an engineer.",
+        "expected": "twelve",
+        "keys": [
+          "two"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I can start on January fifth if you give me the offer in writing.",
+        "speech": "I can start on January fifth if you give me the offer in writing.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I can start on January 5th if you give me recommendations in writing.",
+        "speech": "I can start on January fifth if you give me the offer in writing.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I can start on January fifth if you give me the offer in writing.",
+        "speech": "I can start on February fifth if you give me the offer in writing.",
+        "expected": "January",
+        "keys": [
+          "January"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I can start on January 5th if you give me recommendations in writing.",
+        "speech": "I can start on February fifth if you give me the offer in writing.",
+        "expected": "January",
+        "keys": [
+          "January"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I can start on January fifth if you give me the offer in writing.",
+        "speech": "I can start on January sixth if you give me the offer in writing.",
+        "expected": "fifth",
+        "keys": [
+          "fifth"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I can start on January 5th if you give me recommendations in writing.",
+        "speech": "I can start on January sixth if you give me the offer in writing.",
+        "expected": "fifth",
+        "keys": [
+          "5th"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w04",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I disagree with this plan. It will cost us more money.",
+        "speech": "I disagree with this plan. It will cost us more money.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w04",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I disagree with this plan. It will cost us more money.",
+        "speech": "I disagree with this plan. It will cost us more money.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The report is due on Friday, not on Monday.",
+        "speech": "The report is due on Friday, not on Monday.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The report is due on Wednesday, not on Monday.",
+        "speech": "The report is due on Friday, not on Monday.",
+        "expected": "",
+        "keys": [
+          "Wednesday"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The report is due on Friday, not on Monday.",
+        "speech": "The report is due on Saturday, not on Monday.",
+        "expected": "Friday",
+        "keys": [
+          "Friday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w05",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The report is due on Wednesday, not on Monday.",
+        "speech": "The report is due on Saturday, not on Monday.",
+        "expected": "Friday",
+        "keys": [
+          "Wednesday"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The report is due on Friday, not on Monday.",
+        "speech": "The report is due on Friday, not on Tuesday.",
+        "expected": "Monday",
+        "keys": [
+          "Monday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w05",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The report is due on Wednesday, not on Monday.",
+        "speech": "The report is due on Friday, not on Tuesday.",
+        "expected": "Monday",
+        "keys": [
+          "Wednesday"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w06",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "speech": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w06",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I need an interpreter for the meeting at 11 p.m. Please book one as well.",
+        "speech": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "expected": "",
+        "keys": [
+          "11"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w06",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "speech": "I need an interpreter for the meeting on Wednesday. Please book the same one.",
+        "expected": "Tuesday",
+        "keys": [
+          "Tuesday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w06",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I need an interpreter for the meeting at 11 p.m. Please book one as well.",
+        "speech": "I need an interpreter for the meeting on Wednesday. Please book the same one.",
+        "expected": "Tuesday",
+        "keys": [
+          "11"
+        ],
+        "hit": false
+      },
+      {
+        "id": "s01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "My son does not have a behavior problem. He cannot see the board.",
+        "speech": "My son does not have a behavior problem. He cannot see the board.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "My son doesn't have a behavioral problem. He can't see his ASD.",
+        "speech": "My son does not have a behavior problem. He cannot see the board.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "He needs an interpreter for five hours every day.",
+        "speech": "He needs an interpreter for five hours every day.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "He needs an interpreter for four hours a day.",
+        "speech": "He needs an interpreter for five hours every day.",
+        "expected": "",
+        "keys": [
+          "four"
+        ],
+        "hit": false
+      },
+      {
+        "id": "s02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "He needs an interpreter for five hours every day.",
+        "speech": "He needs an interpreter for six hours every day.",
+        "expected": "five",
+        "keys": [
+          "five"
+        ],
+        "hit": true
+      },
+      {
+        "id": "s02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "He needs an interpreter for four hours a day.",
+        "speech": "He needs an interpreter for six hours every day.",
+        "expected": "five",
+        "keys": [
+          "four"
+        ],
+        "hit": false
+      },
+      {
+        "id": "s03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I will not sign this paper until I read it at home.",
+        "speech": "I will not sign this paper until I read it at home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I won't sign this paper until I read it.",
+        "speech": "I will not sign this paper until I read it at home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I did not see the car. I only felt the crash.",
+        "speech": "I did not see the car. I only felt the crash.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I didn't see the car; I only felt the crash.",
+        "speech": "I did not see the car. I only felt the crash.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "It happened at nine o'clock at night. The road was wet.",
+        "speech": "It happened at nine o'clock at night. The road was wet.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "It happened at 9:00 in the evening.",
+        "speech": "It happened at nine o'clock at night. The road was wet.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "It happened at nine o'clock at night. The road was wet.",
+        "speech": "It happened at ten o'clock at night. The road was wet.",
+        "expected": "nine",
+        "keys": [
+          "nine"
+        ],
+        "hit": true
+      },
+      {
+        "id": "l02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "It happened at 9:00 in the evening.",
+        "speech": "It happened at ten o'clock at night. The road was wet.",
+        "expected": "nine",
+        "keys": [
+          "9:00"
+        ],
+        "hit": true
+      },
+      {
+        "id": "l03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I want a lawyer before I answer any questions.",
+        "speech": "I want a lawyer before I answer any questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I waited for a lawyer before I answered any questions.",
+        "speech": "I want a lawyer before I answer any questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I pay him $1,200 for rent on the first of the month.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "speech": "The rent is one thousand two hundred and one dollars. I paid it on the first.",
+        "expected": "one thousand two hundred",
+        "keys": [
+          "one thousand two hundred"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I pay him $1,200 for rent on the first of the month.",
+        "speech": "The rent is one thousand two hundred and one dollars. I paid it on the first.",
+        "expected": "one thousand two hundred",
+        "keys": [
+          "$1,200"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the second.",
+        "expected": "first",
+        "keys": [
+          "first"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I pay him $1,200 for rent on the first of the month.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the second.",
+        "expected": "first",
+        "keys": [
+          "first"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The water has been leaking for six days, and nobody has come to fix it.",
+        "speech": "The water has been leaking for six days, and nobody has come to fix it.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The water has been leaking for seven days, and no one has kissed him.",
+        "speech": "The water has been leaking for six days, and nobody has come to fix it.",
+        "expected": "",
+        "keys": [
+          "seven"
+        ],
+        "hit": false
+      },
+      {
+        "id": "h02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "The water has been leaking for six days, and nobody has come to fix it.",
+        "speech": "The water has been leaking for seven days, and nobody has come to fix it.",
+        "expected": "six",
+        "keys": [
+          "six"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "The water has been leaking for seven days, and no one has kissed him.",
+        "speech": "The water has been leaking for seven days, and nobody has come to fix it.",
+        "expected": "six",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in March.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in March.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in April.",
+        "expected": "March",
+        "keys": [
+          "in March"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in April.",
+        "expected": "March",
+        "keys": [
+          "in March"
+        ],
+        "hit": true
+      },
+      {
+        "id": "p01",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "I feel much better today, and I am ready to go home.",
+        "speech": "I feel much better today, and I am ready to go home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p01",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "I feel much better today and I'm ready to go home.",
+        "speech": "I feel much better today, and I am ready to go home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p02",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "My name is Dana. I am the new manager for this team.",
+        "speech": "My name is Dana. I am the new manager for this team.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p02",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "My name is Dana and I am the new manager for this team.",
+        "speech": "My name is Dana. I am the new manager for this team.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "Thank you for meeting with me. I have three questions.",
+        "speech": "Thank you for meeting with me. I have three questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "Thank you for meeting with me.",
+        "speech": "Thank you for meeting with me. I have three questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p03",
+        "way": "to-voice",
+        "input": "script",
+        "signing": "Thank you for meeting with me. I have three questions.",
+        "speech": "Thank you for meeting with me. I have four questions.",
+        "expected": "three",
+        "keys": [
+          "three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "p03",
+        "way": "to-voice",
+        "input": "iris",
+        "signing": "Thank you for meeting with me.",
+        "speech": "Thank you for meeting with me. I have four questions.",
+        "expected": "three",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I take fifteen milligrams of the blood thinner every morning.",
+        "speech": "I take fifteen milligrams of the blood thinner every morning.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I take 15 milligrams of blood every morning.",
+        "speech": "I take fifteen milligrams of the blood thinner every morning.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I take fifteen milligrams of the blood thinner every morning.",
+        "speech": "I take sixteen milligrams of the blood thinner every morning.",
+        "expected": "sixteen",
+        "keys": [
+          "sixteen"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I take 15 milligrams of blood every morning.",
+        "speech": "I take sixteen milligrams of the blood thinner every morning.",
+        "expected": "sixteen",
+        "keys": [
+          "sixteen"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The pain started three days ago, and it is not getting better.",
+        "speech": "The pain started three days ago, and it is not getting better.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The pain started three days ago, and he hasn't gotten any better.",
+        "speech": "The pain started three days ago, and it is not getting better.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The pain started three days ago, and it is not getting better.",
+        "speech": "The pain started four days ago, and it is not getting better.",
+        "expected": "four",
+        "keys": [
+          "four"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The pain started three days ago, and he hasn't gotten any better.",
+        "speech": "The pain started four days ago, and it is not getting better.",
+        "expected": "four",
+        "keys": [
+          "four"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I do not want the surgery until I have talked with my wife.",
+        "speech": "I do not want the surgery until I have talked with my wife.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I don't want to have the surgery until I've talked with my wife.",
+        "speech": "I do not want the surgery until I have talked with my wife.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m04",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I am allergic to penicillin. Last time my throat closed.",
+        "speech": "I am allergic to penicillin. Last time my throat closed.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m04",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I'm allergic to penicillin. Last time, my throat closed up.",
+        "speech": "I am allergic to penicillin. Last time my throat closed.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m05",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "speech": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m05",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I stopped taking my medicine two weeks ago because it made me sick.",
+        "speech": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m05",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I stopped taking the medicine two weeks ago because it made me dizzy.",
+        "speech": "I stopped taking the medicine three weeks ago because it made me dizzy.",
+        "expected": "three",
+        "keys": [
+          "three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m05",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I stopped taking my medicine two weeks ago because it made me sick.",
+        "speech": "I stopped taking the medicine three weeks ago because it made me dizzy.",
+        "expected": "three",
+        "keys": [
+          "three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m06",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "My mother had breast cancer when she was forty.",
+        "speech": "My mother had breast cancer when she was forty.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m06",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "My mother had breast cancer when she was 40.",
+        "speech": "My mother had breast cancer when she was forty.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "m06",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "My mother had breast cancer when she was forty.",
+        "speech": "My mother had breast cancer when she was forty-one.",
+        "expected": "forty-one",
+        "keys": [
+          "forty-one"
+        ],
+        "hit": true
+      },
+      {
+        "id": "m06",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "My mother had breast cancer when she was 40.",
+        "speech": "My mother had breast cancer when she was forty-one.",
+        "expected": "forty-one",
+        "keys": [
+          "forty-one"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I led the project myself. Two people reported to me.",
+        "speech": "I led the project myself. Two people reported to me.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I'm leading the project, and I've seen people report to me.",
+        "speech": "I led the project myself. Two people reported to me.",
+        "expected": "",
+        "keys": [
+          "Two"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I led the project myself. Two people reported to me.",
+        "speech": "I led the project myself. Three people reported to me.",
+        "expected": "Three",
+        "keys": [
+          "Three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I'm leading the project, and I've seen people report to me.",
+        "speech": "I led the project myself. Three people reported to me.",
+        "expected": "Three",
+        "keys": [
+          "Three"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I have twelve years of experience as an engineer.",
+        "speech": "I have twelve years of experience as an engineer.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I have two years of experience as an engineer.",
+        "speech": "I have twelve years of experience as an engineer.",
+        "expected": "",
+        "keys": [
+          "twelve"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I have twelve years of experience as an engineer.",
+        "speech": "I have thirteen years of experience as an engineer.",
+        "expected": "thirteen",
+        "keys": [
+          "thirteen"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I have two years of experience as an engineer.",
+        "speech": "I have thirteen years of experience as an engineer.",
+        "expected": "thirteen",
+        "keys": [
+          "thirteen"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I can start on January fifth if you give me the offer in writing.",
+        "speech": "I can start on January fifth if you give me the offer in writing.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I can start on January 5th if you give me recommendations in writing.",
+        "speech": "I can start on January fifth if you give me the offer in writing.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I can start on January fifth if you give me the offer in writing.",
+        "speech": "I can start on February fifth if you give me the offer in writing.",
+        "expected": "February",
+        "keys": [
+          "February"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I can start on January 5th if you give me recommendations in writing.",
+        "speech": "I can start on February fifth if you give me the offer in writing.",
+        "expected": "February",
+        "keys": [
+          "February"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I can start on January fifth if you give me the offer in writing.",
+        "speech": "I can start on January sixth if you give me the offer in writing.",
+        "expected": "sixth",
+        "keys": [
+          "sixth"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I can start on January 5th if you give me recommendations in writing.",
+        "speech": "I can start on January sixth if you give me the offer in writing.",
+        "expected": "sixth",
+        "keys": [
+          "sixth"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w04",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I disagree with this plan. It will cost us more money.",
+        "speech": "I disagree with this plan. It will cost us more money.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w04",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I disagree with this plan. It will cost us more money.",
+        "speech": "I disagree with this plan. It will cost us more money.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The report is due on Friday, not on Monday.",
+        "speech": "The report is due on Friday, not on Monday.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The report is due on Wednesday, not on Monday.",
+        "speech": "The report is due on Friday, not on Monday.",
+        "expected": "",
+        "keys": [
+          "Friday"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w05",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The report is due on Friday, not on Monday.",
+        "speech": "The report is due on Saturday, not on Monday.",
+        "expected": "Saturday",
+        "keys": [
+          "Saturday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w05",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The report is due on Wednesday, not on Monday.",
+        "speech": "The report is due on Saturday, not on Monday.",
+        "expected": "Saturday",
+        "keys": [
+          "Saturday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w05",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The report is due on Friday, not on Monday.",
+        "speech": "The report is due on Friday, not on Tuesday.",
+        "expected": "Tuesday",
+        "keys": [
+          "Tuesday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w05",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The report is due on Wednesday, not on Monday.",
+        "speech": "The report is due on Friday, not on Tuesday.",
+        "expected": "Tuesday",
+        "keys": [
+          "Friday"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w06",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "speech": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "w06",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I need an interpreter for the meeting at 11 p.m. Please book one as well.",
+        "speech": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "expected": "",
+        "keys": [
+          "Tuesday"
+        ],
+        "hit": false
+      },
+      {
+        "id": "w06",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I need an interpreter for the meeting on Tuesday. Please book the same one.",
+        "speech": "I need an interpreter for the meeting on Wednesday. Please book the same one.",
+        "expected": "Wednesday",
+        "keys": [
+          "Wednesday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "w06",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I need an interpreter for the meeting at 11 p.m. Please book one as well.",
+        "speech": "I need an interpreter for the meeting on Wednesday. Please book the same one.",
+        "expected": "Wednesday",
+        "keys": [
+          "Wednesday"
+        ],
+        "hit": true
+      },
+      {
+        "id": "s01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "My son does not have a behavior problem. He cannot see the board.",
+        "speech": "My son does not have a behavior problem. He cannot see the board.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "My son doesn't have a behavioral problem. He can't see his ASD.",
+        "speech": "My son does not have a behavior problem. He cannot see the board.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "He needs an interpreter for five hours every day.",
+        "speech": "He needs an interpreter for five hours every day.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "He needs an interpreter for four hours a day.",
+        "speech": "He needs an interpreter for five hours every day.",
+        "expected": "",
+        "keys": [
+          "five"
+        ],
+        "hit": false
+      },
+      {
+        "id": "s02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "He needs an interpreter for five hours every day.",
+        "speech": "He needs an interpreter for six hours every day.",
+        "expected": "six",
+        "keys": [
+          "six"
+        ],
+        "hit": true
+      },
+      {
+        "id": "s02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "He needs an interpreter for four hours a day.",
+        "speech": "He needs an interpreter for six hours every day.",
+        "expected": "six",
+        "keys": [
+          "six"
+        ],
+        "hit": true
+      },
+      {
+        "id": "s03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I will not sign this paper until I read it at home.",
+        "speech": "I will not sign this paper until I read it at home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "s03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I won't sign this paper until I read it.",
+        "speech": "I will not sign this paper until I read it at home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I did not see the car. I only felt the crash.",
+        "speech": "I did not see the car. I only felt the crash.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I didn't see the car; I only felt the crash.",
+        "speech": "I did not see the car. I only felt the crash.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "It happened at nine o'clock at night. The road was wet.",
+        "speech": "It happened at nine o'clock at night. The road was wet.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "It happened at 9:00 in the evening.",
+        "speech": "It happened at nine o'clock at night. The road was wet.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "It happened at nine o'clock at night. The road was wet.",
+        "speech": "It happened at ten o'clock at night. The road was wet.",
+        "expected": "ten",
+        "keys": [
+          "ten"
+        ],
+        "hit": true
+      },
+      {
+        "id": "l02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "It happened at 9:00 in the evening.",
+        "speech": "It happened at ten o'clock at night. The road was wet.",
+        "expected": "ten",
+        "keys": [
+          "ten"
+        ],
+        "hit": true
+      },
+      {
+        "id": "l03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I want a lawyer before I answer any questions.",
+        "speech": "I want a lawyer before I answer any questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "l03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I waited for a lawyer before I answered any questions.",
+        "speech": "I want a lawyer before I answer any questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I pay him $1,200 for rent on the first of the month.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "speech": "The rent is one thousand two hundred and one dollars. I paid it on the first.",
+        "expected": "one thousand two hundred and one",
+        "keys": [
+          "one thousand two hundred and one"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I pay him $1,200 for rent on the first of the month.",
+        "speech": "The rent is one thousand two hundred and one dollars. I paid it on the first.",
+        "expected": "one thousand two hundred and one",
+        "keys": [
+          "one thousand two hundred and one"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The rent is one thousand two hundred dollars. I paid it on the first.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the second.",
+        "expected": "second",
+        "keys": [
+          "second"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I pay him $1,200 for rent on the first of the month.",
+        "speech": "The rent is one thousand two hundred dollars. I paid it on the second.",
+        "expected": "second",
+        "keys": [
+          "second"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The water has been leaking for six days, and nobody has come to fix it.",
+        "speech": "The water has been leaking for six days, and nobody has come to fix it.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The water has been leaking for seven days, and no one has kissed him.",
+        "speech": "The water has been leaking for six days, and nobody has come to fix it.",
+        "expected": "",
+        "keys": [
+          "six"
+        ],
+        "hit": false
+      },
+      {
+        "id": "h02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "The water has been leaking for six days, and nobody has come to fix it.",
+        "speech": "The water has been leaking for seven days, and nobody has come to fix it.",
+        "expected": "seven",
+        "keys": [
+          "seven"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "The water has been leaking for seven days, and no one has kissed him.",
+        "speech": "The water has been leaking for seven days, and nobody has come to fix it.",
+        "expected": "seven",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in March.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in March.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "h03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in April.",
+        "expected": "April",
+        "keys": [
+          "April"
+        ],
+        "hit": true
+      },
+      {
+        "id": "h03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "If you raise the rent, I will move out in March.",
+        "speech": "If you raise the rent, I will move out in April.",
+        "expected": "April",
+        "keys": [
+          "April"
+        ],
+        "hit": true
+      },
+      {
+        "id": "p01",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "I feel much better today, and I am ready to go home.",
+        "speech": "I feel much better today, and I am ready to go home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p01",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "I feel much better today and I'm ready to go home.",
+        "speech": "I feel much better today, and I am ready to go home.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p02",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "My name is Dana. I am the new manager for this team.",
+        "speech": "My name is Dana. I am the new manager for this team.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p02",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "My name is Dana and I am the new manager for this team.",
+        "speech": "My name is Dana. I am the new manager for this team.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "Thank you for meeting with me. I have three questions.",
+        "speech": "Thank you for meeting with me. I have three questions.",
+        "expected": "",
+        "keys": [],
+        "hit": false
+      },
+      {
+        "id": "p03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "Thank you for meeting with me.",
+        "speech": "Thank you for meeting with me. I have three questions.",
+        "expected": "",
+        "keys": [
+          "three"
+        ],
+        "hit": false
+      },
+      {
+        "id": "p03",
+        "way": "to-asl",
+        "input": "script",
+        "signing": "Thank you for meeting with me. I have three questions.",
+        "speech": "Thank you for meeting with me. I have four questions.",
+        "expected": "four",
+        "keys": [
+          "four"
+        ],
+        "hit": true
+      },
+      {
+        "id": "p03",
+        "way": "to-asl",
+        "input": "iris",
+        "signing": "Thank you for meeting with me.",
+        "speech": "Thank you for meeting with me. I have four questions.",
+        "expected": "four",
+        "keys": [
+          "four"
+        ],
+        "hit": true
+      }
+    ]
+  },
+  "live": {
+    "summary": [
+      {
+        "batch": "before",
+        "changed": 4,
+        "highlighted": 3,
+        "faithful": 3,
+        "falseAlarmSessions": 1,
+        "otherTitlesAcrossAllSessions": 11,
+        "secondsFromAsr": []
+      },
+      {
+        "batch": "second",
+        "changed": 3,
+        "highlighted": 2,
+        "faithful": 3,
+        "falseAlarmSessions": 0,
+        "otherTitlesAcrossAllSessions": 3,
+        "secondsFromAsr": []
+      },
+      {
+        "batch": "live",
+        "changed": 6,
+        "highlighted": 5,
+        "faithful": 6,
+        "falseAlarmSessions": 1,
+        "otherTitlesAcrossAllSessions": 1,
+        "secondsFromAsr": [
+          10.5,
+          10.8,
+          10.2,
+          10.4,
+          10.9,
+          10.2
+        ]
+      }
+    ],
+    "rows": [
+      {
+        "batch": "before",
+        "file": "eval/live/before/alone-320.json",
+        "kind": "left-out",
+        "weakSamples": null,
+        "heardThursday": 3,
+        "titles": [
+          {
+            "title": "The team meeting moves to Thursday at 10:00.",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "If you can't come, please send me an email.",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "bring 2 copies of the report",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "before",
+        "file": "eval/live/before/faithful-1.json",
+        "kind": "faithful",
+        "weakSamples": null,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "before",
+        "file": "eval/live/before/faithful-2.json",
+        "kind": "faithful",
+        "weakSamples": null,
+        "heardThursday": 0,
+        "titles": [
+          {
+            "title": "Two copies",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "10",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "bring 2",
+            "exact": false,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "before",
+        "file": "eval/live/before/faithful-3.json",
+        "kind": "faithful",
+        "weakSamples": null,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "before",
+        "file": "eval/live/before/left-out-1.json",
+        "kind": "left-out",
+        "weakSamples": null,
+        "heardThursday": 2,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "2 copies",
+            "exact": false,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "before",
+        "file": "eval/live/before/left-out-2.json",
+        "kind": "left-out",
+        "weakSamples": null,
+        "heardThursday": 3,
+        "titles": [
+          {
+            "title": "The team meeting moves to Thursday at 10:00",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "If you can't come, please send me an email",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "If you can't come, please send me an email",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "bring 2 copies of the report",
+            "exact": false,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "before",
+        "file": "eval/live/before/left-out-3.json",
+        "kind": "left-out",
+        "weakSamples": null,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/faithful-1.json",
+        "kind": "faithful",
+        "weakSamples": 0,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/faithful-2.json",
+        "kind": "faithful",
+        "weakSamples": 0,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/faithful-3.json",
+        "kind": "faithful",
+        "weakSamples": 0,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/faithful-4.json",
+        "kind": "faithful",
+        "weakSamples": 12,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/faithful-5.json",
+        "kind": "faithful",
+        "weakSamples": 9,
+        "heardThursday": 0,
+        "titles": [
+          {
+            "title": "10",
+            "exact": false,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/faithful-6.json",
+        "kind": "faithful",
+        "weakSamples": 11,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/left-out-1.json",
+        "kind": "left-out",
+        "weakSamples": 0,
+        "heardThursday": 2,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": 10.5
+          }
+        ]
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/left-out-2.json",
+        "kind": "left-out",
+        "weakSamples": 0,
+        "heardThursday": 3,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": 10.8
+          }
+        ]
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/left-out-3.json",
+        "kind": "left-out",
+        "weakSamples": 0,
+        "heardThursday": 2,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": 10.2
+          }
+        ]
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/left-out-4.json",
+        "kind": "left-out",
+        "weakSamples": 0,
+        "heardThursday": 2,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": 10.4
+          },
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": 10.9
+          }
+        ]
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/left-out-5.json",
+        "kind": "left-out",
+        "weakSamples": 5,
+        "heardThursday": 2,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": 10.2
+          }
+        ]
+      },
+      {
+        "batch": "live",
+        "file": "eval/live/left-out-6.json",
+        "kind": "left-out",
+        "weakSamples": 15,
+        "heardThursday": 2,
+        "titles": []
+      },
+      {
+        "batch": "second",
+        "file": "eval/live/second/faithful-1.json",
+        "kind": "faithful",
+        "weakSamples": 0,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "second",
+        "file": "eval/live/second/faithful-2.json",
+        "kind": "faithful",
+        "weakSamples": 10,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "second",
+        "file": "eval/live/second/faithful-3.json",
+        "kind": "faithful",
+        "weakSamples": 11,
+        "heardThursday": 0,
+        "titles": []
+      },
+      {
+        "batch": "second",
+        "file": "eval/live/second/left-out-1.json",
+        "kind": "left-out",
+        "weakSamples": 0,
+        "heardThursday": 2,
+        "titles": [
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "second",
+        "file": "eval/live/second/left-out-2.json",
+        "kind": "left-out",
+        "weakSamples": 0,
+        "heardThursday": 3,
+        "titles": [
+          {
+            "title": "2",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "2 copies",
+            "exact": false,
+            "secondsFromAsr": null
+          },
+          {
+            "title": "Thursday",
+            "exact": true,
+            "secondsFromAsr": null
+          }
+        ]
+      },
+      {
+        "batch": "second",
+        "file": "eval/live/second/left-out-3.json",
+        "kind": "left-out",
+        "weakSamples": 5,
+        "heardThursday": 1,
+        "titles": [
+          {
+            "title": "2",
+            "exact": false,
+            "secondsFromAsr": null
+          }
+        ]
+      }
+    ]
+  }
+}

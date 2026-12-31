@@ -205,3 +205,33 @@ describe("speech into signing", () => {
   });
   it.each([["You do not need a form.", true], ["Call me if it breaks.", true], ["It costs forty dollars.", true], ["Nice to see you.", false]])("weighs %s", (text, yes) => expect(weighty(text)).toBe(yes));
 });
+
+describe("same quantities, different instructions", () => {
+  const check = (spoken: string, signed: string, answer: string) =>
+    compare(segs("g", signed), segs("a", spoken), model([{
+      spoken_line: "s1", signed_lines: ["v1"], kind: "same", spoken, signed,
+    }], [answer]), "to-asl");
+
+  it.each([
+    ["Switch from March to April.", "Switch from April to March.", "number"],
+    ["Each person gets six.", "Six altogether.", "number"],
+    ["Return by eight.", "Return after eight.", "number"],
+    ["Call if it opens.", "Call if it closes.", "condition"],
+    ["Leave the keys out.", "Include the keys.", "opposite"],
+  ])("checks the meaning a second time for %s", async (source, target, kind) => {
+    expect(await check(source, target, "differs")).toMatchObject({ lines: [{ kind }] });
+    expect(await check(source, target, "same")).toMatchObject({ lines: [{ kind: "same" }] });
+  });
+  it("does not manufacture an alert from an omitted second opinion", async () => {
+    expect(await check("Return by eight.", "Come back by eight.", "unknown")).toMatchObject({ lines: [{ kind: "same" }] });
+  });
+  it("accepts a verified conversion but retains an incorrect one", async () => {
+    const source = "Wait sixty minutes.";
+    expect(await check(source, "Wait one hour.", "same")).toMatchObject({ lines: [{ kind: "same" }] });
+    expect(await check(source, "Wait two hours.", "differs")).toMatchObject({ lines: [{ kind: "number" }] });
+  });
+  it("keeps the entire amount including source spacing", async () => {
+    const amount = "one thousand  two hundred and one";
+    expect(await check(`Pay ${amount} dollars.`, "Pay $1200.", "same")).toMatchObject({ lines: [{ kind: "number", voicedKey: amount }] });
+  });
+});

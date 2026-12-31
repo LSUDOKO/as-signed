@@ -33,7 +33,7 @@ A manager says "The team meeting moves to **Thursday** at ten." The interpreter 
 
 <img src="docs/images/one-reading.jpg" alt="Two lanes. Said aloud: Thanks for coming everyone. The team meeting moves to Thursday at ten. If you can't come, please send me an email and bring two copies of the report. Signed to you: Thank you for coming. The team meeting will be at 10:00. No Thursday. If you can't come, please send me an email, and bring two copies of the report. Below, in gold: Thursday" width="100%">
 
-This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is what was said. Blue is what was signed.** You get one word and two buttons: **Ask again** and **See it in ASL**. The rest of the time the screen stays dark, because your eyes belong on the person signing.
+This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is what was said. Blue is what was signed.** You can **Ask again**, **See it in ASL** or keep a question for later. The rest of the time the screen stays dark, because your eyes belong on the person signing.
 
 **Why not captions?** Captions show every word, in a second language, while you should be watching the interpreter. As Signed reads the signing as well, so it can stay silent until there is something you did not get.
 
@@ -41,13 +41,15 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 **[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
 
-**Try the new review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Try **Mark this moment** under the video and **Replay bookmark 1**. You can revisit a detail even when the software missed it. Close the replay. Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
+**Check the day together.** Open the [team meeting](https://as-signed.adoranto737.workers.dev/check?sample=meeting). Choose **Ask again** and **Type a reply here**. Try “Friday”, then **Show reply to signer**. Ask for a change to “Thursday at ten”. Only **I confirm this reply** accepts the typed answer. **Save confirmed replies only** leaves out the transcript. No account, camera or network request to a recognition service is needed.
+
+**Try the review controls in a minute.** Open the [job interview](https://as-signed.adoranto737.workers.dev/check?sample=interview). Try **Mark this moment** under the video and **Replay bookmark 1**. You can revisit a detail even when the software missed it. Close the replay. Choose **Replay this moment**, turn on slow motion and compare “I led” with “I helped out”. Close the replay. Open the correction card, edit it and close it. Both lines still need your decision. Select **We cleared it up** on the first one, then **Save open questions only**. The file asks about the written proposal and leaves out the rest of the conversation. These steps use saved readings and require no API credit, camera or account.
 
 
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | It reports to the Deaf person, not to the agency, and in time to ask. In one 2024 lesson, deaf adults got 41.6% of the questions right through working interpreters, hearing listeners 94.5% | [Why it matters](#why-it-matters) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 112 unit and 34 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 120 unit and 38 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
@@ -130,6 +132,8 @@ Not for emergencies, medical diagnosis or police: Sign-Speak's terms rule those 
 | Feature | What you get |
 | --- | --- |
 | **Go live** | Camera or one shared call tab. Choose **Keep alerts for later** to focus on the interpreter. Live recognition continues and connection warnings remain visible |
+| **I’m not sure** | Keep an alert as your question. Reopen it even if a fresh comparison is silent |
+| **Type a reply here** | In recorded review, let someone write back on the same screen. Ask for a change, discard it or confirm and save just their reply |
 | **Mark this moment** | Bookmark an exchange yourself. Replay it after the session alongside any alerts and weak video intervals, even if the comparison missed the exchange |
 | **Float over my call** | A small window on top of the call |
 | **See it in ASL** | An avatar signs the spoken line for you |
@@ -216,6 +220,10 @@ Other public projects tackle related problems. [AccessGap](https://github.com/lu
 ## Proof
 
 <img src="docs/images/proof.jpg" alt="Thirty tiles for changed lines, 24 of them gold: caught. Thirty tiles for faithful lines, 2 of them gold: raised by mistake" width="100%">
+
+**What survives recognition?** On the [five saved scenes](docs/REPLAY.md), the highlighted words name 6 of 7 changes. One of 12 faithful pairs raises an alert. The missed headcount and the false alarm both illustrate how recognition can fail. Run `bun eval/replay.ts` offline to check the recorded decisions, the numeric rules against 24 IRIS readings and all 25 logged live sessions.
+
+A [harder set of 48 synthetic text pairs](docs/EXCHANGES.md) exposed errors around dates, quantities and conditions. The original build caught 13 of 24 changes and flagged 5 of 24 faithful pairs. The new comparison asks for a second reading when the same numbers might lead to different actions.
 
 Sixty text pairs, written by a separate AI that never saw our code or rules. First try. Every pair, every miss and every live log is in this repository: [docs/RESULTS.md](docs/RESULTS.md).
 

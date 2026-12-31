@@ -7,11 +7,12 @@ import { phone, stayAwake } from "../phone";
 import { BLANK, Icon, Mark } from "../ui";
 import { tell } from "../watch";
 import { mediaProblem } from "./Capture";
+import { Avatar } from "./Avatar";
 import { RoomCard, why } from "./Lines";
 import { faint, LAG, LAG_ASL, oncePerSentence, openLive, readAs, ready, SETTLE, since } from "./live";
 import { Points } from "./Result";
 import { Recap } from "./Recap";
-import { bookmark, clock, noteGap, type Moment } from "./moments";
+import { bookmark, clock, noteGap, toggleQuestion, type Moment } from "./moments";
 import { askFor } from "./review";
 import { recording } from "./webm";
 
@@ -81,6 +82,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
   const [marked, setMarked] = useState<number | null>(null);
   const started = useRef(0);
   const moments = useRef<Moment[]>([]);
+  const [recap, setRecap] = useState<Moment[]>([]);
   /** Probably our own misreading. It is said quietly, without a buzz or a yellow screen. */
   const [maybe, setMaybe] = useState<Line | null>(null);
   const [avatar, setAvatar] = useState<{ of?: Line; url?: string; bad?: string }>({});
@@ -204,6 +206,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       setAlerts([]);
       setAsking(null);
       setPip(null);
+      setRecap([...moments.current]);
       setPhase("off");
       setNote(message);
       setPreparing(!!began);
@@ -315,12 +318,19 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
     }
   };
   const next = () => { phone?.quiet(); setAsking(null); setAlerts((a) => a.slice(1)); };
+  const keepQuestion = (line: Line) => {
+    const moment = moments.current.find(m => m.line === line);
+    if (!moment?.line) return;
+    moment.kind = "question";
+    if (line === maybe) setMaybe(null);
+    else next();
+  };
   const upload = async (file: Blob) => {
     setUploading(true);
     setUploadError("");
     try {
       // A second reading may disagree with the live one. Keep the user's marks and connection gaps separate.
-      await onEnd(file, moments.current.filter((m) => !m.line));
+      await onEnd(file, recap.filter((m) => m.kind !== "alert"));
     } catch (e) {
       setUploadError(e instanceof Error ? e.message : "We could not read the recording.");
       setUploading(false);
@@ -349,22 +359,23 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
             <Mark busy={phase !== "off" || preparing} width="110" />
             <h1 className="big long">{note}</h1>
             {preparing && <p role="status">Finishing the recording on this device…</p>}
-            {phase === "off" && moments.current.length > 0 && <Recap moments={moments.current} file={review} way={way} />}
+            {phase === "off" && recap.length > 0 && <Recap onResolve={uploading ? undefined : m => setRecap(all => toggleQuestion(all, m))} moments={recap} file={review} way={way} />}
             {uploadError && <p role="alert" className="bad">{uploadError}</p>}
             {uploading ? <p role="status">Sign-Speak is reading the recording. Your local replay is still available.</p> :
-              review && <p className="lead">Upload to Sign-Speak for a fresh comparison, or discard the recording. Bookmarks and weak video markers carry over to a new comparison. Discarding cannot recall what was sent live.</p>}
+              review && <p className="lead">Upload to Sign-Speak for a fresh comparison, or discard the recording. Your questions, bookmarks and weak video markers carry over to a new comparison. Discarding cannot recall what was sent live.</p>}
           </>
         ) : alert && head ? (
           <>
             <p role="alert" className="lead">{asl ? "Said aloud. We did not see it signed." : why(alert)}</p>
             <p className={`big ${head.length > 14 ? "long" : ""}`}>{head}</p>
             {asl ? <div className="lead"><p>“{alert.voiced}”</p><p>{alert.signed ? <>We read the signing as: “{readAs(alert)}”. You saw it, so you decide.</> : "We read no signing that matches."}</p></div> : <div className="lead"><p>We read your signing as “{alert.signed}”</p><p>{alert.voiced ? `We heard “${alert.voiced}”` : "Not voiced yet"}</p><p>Check the words before you show them.</p></div>}
-            {mine.url && <video className="clip" src={mine.url} poster={BLANK} autoPlay loop muted playsInline aria-label={`An avatar signs: ${alert.voiced}`} />}
+            {mine.url && <Avatar key={mine.url} url={mine.url} text={alert.voiced} />}
             {mine.bad && <p role="status">{mine.bad}</p>}
             <div className="row">
               {asl && <button className="btn main" onClick={() => void ask(alert)}><Icon name="card" /> {copied === alert ? "Copied. Paste it in the call chat" : "Ask again"}</button>}
               {asl && !mine.url && <button className="btn" disabled={!!mine.of && !mine.bad} onClick={() => sign(alert)}><Icon name="hands" /> {mine.of && !mine.bad ? "Signing it, about 20 seconds" : "See it in ASL"}</button>}
               {!asl && <button className="btn main" onClick={() => void ask(alert)}><Icon name="card" /> Show my correction</button>}
+              <button className="btn" onClick={() => keepQuestion(alert)}>I’m not sure · Save for review</button>
               <button className="btn" onClick={next}><Icon name="check" /> I saw it{alerts.length > 1 ? `, ${alerts.length - 1} more` : ""}</button>
             </div>
           </>
@@ -377,7 +388,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
             {unheard && !weak && <p role="status" className="lead">We read your signing, but we hear no voice yet. Is the interpreter close enough to the microphone?</p>}
             {!wrist && <p role="status">Your watch is not listening. Open As Signed on it. If it shows a code, link it again before the next session.</p>}
             {trouble && <p role="status">We cannot compare the two sides right now. You can check the recording after you stop.</p>}
-            {maybe && !quiet && !weak && <p role="status" className="lead">Said aloud: “{maybe.voiced}” We read “{readAs(maybe)}”, but we often misread this one. <button className="btn" onClick={() => setMaybe(null)}>I saw it</button></p>}
+            {maybe && !quiet && !weak && <p role="status" className="lead">Said aloud: “{maybe.voiced}” We read “{readAs(maybe)}”, but we often misread this one. <button className="btn" onClick={() => keepQuestion(maybe)}>I’m not sure · Save for review</button> <button className="btn" onClick={() => setMaybe(null)}>I saw it</button></p>}
             {asl && !quiet && !weak && !maybe && !unseen && !trouble && <p>A quiet screen is not a promise. We miss some things, so ask when you are not sure.</p>}
             {recent ? <Said lines={said} /> : <div className="caps">
               {(asl ? (["voiced", "signed"] as const) : (["signed", "voiced"] as const)).map((side) => (
@@ -390,6 +401,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       </div>
       <div className="foot">
         {phase === "on" && <>
+          {moments.current.some(m => m.kind === "question") && <span role="status">{moments.current.filter(m => m.kind === "question").length} saved for review</span>}
           <button className="btn small" onClick={mark}><Icon name="bookmark" /> Mark this moment</button>
           <span role="status" className={marked === null ? "sr" : ""}>{marked !== null && `Marked at ${clock(marked)}`}</span>
           <button className="btn small" onClick={toggleQuiet}>{quiet ? "Show alerts now" : "Keep alerts for later"}</button>
@@ -407,7 +419,7 @@ export function Live({ way, source, points, onEnd, onExit, startQuiet }: { start
       {pip ? createPortal(screen, pip.document.body) : screen}
       {pip && <div className="live"><div className="now"><h1 className="big long">As Signed is floating over your call</h1><button className="btn main" onClick={() => setPip(null)}>Bring it back here</button></div></div>}
       {phase !== "off" && <video ref={view} poster={BLANK} className={`me ${asl ? "" : "mirror"}`} autoPlay muted playsInline aria-label={source === "tab" ? "The call we are watching" : "Your camera"} />}
-      {phase === "on" && asking && <RoomCard text={asl ? askFor(asking) : asking.signed} title={asl ? "From the person who is Deaf:" : undefined} onClose={() => setAsking(null)} />}
+      {phase === "on" && asking && <RoomCard onEnd={() => stop.current()} text={asl ? askFor(asking) : asking.signed} title={asl ? "From the person who is Deaf:" : undefined} onClose={() => setAsking(null)} />}
     </>
   );
 }

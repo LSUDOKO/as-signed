@@ -34,6 +34,7 @@ Split each SPOKEN line into its separate statements. For each statement find the
 Reply with JSON only: {"lines":[{"spoken_line":"s1","spoken":"exact words copied from that line","signed_lines":["v1"],"signed":"exact words copied from SIGNED, or empty","kind":"same","spoken_key":"the few spoken words that matter","signed_key":"the matching signed words, or empty"}]}`;
 
 export const VERIFY_ASL = `A hearing person said something and an interpreter signed it in ASL. SIGNED is a rough English reading of that signing. For each numbered item, imagine a Deaf viewer who saw only SIGNED.
+Compare the action the viewer would take. Check the original and new date separately, the unit and who each quantity covers, frequency, and the exact boundary of a deadline or condition. Consider both branches of an if or unless, including any exception. Equivalent conversions and paraphrases are fine. A reversed direction, changed threshold or missing restriction matters even with identical numbers.
 First write in a few words what that viewer now believes about the point in SPOKEN. Then answer:
 - "same" if the viewer learned that fact, even from very different words, another order or a longer sentence
 - "differs" if the viewer believes something false about it, or never saw it
@@ -81,15 +82,18 @@ function point(l: Line, side: "signed" | "voiced"): string {
   if (l.kind === "condition" && DEPENDS.test(l.signed)) return side === "signed" ? text.slice(text.search(DEPENDS)).replace(/[.!?]+$/, "") : "";
   if (!text || l.kind !== "number") return key;
   const other = facts(side === "signed" ? l.voiced : l.signed);
-  const differs = (s: string) => facts(s).some((f) => !other.includes(f));
-  if (key.split(" ").length < 4 && facts(key).length && facts(key).every((f) => !other.includes(f))) return key;
-  // The shortest run of words that holds the whole number: "thirty six", not "thirty".
-  const words = text.split(/\s+/);
   const wanted = facts(text).filter((f) => !other.includes(f));
-  for (let size = 1; size < 6; size++) {
+  if (!wanted.length) return key;
+  const highlighted = facts(key);
+  if (key.split(" ").length < 4 && highlighted.length && highlighted.every((f) => wanted.includes(f))) return key;
+  // A highlight must preserve the original whitespace and the entire number.
+  const words = [...text.matchAll(/\S+/g)];
+  for (let size = 1; size <= Math.min(words.length, 10); size++) {
     for (let i = 0; i + size <= words.length; i++) {
-      const run = words.slice(i, i + size).join(" ");
-      if (facts(run).length === 1 && wanted.includes(facts(run)[0]!)) return run.replace(/[.,!?]+$/, "");
+      const last = words[i + size - 1]!;
+      const run = text.slice(words[i]!.index, last.index + last[0].length);
+      const found = facts(run);
+      if (found.length === 1 && wanted.includes(found[0]!)) return run.replace(/[.,!?]+$/, "");
     }
   }
   return key;
@@ -152,10 +156,39 @@ function read(reply: string, signed: Seg[], voiced: Seg[], from = "signed", to =
   return lines.sort((a, b) => a.at - b.at).map(({ at: _, ...l }) => l);
 }
 
+// Matching digits do not establish matching meaning. These cues request a second
+// reading, never an alert by themselves. Keep ordinary unambiguous amounts cheap.
+const scope = /\b(each|per|apiece|every|altogether|total|combined|at least|at most|more than|less than|over|under|by|before|after|from|between|through|noon|midnight|midday|instead|only)\b/i;
+const exclusion = /\b(exclude[ds]?|excluding|omit(?:ted)?|leave .{1,60} out|except|prohibit(?:ed)?|forbid(?:den)?)\b/i;
+const measure = /\b(weekdays?|weekends?|hours?|minutes?|seconds?|lit(?:er|re)s?|millilit(?:er|re)s?|ml|milligrams?|grams?|kg|mg|pounds?|ounces?|cents?|dollars?|percent|half|quarter|past)\b|[$%]/i;
+const equivalents = [
+  [/\bminutes?\b/i, /\bhours?\b/i],
+  [/\b(millilit(?:er|re)s?|ml)\b/i, /\blit(?:er|re)s?\b/i],
+  [/\b(milligrams?|mg)\b/i, /\bgrams?\b/i],
+  [/\bgrams?\b/i, /\b(kilograms?|kg)\b/i],
+  [/\bcents?\b/i, /\bdollars?\b|\$/i],
+  [/\b(past|to|after)\b/i, /\b\d{1,2}:\d\d\b/],
+  [/\bmonday\b.{0,20}\bfriday\b/i, /\bweekdays?\b/i],
+  [/\bsaturday\b.{0,20}\bsunday\b/i, /\bweekends?\b/i],
+] as const;
+const possibleConversion = (a: string, b: string) => equivalents.some(([x, y]) =>
+  (x.test(a) && y.test(b) && !x.test(b)) || (y.test(a) && x.test(b) && !y.test(b)));
+
+function needsContext(a: string, b: string): Kind | undefined {
+  if (a.toLowerCase() === b.toLowerCase()) return;
+  if (conditional(a)) return "condition";
+  if (exclusion.test(a) || exclusion.test(b)) return "opposite";
+  const source = facts(a);
+  if (!source.length) return;
+  const target = facts(b);
+  if (scope.test(a) || scope.test(b) || (source.length > 1 && source.join() !== target.join()) ||
+      a.match(measure)?.[0].toLowerCase() !== b.match(measure)?.[0].toLowerCase()) return "number";
+}
+
 /**
  * Compare both sides by meaning.
  * 1. A language model lines the statements up and names what differs.
- * 2. Plain code settles numbers: a signed number found nowhere in the voicing is always raised.
+ * 2. Plain code settles numeric mismatches and sends possible conversions for verification.
  *    When the numbers agree but the model still sees a difference ("9 am", "9 pm"), the second reading decides.
  *    A different relative ("wife", "mother") needs no second reading either.
  *    It also raises a statement that depends on something when no word in its voicing keeps that.
@@ -179,15 +212,21 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
   };
   try {
     const align = (part: Seg[]) => ask(ALIGNING, `${FROM}\n${list("s", part)}\n\n${TO}\n${list("v", voiced)}`, (r) => read(r, part, voiced, from, to));
-    let lines: (Line & { settled?: boolean; unsure?: boolean })[] = (await Promise.all(groups(said).map(align))).flat();
+    let lines: (Line & { settled?: boolean; unsure?: boolean; context?: boolean })[] = (await Promise.all(groups(said).map(align))).flat();
     lines = lines.map((l) => {
       const near = l.kind === "missing" && !l.voiced ? nearby(l.signed, voiced) : undefined;
       if (near && l.id !== SKIPPED) return { ...l, kind: "number" as const, voicedIds: [near.id], voiced: near.text, near: true, settled: true };
       if (way === "to-asl" && l.voiced) {
-        // Our reading of signs slips on small words, so a number that was signed is settled here.
+        // A missing number is checked across the whole signing, allowing for interpreter lag.
         const has = (text: string) => facts(l.signed).every((f) => facts(text).includes(f));
-        // A number or day that was signed nowhere is a fact, whatever the model called the difference.
-        if (!has(everything)) return { ...l, kind: "number" as const, settled: true };
+        // Unit conversions can have different digits. Only defer the mismatch
+        // when there are concrete cues for two different ways to express it.
+        if (!has(everything)) {
+          const conversion = possibleConversion(l.signed, l.voiced);
+          return { ...l, kind: "number" as const, settled: !conversion, unsure: conversion };
+        }
+        const context = needsContext(l.signed, l.voiced);
+        if (context) return { ...l, kind: context, unsure: true, context: true };
         if (l.kind === "number" && has(l.voiced) && !otherPart(l.signed, l.voiced)) return { ...l, kind: "same" as const };
         if (l.kind === "number") return { ...l, unsure: true };
         // ASL can show a condition on the face, with no word for "if". So a missing word proves nothing here.
@@ -220,10 +259,11 @@ async function run(signed: Seg[], voiced: Seg[], chat: Chat, way: Way): Promise<
       });
       part.forEach((l, i) => {
         const own = answers.filter((a) => a.n === i + 1);
+        if (l.context && !own.some(a => a.answer === "differs")) l.kind = "same";
         if (own.length && own.every((a) => a.answer === "same")) l.kind = "same";
       });
     }));
-    return { ok: true, lines: lines.map(({ settled: _, unsure: __, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
+    return { ok: true, lines: lines.map(({ settled: _, unsure: __, context: ___, ...l }, i) => ({ ...l, id: `l${i + 1}`, signedKey: point(l, "signed"), voicedKey: point(l, "voiced") })) };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : "unknown" };
   }
