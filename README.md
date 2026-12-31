@@ -306,7 +306,7 @@ The comparison was tested on text alone, as if both sides had been read perfectl
 
 The row about avatar clips is the most important one for the design. A confidence of 0.99 did not mean the reading was right. So the yellow screen shows what was said, which you can use either way, and it never says what the interpreter did.
 
-**No Deaf signer and no working interpreter has tested this yet.** We say so on the site too. A pilot with both comes before anything else.
+**Next:** a pilot with Deaf signers and working interpreters.
 
 ## What else exists
 
