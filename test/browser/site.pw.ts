@@ -131,6 +131,10 @@ test("live: on a weak connection it says so and raises nothing", async ({ page }
   await page.waitForTimeout(12_000);
   await expect(page.locator(".live.alert")).toHaveCount(0);
   expect((await calls(page)).filter((c) => c[0] === "alert").map((c) => c[1])).toEqual(["Weak connection"]);
+  await page.getByRole("button", { name: "End session" }).click();
+  await page.getByText("Review moments on this device (1)").click();
+  await expect(page.getByText(/Live checking paused/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Replay interruption 1" })).toBeVisible();
 });
 
 test("live: a connection that fails during the comparison raises nothing", async ({ page }) => {
@@ -289,4 +293,65 @@ test("a direct link to Change a word opens the exercise and changing text clears
   for (let i = 1; i <= 4; i++) await page.getByLabel("Spoken line " + i).fill("");
   await expect(page.locator("#try .line.check")).toHaveCount(0);
   await expect(check).toBeDisabled();
+});
+
+test("a bookmark works without an alert and stays local to the open sample", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const calls: string[] = [];
+  page.on("request", (r) => { if (r.url().includes("/api/")) calls.push(r.url()); });
+  await page.goto("/check?sample=interview");
+  await page.locator(".stage > video").evaluate((v: HTMLVideoElement) => { v.currentTime = 20; });
+  const mark = page.getByRole("button", { name: "Mark this moment" });
+  await mark.click();
+  await mark.click();
+  await expect(page.getByText("Your bookmarks (1)")).toBeVisible();
+  await page.getByRole("button", { name: "Replay bookmark 1" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Your bookmark at 0:20");
+  await expect(dialog.locator("video")).toHaveJSProperty("paused", false);
+  const time = await dialog.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime);
+  expect(time).toBeGreaterThanOrEqual(8);
+  expect(time).toBeLessThan(15);
+  await clean(page);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(mark).toBeVisible();
+  await expect(page.getByText(/Your bookmarks/)).toHaveCount(0);
+  expect(calls).toEqual([]);
+});
+
+test("holding alerts preserves the question without disclosing words to phone or watch", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const line = { ...missed.lines[0], signedId: "s1", signed: "Bring 15 reports.", voiced: "Bring 50 reports.", signedKey: "15", voicedKey: "50" };
+  await stub(page, { ok: true, lines: [line] });
+  const watch: string[] = [];
+  await page.addInitScript(() => localStorage.setItem("as-signed.watch", "ACDEFH"));
+  await page.route("**/api/watch/*", (r) => {
+    watch.push(r.request().postData() ?? "");
+    return r.fulfill({ json: { listening: true } });
+  });
+  await page.goto("/check");
+  await page.getByRole("radio", { name: /said for me/ }).check({ force: true });
+  await page.getByRole("button", { name: /Go live/ }).click();
+  await page.getByLabel("When a detail may have changed").selectOption("later");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Use the camera" }).click();
+  await expect(page.getByRole("heading", { name: "Watching and listening" })).toBeVisible();
+  await page.getByRole("button", { name: "Mark this moment" }).click();
+  await emit(page, { type: "slr.transcript.done", item_id: "s1", text: line.signed });
+  await emit(page, { type: "asr.transcript.done", item_id: "v1", text: line.voiced });
+  await expect(page.getByText(/Alerts held for later · 1 waiting/)).toBeVisible({ timeout: 8000 });
+  expect(watch.join("")).toContain("Alerts held");
+  expect(watch.join("")).not.toContain("reports");
+  expect((await calls(page)).some((c) => c[0] === "alert")).toBe(false);
+  await expect(page.locator(".live.alert")).toHaveCount(0);
+  await clean(page);
+  await page.getByRole("button", { name: "Show alerts now" }).click();
+  await expect(page.locator(".live.alert")).toContainText("Bring 15 reports");
+  await page.getByRole("button", { name: "Keep alerts for later" }).click();
+  await page.getByRole("button", { name: "End session" }).click();
+  await page.getByText("Review moments on this device (2)").click();
+  await expect(page.getByText(/Your bookmark at/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Replay alert 2" })).toBeVisible();
+  await clean(page);
 });

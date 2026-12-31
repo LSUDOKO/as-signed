@@ -6,6 +6,7 @@ import { link, tell, unlink, watchCode } from "../watch";
 import { Capture } from "./Capture";
 import { Interpret } from "./Interpret";
 import { Live, type Source } from "./Live";
+import type { Moment } from "./moments";
 import { Result } from "./Result";
 
 const SAMPLES: { id: string; way: Way; title: string; about: string }[] = [
@@ -15,7 +16,7 @@ const SAMPLES: { id: string; way: Way; title: string; about: string }[] = [
   { id: "school", way: "to-voice", title: "School meeting", about: "One small word changes what the school hears." },
   { id: "home", way: "to-voice", title: "Calling the landlord", about: "The voicing was right. We were the ones who misread." },
 ];
-type View = { at: "start" } | { at: "busy"; label: string } | { at: "record" } | { at: "consent" } | { at: "live"; source: Source } | { at: "interpret"; sample: Sample } | { at: "result"; session: Session };
+type View = { at: "start" } | { at: "busy"; label: string } | { at: "record" } | { at: "consent" } | { at: "live"; source: Source } | { at: "interpret"; sample: Sample } | { at: "result"; session: Session; marks?: Moment[] };
 
 export function Check() {
   const [view, setView] = useState<View>({ at: "start" });
@@ -32,6 +33,7 @@ export function Check() {
     points: way === "to-voice" ? points : [],
     includePoints, setIncludePoints,
   };
+  const [quiet, setQuiet] = useState(false);
   const [open, setOpen] = useState(true);
   /** A video that another app shared with the Android app. */
   const [shared, setShared] = useState<Blob | null>(null);
@@ -87,20 +89,32 @@ export function Check() {
     else if (q.has("interpret")) interpret("clinic");
   }, []);
 
-  if (view.at === "live") return <Live way={way} source={view.source} points={sessionPoints} onEnd={recorded} onExit={back} />;
+  const readLiveRecording = async (file: Blob, marks: Moment[]) => {
+    const session = await check(file, scene);
+    scrollTo(0, 0);
+    setView({ at: "result", session, marks });
+  };
+  if (view.at === "live") return <Live startQuiet={quiet} way={way} source={view.source} points={sessionPoints} onEnd={readLiveRecording} onExit={back} />;
   return (
     <>
       <Bar>{view.at !== "start" && view.at !== "busy" && <button className="btn small" onClick={back}><Icon name="back" /> Back</button>}</Bar>
       <main id="main" className="app">
         {problem && <p className="bad" role="alert">{problem}</p>}
         {view.at === "busy" && <div className="busy" role="status"><Mark busy /><h1>{view.label}</h1></div>}
-        {view.at === "result" && <Result key={view.session.title + view.session.video} session={view.session} points={view.session.avatar ? [] : sessionPoints} onBack={back} />}
+        {view.at === "result" && <Result key={view.session.title + view.session.video} session={view.session} initialMarks={view.marks} points={view.session.avatar ? [] : sessionPoints} onBack={back} />}
         {view.at === "interpret" && <Interpret sample={view.sample} run={run} />}
         {view.at === "consent" && (
           <>
             <header><h1>Before you go live</h1><p className="lead">{way === "to-asl" ? "Point the camera at your interpreter, or share the browser tab with your call. Pin the interpreter so they fill the tab." : "Point the camera at yourself."} We hear the room or the call.</p></header>
             <div className="panel narrow">
               {!open && <p role="status">Live reading is closed until midnight UTC, because today’s share of the Sign-Speak credit is used up. The samples still work.</p>}
+              <label className="field"><span>When a detail may have changed</span>
+                <select value={quiet ? "later" : "now"} onChange={(e) => setQuiet(e.target.value === "later")}>
+                  <option value="now">Alert me right away</option>
+                  <option value="later">Keep alerts for later</option>
+                </select>
+              </label>
+              <p className="note">You can mark any moment for replay. Keeping alerts for later turns off the gold screen, vibrations and word notifications. Connection warnings stay visible.</p>
               <Setup {...setup} live />
               <div className="row">
                 <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>

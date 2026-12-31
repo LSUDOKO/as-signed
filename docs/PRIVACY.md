@@ -11,7 +11,7 @@ A conversation through an interpreter can be about health, work or the law. So t
 | A line you want signed by the avatar or said out loud | Sign-Speak, when you press the button | By their rules |
 | Live video and sound from the camera or the one call tab you choose. A whole screen or window is refused | From your browser to Sign-Speak | Your browser also makes a local recording. After the session ends, choose **Discard recording** or **Upload for review**. Only an upload follows the first row. Discarding cannot recall what was sent live |
 | Key points | Your device, in the browser's storage | Until you remove them. Only if you select **Include my saved key points** for this conversation does Sarvam or Cloudflare get them to check against what was voiced. Samples never use saved points |
-| Replay and review decisions | Memory on this device, including a local copy of live alerts until you leave the review | Cleared when you leave. Opening a replay makes no new recognition request |
+| Replay, bookmarks, weak video markers and review decisions | Memory on this device, including a local copy of live alerts until you leave the review | Cleared when you leave. Opening a replay makes no new recognition request. Bookmark and interruption times stay on the device even when you upload the recording for review |
 | A saved record or open questions | A text file or the Android share sheet. Open questions can still contain sensitive words | You decide |
 | A correction for Sign-Speak | Sign-Speak, only if you tick the box | By their rules |
 | Counting visits for the daily limit | A hash of the day and your address | Until midnight UTC |
@@ -26,6 +26,8 @@ There are no accounts, no cookies and no analytics. The Android app adds none: i
 Nothing goes to Sign-Speak until you accept its [End User License Agreement](https://www.sign-speak.com/legal/customer) and [Privacy Policy](https://www.sign-speak.com/legal/privacy). The page asks once and remembers the answer on your device.
 
 Sign-Speak does not allow its service for emergencies, a diagnosis, loan decisions, or talking with the police, so As Signed is not for those either.
+
+**Keep alerts for later** changes notifications only. Recording and live processing continue. The app withholds new alert text from the paired watch until you resume alerts. This cannot recall a notification that already arrived.
 
 Before each conversation, confirm that everyone agreed to be recorded, including the interpreter. You can withdraw this permission before sending a recording by unchecking the box. In a live session, **End session** stops the camera and microphone or tab share. Stopping the share from the browser also ends the session. Neither action uploads the recording for a second reading.
 
