@@ -41,7 +41,9 @@ it("keeps held alerts separate from confirmed replies and forgets a reopened ans
 
 it("counts what the person decided and never reports an unchecked miss as zero", () => {
   const counts = tally([{ answer: "right", inTime: true }, { answer: "right" }, { answer: "wrong", inTime: true }, { answer: "unsure" }, undefined], null);
-  expect(counts).toEqual({ flagged: 5, right: 2, wrong: 1, unsure: 1, open: 1, inTime: 1, missed: null });
+  expect(counts).toEqual({ flagged: 5, right: 2, wrong: 1, unsure: 1, open: 1, inTime: 1, timed: 1, missed: null });
+  const mixed = tally([{ answer: "right", inTime: false }, { answer: "right" }], null);
+  expect(tallyText(mixed, "0:30", "to-voice", "not stated")).toContain("Could ask in time: 0 of 1 checked for timing\nTiming not checked: 1");
   expect(tallyText(counts, "2:10", "to-asl", "a person")).toContain("Missed: not checked");
   expect(tallyText(tally([], 0), "2:10", "to-voice", "not stated")).toContain("Missed: 0");
 });

@@ -364,9 +364,18 @@ test("holding alerts preserves the question without disclosing words to phone or
   page.on("request", (req) => { if (req.url().includes("/api/")) sent.push(req.url()); });
   await page.getByText("Were we right? Check this session").click();
   await expect(page.getByText("Not checked 1. Missed: not checked.")).toBeVisible();
-  await expect(page.getByLabel(/I could ask before/)).toHaveCount(0);
+  await expect(page.getByLabel(/Could you ask before/)).toHaveCount(0);
   await page.getByRole("radio", { name: /^Right:/ }).check();
-  await page.getByLabel(/I could ask before/).check();
+  const timing = page.getByLabel(/Could you ask before/);
+  await expect(timing).toHaveValue("");
+  await page.getByRole("button", { name: "Save counts only" }).click();
+  expect((await calls(page)).at(-1)![1]).toContain("Timing not checked: 1");
+  await timing.selectOption("true");
+  for (const invalid of ["-1", "1.5", "100"]) {
+    await page.getByLabel(/Details we missed/).fill(invalid);
+    await expect(page.getByText(/Enter a whole number/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save counts only" })).toBeDisabled();
+  }
   await page.getByLabel(/Details we missed/).fill("2");
   await page.getByLabel("Who signed?").selectOption("an avatar");
   await expect(page.getByText("Right 1. Wrong 0. Not sure 0. Not checked 0. Missed: 2.")).toBeVisible();
@@ -375,7 +384,7 @@ test("holding alerts preserves the question without disclosing words to phone or
   const saved = (await calls(page)).at(-1)!;
   expect(saved[0]).toBe("share");
   expect(saved[1]).toContain("Who signed: an avatar");
-  expect(saved[1]).toContain("Could ask in time: 1 of 1 right");
+  expect(saved[1]).toContain("Could ask in time: 1 of 1 checked for timing");
   expect(saved[1]).not.toContain("reports");
   expect(sent).toEqual([]);
 });

@@ -43,8 +43,9 @@ export type Mark = { answer: "right" | "wrong" | "unsure"; inTime?: boolean };
 /** What the person who was there decided. A miss that nobody looked for is unknown, not zero. */
 export function tally(marks: (Mark | undefined)[], missed: number | null) {
   const of = (answer: Mark["answer"]) => marks.filter(m => m?.answer === answer).length;
+  const timed = marks.filter(m => m?.answer === "right" && m.inTime !== undefined);
   return { flagged: marks.length, right: of("right"), wrong: of("wrong"), unsure: of("unsure"), open: marks.filter(m => !m).length,
-    inTime: marks.filter(m => m?.answer === "right" && m.inTime).length, missed };
+    inTime: timed.filter(m => m?.inTime).length, timed: timed.length, missed };
 }
 
 export const tallyText = (t: ReturnType<typeof tally>, time: string, way: "to-asl" | "to-voice", signer: string) => [
@@ -57,7 +58,8 @@ export const tallyText = (t: ReturnType<typeof tally>, time: string, way: "to-as
   `Wrong: ${t.wrong}`,
   `Not sure: ${t.unsure}`,
   `Not checked: ${t.open}`,
-  `Could ask in time: ${t.inTime} of ${t.right} right`,
+  `Could ask in time: ${t.inTime} of ${t.timed} checked for timing`,
+  `Timing not checked: ${t.right - t.timed}`,
   `Missed: ${t.missed ?? "not checked"}`,
   "These are one person's answers. One session is not an accuracy rate.",
 ].join("\n");
