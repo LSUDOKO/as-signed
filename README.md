@@ -101,7 +101,7 @@ Two people described their experiences informally. We did not verify which build
 
 These are paraphrases. Neither tester supplied counts of missing details or alerts. We cannot calculate a recovery rate or false-alert rate from this feedback.
 
-After **End session**, the app now shows time live on this device and the number of flagged details, including held and uncertain ones. Use the [short trial worksheet](docs/PILOT.md#a-short-live-check) to check those flags against what was actually said and signed. **Were we right?** lets the person who was there mark each flag right, wrong or unsure, say whether there was time to ask, and add misses they found. **Save counts only** leaves out every word of the conversation. We have no counts from testers yet.
+After **End session**, the app now shows time live on this device and the number of flagged details, including held and uncertain ones. Use the [short trial worksheet](docs/PILOT.md#a-short-live-check) to check those flags against what was actually said and signed. **Were we right?** lets the person who was there mark each flag right, wrong or unsure, say whether there was time to ask, and add misses they found. Timing is optional. **Save counts only** separates unanswered timing questions from “No” and leaves out the conversation words. We have no counts from testers yet.
 
 ### What changed after the first trial
 
