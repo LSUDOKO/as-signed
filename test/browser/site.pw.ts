@@ -441,3 +441,42 @@ test("the avatar can be slowed and replayed without requesting another interpret
   await expect(page.locator(".avatar video")).toHaveJSProperty("playbackRate", .65);
   expect(jobs).toBe(1);
 });
+
+test("the signer can challenge a quiet line, replay it and ask about only that line", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", r => { if (r.url().includes("/api/")) requests.push(r.url()); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/check?sample=meeting");
+  await page.getByText("I saw it", { exact: true }).click();
+  await page.getByRole("button", { name: "Check this line too" }).first().click();
+  await expect(page.getByText("Your question · No automatic alert")).toBeFocused();
+  await clean(page);
+  const manual = page.locator(".line.check");
+  await manual.getByText("Replay this moment").click();
+  await expect(page.locator("dialog.replay")).toBeVisible();
+  await page.keyboard.press("Escape");
+  const download = page.waitForEvent("download");
+  await page.getByText("Save open questions only").click();
+  const text = await (await import("node:fs/promises")).readFile(await (await download).path(), "utf8");
+  expect(text).toContain("Thanks for coming");
+  expect(text).not.toContain("Thursday");
+  await page.getByText("Remove my question").click();
+  await expect(page.getByText("Review complete")).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test("a silent comparison still allows correction and confirmation", async ({ page }) => {
+  const lines = meeting.compared.lines.map(l => ({ ...l, kind: "same" }));
+  await page.route("**/samples/meeting.json", r => r.fulfill({ json: { ...meeting, compared: { ok: true, lines } } }));
+  await page.goto("/check?sample=meeting");
+  await expect(page.getByText("No line stands out")).toBeVisible();
+  await page.getByRole("button", { name: "Check this line too" }).first().click();
+  await page.getByText("Fix our reading").click();
+  await page.getByText("You misread the signing").click();
+  await expect(page.getByLabel("What was signed?")).toBeVisible();
+  await page.getByText("Cancel", { exact: true }).click();
+  await page.getByText("We cleared it up").click();
+  await expect(page.getByText("Review complete")).toBeVisible();
+  await page.getByText("Undo decision").click();
+  await expect(page.getByText("1 line to check")).toBeVisible();
+});

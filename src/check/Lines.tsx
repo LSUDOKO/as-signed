@@ -49,11 +49,12 @@ type Props = {
   /** Someone in the room says we got one side wrong. */
   onFix: (side: "signed" | "voiced", text: string) => void;
   onCard: () => void;
+  remove?: () => void;
   decision?: Decision;
   decide: (d?: Decision) => void;
 };
 
-export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision, decide }: Props) {
+export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision, decide, remove }: Props) {
   const [state, setState] = useState<"open" | "signed" | "voiced">("open");
   const [fix, setFix] = useState("");
   const wrong = (side: "signed" | "voiced") => { setShare(false); setFix(line[side]); setState(side); };
@@ -63,13 +64,15 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision,
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (state === "signed" || state === "voiced") input.current?.focus(); }, [state]);
 
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (remove) heading.current?.focus(); }, []);
   const sign = () => {
     setAvatar({ busy: true });
     toAsl(line.voiced).then((url) => setAvatar({ url }), (e: Error) => setAvatar({ error: e.message }));
   };
   return (
     <li className={decision ? "line reviewed" : "line check"}>
-      <h2><Icon name={decision ? "check" : "alert"} /> {decision ? decisionLabel(decision, way) : why(line, way)}</h2>
+      <h2 ref={heading} tabIndex={-1}><Icon name={decision ? "check" : "alert"} /> {decision ? decisionLabel(decision, way) : remove ? "Your question · No automatic alert" : why(line, way)}</h2>
       <Pair line={line} way={way} />
       <div className="acts">
         {state === "open" && <button className="btn main" onClick={onCard}><Icon name="card" /> {asl ? "Ask again" : "I signed this. Correct it"}</button>}
@@ -85,6 +88,7 @@ export function CheckLine({ line, way, canPlay, onPlay, onFix, onCard, decision,
         {state === "open" && <div className="acts">
           {decision ? <button className="btn small" onClick={() => decide()}>Undo decision</button> : <>
             <button className="btn small" onClick={() => decide("fine")}><Icon name="check" /> {asl ? "I saw it" : "The voicing is fine"}</button>
+            {remove && <button className="btn small" onClick={remove}>Remove my question</button>}
             <button className="btn small" onClick={() => decide("clarified")}>We cleared it up</button>
           </>}
         </div>}
