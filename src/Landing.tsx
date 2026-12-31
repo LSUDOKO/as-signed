@@ -221,7 +221,7 @@ export function Landing() {
         <a href="#places">Where it helps</a>
         <a href="#calls">Calls and phone</a>
         <a href="#results">Results</a>
-        <a href="https://youtu.be/1sA2-nELf7k">Watch the demo (2:55)</a>
+        <a href="https://youtu.be/W4wr8M-FOVo">Watch the demo (2:58)</a>
         <a href={REPO}>GitHub</a>
         <a className="btn main small" href="/check">Open the app</a>
       </Bar>

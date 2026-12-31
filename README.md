@@ -39,7 +39,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 
 ## For the judges
 
-**[Watch the 2:55 demo](https://youtu.be/1sA2-nELf7k)** · [Google Meet at 0:49](https://youtu.be/1sA2-nELf7k?t=49) · [Signing for yourself at 1:26](https://youtu.be/1sA2-nELf7k?t=86) · [The API at 2:04](https://youtu.be/1sA2-nELf7k?t=124)
+**[Watch the 2:58 demo](https://youtu.be/W4wr8M-FOVo)** · [Google Meet at 0:53](https://youtu.be/W4wr8M-FOVo?t=53) · [Signing for yourself at 1:30](https://youtu.be/W4wr8M-FOVo?t=90) · [The API at 2:07](https://youtu.be/W4wr8M-FOVo?t=127)
 
 **[Ask without recording](https://as-signed.adoranto737.workers.dev/check?cards).** If someone declines recording or the microphone misses a side, you can still ask for access. Choose **Request an interpreter** or **Write the details**, edit the request and show the screen. Let someone type back, ask for a change, then confirm or discard. Clear both sides when done. Once loaded, the cards work offline. They use written English and cannot arrange interpreting services. The [proposed pilot](docs/PILOT.md) tests whether this works for signers who prefer ASL. The structured pilot has not run.
 
@@ -69,7 +69,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 | **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. 142 unit and 53 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
-| **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/1sA2-nELf7k) · [Try it yourself](#try-it-in-three-minutes) |
+| **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/W4wr8M-FOVo) · [Try it yourself](#try-it-in-three-minutes) |
 
 ## In a real Google Meet call
 
