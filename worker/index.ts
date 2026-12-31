@@ -1,5 +1,5 @@
 import { compare } from "../shared/compare";
-import { sarvam } from "../shared/sarvam";
+import { orElse, sarvam } from "../shared/sarvam";
 import type { Chat, Seg } from "../shared/types";
 import { funded } from "./credit";
 import { LIMITS, type Meterable } from "./limits";
@@ -35,20 +35,16 @@ const id = (v: string | null, prefix: string) => {
   return v;
 };
 
-/** Sarvam first. If it is busy or down, an open model on Cloudflare does the same work. */
-const chatWith = (env: Env): Chat => async (system, user) => {
-  try {
-    return await sarvam(env.SARVAM_API_KEY)(system, user);
-  } catch {
-    console.warn("Sarvam failed, using Workers AI.");
-    const out = (await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-      temperature: 0,
-      max_tokens: 3000,
-      messages: [{ role: "system", content: system }, { role: "user", content: user }],
-    })) as { response: unknown };
-    return typeof out.response === "string" ? out.response : JSON.stringify(out.response);
-  }
-};
+/** Sarvam first. If it is busy or down, an open model on Cloudflare does the same work. In a live session it gets seconds, not most of a minute. */
+const chatWith = (env: Env, live: boolean): Chat => orElse(live ? sarvam(env.SARVAM_API_KEY, 0, 6000) : sarvam(env.SARVAM_API_KEY), async (system, user) => {
+  console.warn("Sarvam failed, using Workers AI.");
+  const out = (await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+    temperature: 0,
+    max_tokens: 3000,
+    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+  })) as { response: unknown };
+  return typeof out.response === "string" ? out.response : JSON.stringify(out.response);
+}, live);
 
 async function upload(req: Request, env: Env): Promise<string> {
   const key = env.SIGN_SPEAK_API_KEY;
@@ -146,7 +142,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (at === "POST /api/compare") {
     await take("compare");
     const b = await body();
-    return Response.json(await compare(segs(b.signed, "Signed text"), segs(b.voiced, "Voiced text"), chatWith(env), b.way === "to-asl" ? "to-asl" : "to-voice"));
+    return Response.json(await compare(segs(b.signed, "Signed text"), segs(b.voiced, "Voiced text"), chatWith(env, b.live === true), b.way === "to-asl" ? "to-asl" : "to-voice"));
   }
 
   // An avatar signs a piece of English. A solid background makes the video about forty times smaller.

@@ -43,9 +43,9 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export const getSample = async (id: string): Promise<Sample> => (await call(`/samples/${id}.json`)).json();
 /** A failed comparison must not lose a finished reading, so it comes back as an answer and both sides are still shown. */
-export const compareSides = (signed: Seg[], voiced: Seg[], way: Way = "to-voice", signal?: AbortSignal): Promise<Compared> =>
+export const compareSides = (signed: Seg[], voiced: Seg[], way: Way = "to-voice", signal?: AbortSignal, live = false): Promise<Compared> =>
   !signed.length || !voiced.length ? Promise.resolve({ ok: false, reason: "We need both signing and speech to compare." }) :
-  post("/api/compare", { signed, voiced, way }, signal).then((r) => r.json() as Promise<Compared>).catch((e: Error) => ({ ok: false, reason: e.message }));
+  post("/api/compare", { signed, voiced, way, ...(live && { live }) }, signal).then((r) => r.json() as Promise<Compared>).catch((e: Error) => ({ ok: false, reason: e.message }));
 
 /** Upload one recording and wait until the wanted sides have been read. */
 export async function read(file: Blob, want: "both" | "signed" | "voiced", hint: string): Promise<{ signed: Side | null; voiced: Side | null }> {
