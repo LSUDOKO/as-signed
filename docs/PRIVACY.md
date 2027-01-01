@@ -4,7 +4,8 @@ A conversation through an interpreter can be about health, work or the law. So t
 
 | What | Where it goes | How long |
 | --- | --- | --- |
-| Your recording | From your browser through our Worker to Sign-Speak, to be read | We request deletion when both sides have been read. A backup alarm is scheduled for 15 minutes after upload, with retries on failure |
+| Camera recordings and voice practice made outside live mode | Local playback in this tab until you choose **Upload for review**, including when time runs out | Discarding the clip or leaving the review releases the local playback URL |
+| A recording you upload, including an existing file you select | From your browser through our Worker to Sign-Speak, to be read | We request deletion when both sides have been read. A backup alarm is scheduled for 15 minutes after upload, with retries on failure |
 | The text read from it | Sign-Speak keeps the result of each job | 30 days, by their rules |
 | Anything sent to Sign-Speak | Their [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve their AI | By their rules |
 | The two texts, to compare them | Sarvam, or Cloudflare Workers AI if Sarvam is busy | By their own rules |

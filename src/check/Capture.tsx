@@ -16,8 +16,16 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
   const stream = useRef<MediaStream>(null);
   const recorder = useRef<MediaRecorder>(null);
   const active = useRef(false);
+  const [clip, setClip] = useState<Blob | null>(null);
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!clip) return;
+    const src = URL.createObjectURL(clip);
+    setUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [clip]);
   const [opening, setOpening] = useState(false);
-  const [state, setState] = useState<"off" | "ready" | "rec">("off");
+  const [state, setState] = useState<"off" | "ready" | "rec" | "finishing">("off");
   const [left, setLeft] = useState(seconds);
   const [problem, setProblem] = useState("");
   const release = () => {
@@ -25,7 +33,7 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
     stream.current = null;
     if (view.current) view.current.srcObject = null;
   };
-  // Leaving the page or taking back consent throws the recording away. Stopping the camera alone would still send it.
+  // Consent withdrawal also unmounts the local player and revokes its URL.
   useEffect(() => {
     active.current = true;
     return () => {
@@ -69,11 +77,19 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
       r.ondataavailable = (e) => parts.push(e.data);
       const began = Date.now();
       r.onstop = async () => {
+        // Manual stop, hardware interruption and expiry all require a separate upload choice.
         release();
-        setState("off");
+        setState("finishing");
         setLeft(seconds);
-        const file = await recording(parts, r.mimeType, Date.now() - began);
-        if (active.current) onDone(file);
+        try {
+          const file = await recording(parts, r.mimeType, Date.now() - began);
+          if (!file.size) throw new Error();
+          if (active.current) setClip(file);
+        } catch {
+          if (active.current) setProblem("No recording was saved. Please try again.");
+        } finally {
+          if (active.current) setState("off");
+        }
       };
       recorder.current = r;
       r.start(1000);
@@ -84,6 +100,20 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
       setProblem("This browser could not record. Try another browser or use a file you already have.");
     }
   };
+  if (clip) return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <p role="status">Recording stopped. The clip is on this device. Nothing has been uploaded.</p>
+      {url && (video
+        ? <video style={{ width: "100%", maxHeight: "55svh" }} aria-label="Review your recording" src={url} controls playsInline />
+        : <audio style={{ width: "100%" }} aria-label="Review your recording" src={url} controls />)}
+      <p className="note">Uploading sends this clip to Sign-Speak. Discard it to start over.</p>
+      <div className="acts">
+        <button className="btn main" onClick={() => onDone(clip)}>Upload for review</button>
+        <button className="btn" onClick={() => { setClip(null); setUrl(""); }}>Discard recording</button>
+      </div>
+    </div>
+  );
+  if (state === "finishing") return <p role="status">Preparing your recording on this device…</p>;
   return (
     <div style={{ display: "grid", gap: 14 }}>
       {video && (
@@ -95,7 +125,7 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
       {problem && <p className="bad" role="alert">{problem}</p>}
       <div className="acts">
         {state === "rec" ? (
-          <button className="btn warm" onClick={() => recorder.current?.stop()}>Stop and check{video ? "" : ` (${left} s left)`}</button>
+          <button className="btn warm" onClick={() => recorder.current?.stop()}>Stop and preview{video ? "" : ` (${left} s left)`}</button>
         ) : video && state === "off" ? (
           <button className="btn main" disabled={opening} onClick={open}><Icon name="camera" /> Open the camera</button>
         ) : (

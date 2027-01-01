@@ -189,3 +189,45 @@ test("first-time acceptance opens capture once and a confirmed queue survives se
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect.poll(() => tracks(page)).toEqual(["ended", "ended"]);
 });
+
+for (const voice of [false, true]) {
+  test(`local review before upload: ${voice ? "practice voice at time limit" : "camera on manual stop"}`, async ({ page }) => {
+    const uploads: string[] = [];
+    await page.addInitScript(() => localStorage.setItem("as-signed.terms", "yes"));
+    await page.route("**/api/read?*", route => {
+      uploads.push(route.request().method());
+      return route.fulfill({ status: 503, json: { error: "Simulated upload" } });
+    });
+    await page.setViewportSize({ width: 375, height: 750 });
+    if (voice) await page.clock.install();
+    await page.goto(voice ? "/check?interpret" : "/check");
+    if (!voice) {
+      await page.getByRole("button", { name: /Record or upload/ }).click();
+      await consent(page).check();
+      await page.getByRole("button", { name: "Open the camera" }).click();
+    }
+    await page.getByRole("button", { name: voice ? "Record my voice" : "Start recording" }).click();
+    const stop = page.getByRole("button", { name: /Stop and/ });
+    await expect(stop).toBeVisible();
+    await page.waitForTimeout(1200);
+    if (voice) await page.clock.fastForward(61_000);
+    else await stop.click();
+    const player = page.getByLabel("Review your recording");
+    await expect(player).toBeVisible({ timeout: 3000 });
+    await expect(player).toHaveAttribute("src", /^blob:/);
+    await expect.poll(() => player.evaluate((el: HTMLMediaElement) => el.readyState)).toBeGreaterThan(0);
+    expect(uploads).toEqual([]);
+    if (voice) {
+      await page.getByRole("button", { name: "Upload for review" }).click();
+      await expect(page.getByText("Simulated upload")).toBeVisible();
+      expect(uploads).toEqual(["POST"]);
+    } else {
+      const url = await player.getAttribute("src");
+      await page.getByRole("button", { name: "Discard recording" }).click();
+      await expect(page.getByRole("button", { name: "Open the camera" })).toBeVisible();
+      await expect(player).toHaveCount(0);
+      expect(await page.evaluate(src => fetch(src!).then(() => true, () => false), url)).toBe(false);
+      expect(uploads).toEqual([]);
+    }
+  });
+}

@@ -75,7 +75,7 @@ This is a real reading by IRIS 5 and speech-to-text, not a mock-up. **Gold is wh
 | What you score | What to look at | Where |
 | --- | --- | --- |
 | **Impact for Deaf people** | Both testers valued wrist alerts. The second reported recovering missing information and noticing no incorrect alerts across two sessions. | [First user feedback](#first-user-feedback) · [Research](#why-it-matters) · [Pilot plan](docs/PILOT.md) |
-| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. On 60 text pairs it had never seen, it raised **24 of 30** changes and **2 of 30** faithful lines by mistake. 143 unit and 57 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture), [Proof](#proof) |
+| **Technical work** | Seven Sign-Speak interfaces, live and recorded. A comparison in three steps. On 60 text pairs it had never seen, it raised **24 of 30** changes and **2 of 30** faithful lines by mistake. 143 unit and 59 browser tests in CI | [IRIS 5](#what-iris-5-does-here), [Architecture](#architecture), [Proof](#proof) |
 | **Innovation** | It checks an interpreted conversation live, by meaning, in both directions | [What is new](#what-is-new) |
 | **Accessibility and use** | Nothing depends on sound. 0 automated WCAG 2.2 AA violations. One word at a time | [Accessibility](#accessibility) |
 | **Demo** | The missing day, a Meet call and a misreading by IRIS | [Watch](https://youtu.be/W4wr8M-FOVo) · [Try it yourself](#try-it-in-three-minutes) |
@@ -256,6 +256,7 @@ Run `bun run check` and `bun run test:browser` for local verification. [More det
 - Small changes of shade, such as "sick" for "dizzy", can pass without being raised. A person or place that was not signed is listed, not raised.
 - The comparison is in English. ASL carries meaning in space and on the face that an English sentence can lose.
 - In a call, IRIS needs to see one signer. Zoom and Teams should work the same way in a browser tab, but we have tried only Google Meet.
+- **Review before sending.** In Record or upload, stop the camera and replay your clip locally. Practice voice recordings work the same way. Even when the timer runs out, you can discard the clip or choose **Upload for review**. Choosing an existing file starts an upload. [Browser tests](test/browser/privacy.pw.ts)
 - In live mode, you can read or decline the provider terms before the camera, microphone or tab opens. If setup stalls for 30 seconds after capture starts, the browser stops capture. A confirmed queue or active session is exempt from this setup timeout. [Simulated privacy tests](test/browser/privacy.pw.ts)
 - If the alert channel closes, the browser stops camera and microphone capture. A local three-minute timer backs up the server limit. [Browser tests](test/browser/reliability.pw.ts) simulate a dropped channel and a silent server.
 - It is not evidence for a court or a complaint. It is a reason to ask "can we check that?"
