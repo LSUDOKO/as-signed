@@ -4,7 +4,7 @@ import type { Way } from "../../shared/types";
 import { compareSides, terms, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
 import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
 import { link, tell, unlink, watchCode } from "../watch";
-import { Capture } from "./Capture";
+import { Capture, LocalReview } from "./Capture";
 import { Interpret } from "./Interpret";
 import { Live, type Pace, type Source } from "./Live";
 import type { Moment } from "./moments";
@@ -28,9 +28,10 @@ export function Check() {
   const [agreed, setAgreed] = useState(false);
   const [includePoints, setIncludePoints] = useState(false);
   const sessionPoints = way === "to-voice" && agreed && includePoints ? points : [];
+  const [selected, setSelected] = useState<Blob | null>(null);
   const setup = {
     scene, setScene, agreed,
-    setAgreed: (yes: boolean) => { setAgreed(yes); if (!yes) setIncludePoints(false); },
+    setAgreed: (yes: boolean) => { setAgreed(yes); if (!yes) { setIncludePoints(false); setSelected(null); } },
     points: way === "to-voice" ? points : [],
     includePoints, setIncludePoints,
   };
@@ -38,8 +39,6 @@ export function Check() {
   const [pace, setPace] = useState<Pace>("adaptive");
   const [quiet, setQuiet] = useState(false);
   const [open, setOpen] = useState(true);
-  /** A video that another app shared with the Android app. */
-  const [shared, setShared] = useState<Blob | null>(null);
   useEffect(() => { if (view.at === "consent") void liveOpen().then(setOpen); }, [view.at]);
   const run = (work: () => Promise<Session>, label: string) => {
     const from = view;
@@ -76,7 +75,6 @@ export function Check() {
     if (view.at === "result" && view.session.video?.startsWith("blob:")) URL.revokeObjectURL(view.session.video);
     history.replaceState(null, "", "/check");
     setup.setAgreed(false);
-    setShared(null);
     setProblem("");
     setView({ at: "start" });
   };
@@ -86,7 +84,7 @@ export function Check() {
     opened.current = true;
     const q = new URLSearchParams(location.search);
     if (q.has("cards")) return setView({ at: "cards" });
-    if (q.has("shared")) return void fetch("/__shared").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b?.type.startsWith("video/")) { setShared(b); setView({ at: "record" }); } }, () => {});
+    if (q.has("shared")) return void fetch("/__shared").then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b?.type.startsWith("video/")) { setSelected(b); setView({ at: "record" }); } }, () => {});
     if (q.has("live")) return setView({ at: "consent" });
     const s = q.get("sample");
     if (s && SAMPLES.some((x) => x.id === s)) openSample(s);
@@ -176,12 +174,18 @@ export function Check() {
               </div>
               <div className="panel">
                 <h2>Use a video you have</h2>
-                {shared && <button className="btn main" disabled={!agreed} onClick={() => recorded(shared)}><Icon name="upload" /> Check the video you shared</button>}
-                <p>It needs the signing and the voice in one file. Up to 3 minutes and 50 MB.</p>
-                <label className="field">
-                  <span>Choose a video</span>
-                  <input type="file" accept="video/*" disabled={!agreed} onChange={(e) => e.target.files?.[0] && recorded(e.target.files[0])} />
-                </label>
+                <p>Include signing and voice in one file, up to 3 minutes and 50 MB. Choosing a video opens a local preview.</p>
+                {selected ? !agreed ? <p>A shared video is waiting on this device.</p> :
+                  selected.size > 50 * 1024 * 1024 || !selected.size ? (
+                    <>
+                      <p role="alert">{selected.size ? "That file is over 50 MB." : "That file is empty."} Choose another video.</p>
+                      <button className="btn" onClick={() => setSelected(null)}>Remove video</button>
+                    </>
+                  ) : <LocalReview clip={selected} video selected onDone={recorded} onDiscard={() => setSelected(null)} />
+                  : <label className="field">
+                    <span>Choose a video</span>
+                    <input type="file" accept="video/*" disabled={!agreed} onChange={(e) => setSelected(e.target.files?.[0] ?? null)} />
+                  </label>}
                 {!agreed && <p className="note">First say that everyone agreed.</p>}
               </div>
             </div>
@@ -241,7 +245,7 @@ function Setup({ scene, setScene, agreed, setAgreed, points, includePoints, setI
         <select value={scene} onChange={(e) => setScene(e.target.value as Scene)}>{Object.entries(SCENES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}</select>
       </label>
       <label className="tick"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">{live ? "Sign-Speak receives live video and audio for up to 3 minutes. The demo allows up to 6 live starts per network address each day, resetting at midnight UTC. When you stop, choose whether to discard the local recording or upload it for review." : "Camera recordings stay here until you choose to upload. Choosing an existing file starts its upload to Sign-Speak. We request deletion after reading it."} Sign-Speak may keep what it receives and use it to improve its AI. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
+        <span>Everyone here agreed to be recorded, the interpreter too. <span className="dim">{live ? "Sign-Speak receives live video and audio for up to 3 minutes. The demo allows up to 6 live starts per network address each day, resetting at midnight UTC. When you stop, choose whether to discard the local recording or upload it for review." : "Camera recordings and selected videos stay on this device until you choose to upload to Sign-Speak. We request deletion after reading it."} Sign-Speak may keep what it receives and use it to improve its AI. A language model at Sarvam or Cloudflare compares the two texts.</span></span>
       </label>
       {points.length > 0 && (
         <label className="tick">
