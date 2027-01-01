@@ -123,6 +123,7 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
     let recorder: MediaRecorder | undefined;
     const parts: Blob[] = [];
     let checking = false;
+    let connecting: ReturnType<typeof setTimeout> | undefined;
     let began = 0;
     let connectedAt = 0;
 
@@ -248,6 +249,7 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
     const release = () => {
       gone = true;
       clearInterval(timer);
+      clearTimeout(connecting);
       controller.abort();
       if (recorder?.state === "recording") recorder.stop();
       stream?.getTracks().forEach((t) => t.stop());
@@ -277,6 +279,8 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
       if (gone) return stream.getTracks().forEach((t) => t.stop());
       if (view.current) view.current.srcObject = stream;
       setNote("Connecting to Sign-Speak");
+      // The server session limit starts after negotiation. Cover setup stalls separately.
+      connecting = setTimeout(() => finish("Could not connect in 30 seconds. Capture stopped. Close and try again."), 30_000);
       try {
         recorder = new MediaRecorder(stream, { videoBitsPerSecond: 1_200_000 });
       } catch { return finish("This browser cannot record a live session. Try a different browser."); }
@@ -295,6 +299,7 @@ export function Live({ discreet, pace, way, source, points, onEnd, onExit, start
       try {
         await openLive(stream, way, (e) => {
           if (gone) return;
+          if (e.type === "queue" || e.type === "on") clearTimeout(connecting);
           if (e.type === "queue") { setPhase("queue"); setNote(e.position ? `You are number ${e.position} in the queue` : "Waiting for a free place"); }
           if (e.type === "on") {
             try { recorder!.start(1000); }

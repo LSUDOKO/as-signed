@@ -1,7 +1,7 @@
 import { PrivateCards } from "./PrivateCards";
 import { useEffect, useRef, useState } from "react";
 import type { Way } from "../../shared/types";
-import { compareSides, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
+import { compareSides, terms, getSample, liveOpen, loadPoints, read, savePoints, SCENES, type Sample, type Scene, type Session } from "../api";
 import { Bar, Icon, InAsl, Mark, type IconName } from "../ui";
 import { link, tell, unlink, watchCode } from "../watch";
 import { Capture } from "./Capture";
@@ -93,6 +93,17 @@ export function Check() {
     else if (q.has("interpret")) interpret("clinic");
   }, []);
 
+  // Leave the devices off while a first-time visitor reads the provider terms.
+  const startLive = async (source: Source) => {
+    setProblem("");
+    try {
+      await terms();
+      setView({ at: "live", source });
+    } catch (e) {
+      setup.setAgreed(false);
+      setProblem(e instanceof Error ? e.message : "Live mode did not start.");
+    }
+  };
   const readLiveRecording = async (file: Blob, marks: Moment[]) => {
     const session = await check(file, scene);
     scrollTo(0, 0);
@@ -145,8 +156,8 @@ export function Check() {
                 : "Anyone who sees your watch or notification may read part of the conversation."} Held alerts stay silent.</p>
               <Setup {...setup} live />
               <div className="row">
-                <button className="btn main" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "camera" })}><Icon name="camera" /> Use the camera</button>
-                {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed || !open} onClick={() => setView({ at: "live", source: "tab" })}><Icon name="live" /> Use my call tab</button>}
+                <button className="btn main" disabled={!agreed || !open} onClick={() => void startLive("camera")}><Icon name="camera" /> Use the camera</button>
+                {way === "to-asl" && "getDisplayMedia" in (navigator.mediaDevices ?? {}) && <button className="btn" disabled={!agreed || !open} onClick={() => void startLive("tab")}><Icon name="live" /> Use my call tab</button>}
               </div>
               {cards}
               <WatchLink />

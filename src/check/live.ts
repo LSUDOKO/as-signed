@@ -17,7 +17,7 @@ export async function openLive(stream: MediaStream, way: Way, on: (e: LiveEvent)
   await terms();
   if (signal.aborted) return;
   const post = async (path: string, body?: string) => {
-    const res = await fetch(path, { method: "POST", body }).catch(() => { throw new Error("The connection was lost. Check your internet, then start again."); });
+    const res = await fetch(path, { method: "POST", body, signal: body === undefined ? undefined : signal }).catch(() => { throw new Error("The connection was lost. Check your internet, then start again."); });
     if (!res.ok) throw new Error(((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Live mode did not start.");
     return res;
   };
