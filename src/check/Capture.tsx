@@ -17,13 +17,6 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
   const recorder = useRef<MediaRecorder>(null);
   const active = useRef(false);
   const [clip, setClip] = useState<Blob | null>(null);
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    if (!clip) return;
-    const src = URL.createObjectURL(clip);
-    setUrl(src);
-    return () => URL.revokeObjectURL(src);
-  }, [clip]);
   const [opening, setOpening] = useState(false);
   const [state, setState] = useState<"off" | "ready" | "rec" | "finishing">("off");
   const [left, setLeft] = useState(seconds);
@@ -100,19 +93,7 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
       setProblem("This browser could not record. Try another browser or use a file you already have.");
     }
   };
-  if (clip) return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <p role="status">Recording stopped. The clip is on this device. Nothing has been uploaded.</p>
-      {url && (video
-        ? <video style={{ width: "100%", maxHeight: "55svh" }} aria-label="Review your recording" src={url} controls playsInline />
-        : <audio style={{ width: "100%" }} aria-label="Review your recording" src={url} controls />)}
-      <p className="note">Uploading sends this clip to Sign-Speak. Discard it to start over.</p>
-      <div className="acts">
-        <button className="btn main" onClick={() => onDone(clip)}>Upload for review</button>
-        <button className="btn" onClick={() => { setClip(null); setUrl(""); }}>Discard recording</button>
-      </div>
-    </div>
-  );
+  if (clip) return <LocalReview clip={clip} video={video} onDone={onDone} onDiscard={() => setClip(null)} />;
   if (state === "finishing") return <p role="status">Preparing your recording on this device…</p>;
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -131,6 +112,31 @@ export function Capture({ video, audio, seconds = 90, back, label, onDone }: { /
         ) : (
           <button className="btn main" disabled={opening} onClick={start}><Icon name={video ? "camera" : "mic"} /> {label}</button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Only the explicit upload action passes the clip to the reading service. */
+export function LocalReview({ clip, video, selected, onDone, onDiscard }: {
+  clip: Blob; video: boolean; selected?: boolean; onDone: (file: Blob) => void; onDiscard: () => void;
+}) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const src = URL.createObjectURL(clip);
+    setUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [clip]);
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <p role="status">This clip is still on your device. Nothing has been uploaded.</p>
+      {url && (video
+        ? <video style={{ width: "100%", maxHeight: "55svh" }} aria-label="Review your recording" src={url} controls playsInline />
+        : <audio style={{ width: "100%" }} aria-label="Review your recording" src={url} controls />)}
+      <p className="note">Uploading sends this clip to Sign-Speak. {selected ? "Removing it here leaves the original file unchanged." : "Discard it to start over."}</p>
+      <div className="acts">
+        <button className="btn main" onClick={() => onDone(clip)}>{selected ? "Upload selected video" : "Upload for review"}</button>
+        <button className="btn" onClick={onDiscard}>{selected ? "Remove video" : "Discard recording"}</button>
       </div>
     </div>
   );

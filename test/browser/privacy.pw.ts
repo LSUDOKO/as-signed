@@ -41,6 +41,7 @@ test("my key points are optional and both permissions reset for the next convers
     if (include) await keyPoints(page).check();
     comparisons.length = 0;
     await page.getByLabel("Choose a video").setInputFiles("public/samples/interview.mp4");
+    await page.getByRole("button", { name: "Upload selected video" }).click();
     await expect(page.locator(".line.check").first()).toBeVisible();
     if (include) await expect.poll(() => comparisons.join("")).toContain(privatePoint);
     else expect(comparisons.join("")).not.toContain(privatePoint);
@@ -231,3 +232,37 @@ for (const voice of [false, true]) {
     }
   });
 }
+
+test("choosing a video stays local and withdrawing consent clears its preview", async ({ page }) => {
+  const uploads: string[] = [];
+  await page.addInitScript(() => localStorage.setItem("as-signed.terms", "yes"));
+  await page.route("**/api/read?*", r => {
+    uploads.push(r.request().method());
+    return r.fulfill({ status: 503, json: { error: "Simulated upload" } });
+  });
+  await page.setViewportSize({ width: 375, height: 750 });
+  await page.goto("/check");
+  await page.getByRole("button", { name: /Record or upload/ }).click();
+  await consent(page).check();
+  const choose = () => page.getByLabel("Choose a video").setInputFiles("public/samples/interview.mp4");
+  const preview = page.getByLabel("Review your recording");
+  await page.getByLabel("Choose a video").setInputFiles({ name: "empty.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(0) });
+  await expect(page.getByText(/That file is empty/)).toBeVisible();
+  await page.getByRole("button", { name: "Remove video" }).click();
+  await choose();
+  await expect(preview).toBeVisible({ timeout: 2500 });
+  await expect.poll(() => preview.evaluate((el: HTMLVideoElement) => el.readyState)).toBeGreaterThan(0);
+  const url = await preview.getAttribute("src");
+  await consent(page).uncheck();
+  await expect(preview).toHaveCount(0);
+  expect(await page.evaluate(src => fetch(src!).then(() => true, () => false), url)).toBe(false);
+  await consent(page).check();
+  await expect(page.getByRole("button", { name: "Upload selected video" })).toHaveCount(0);
+  await choose();
+  await page.getByRole("button", { name: "Remove video" }).click();
+  expect(uploads).toEqual([]);
+  await choose();
+  await page.getByRole("button", { name: "Upload selected video" }).click();
+  await expect(page.getByText("Simulated upload")).toBeVisible();
+  expect(uploads).toEqual(["POST"]);
+});

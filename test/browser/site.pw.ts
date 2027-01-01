@@ -180,10 +180,14 @@ test("live: says so before the camera opens when today's credit is used up", asy
 test("a video shared from another app waits for consent", async ({ page }) => {
   await page.route("**/__shared", (r) => r.fulfill({ path: "public/scene/again.mp4", contentType: "video/mp4" }));
   await page.goto("/check?shared");
-  const button = page.getByRole("button", { name: "Check the video you shared" });
-  await expect(button).toBeDisabled();
+  const button = page.getByRole("button", { name: "Upload selected video" });
+  await expect(page.getByText(/shared video is waiting/)).toBeVisible();
+  await expect(button).toHaveCount(0);
   await page.getByRole("checkbox").check();
+  await expect(page.getByLabel("Review your recording")).toHaveAttribute("src", /^blob:/);
   await expect(button).toBeEnabled();
+  await page.getByRole("button", { name: "Remove video" }).click();
+  await expect(button).toHaveCount(0);
 });
 
 for (const [size, width, height] of [["phone", 390, 844], ["computer", 1280, 800]] as const)
