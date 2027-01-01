@@ -49,12 +49,14 @@ test("my key points are optional and both permissions reset for the next convers
 });
 
 // Keep real Chromium camera, microphone and MediaRecorder. Replace the remote connection only.
-async function live(page: Page, accept = true) {
-  await page.addInitScript((accept) => {
+async function live(page: Page, accept = true, mode: "normal" | "stalled" | "queued" = "normal") {
+  await page.addInitScript(({ accept, mode }) => {
     if (accept) localStorage.setItem("as-signed.terms", "yes");
     const w = window as any;
+    w.captureRequests = 0;
     const get = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (options) => {
+      w.captureRequests++;
       const stream = await get(options);
       w.tracks = stream.getTracks();
       return stream;
@@ -67,15 +69,18 @@ async function live(page: Page, accept = true) {
       createDataChannel() { return channel; }
       async createOffer() { return {}; }
       async setLocalDescription() {}
-      async setRemoteDescription() { channel.onmessage({ data: JSON.stringify({ type: "session.admitted" }) }); }
+      async setRemoteDescription() { channel.onmessage({ data: JSON.stringify({ type: mode === "queued" ? "session.waiting" : "session.admitted" }) }); }
       async getStats() { return new Map(); }
       close() {}
     };
-  }, accept);
+  }, { accept, mode });
   const uploads: string[] = [];
   await page.route("**/api/open", (r) => r.fulfill({ json: { open: true } }));
   await page.route(/\/api\/live\?/, (r) => r.fulfill({ json: { call: "c1", iceServers: [] } }));
-  await page.route("**/api/live/c1", (r) => r.fulfill({ body: "v=0" }));
+  await page.route("**/api/live/c1", (r) => {
+    if (mode === "stalled" && r.request().method() === "POST") return;
+    return r.fulfill({ body: "v=0" });
+  });
   await page.route("**/api/read?*", (r) => {
     uploads.push(r.request().method());
     return r.fulfill({ status: 503, json: { error: "Test upload received" } });
@@ -87,11 +92,11 @@ async function live(page: Page, accept = true) {
 }
 const tracks = (page: Page) => page.evaluate(() => (window as any).tracks.map((t: MediaStreamTrack) => t.readyState));
 
-test("declining terms releases the camera and microphone immediately", async ({ page }) => {
+test("declining live terms never requests camera or microphone access", async ({ page }) => {
   const uploads = await live(page, false);
   await page.getByRole("button", { name: "Not now" }).click();
   await expect(page.getByText(/terms were not accepted/)).toBeVisible();
-  expect(await tracks(page)).toEqual(["ended", "ended"]);
+  expect(await page.evaluate(() => (window as any).captureRequests)).toBe(0);
   expect(uploads).toEqual([]);
 });
 
@@ -156,4 +161,31 @@ test("a chosen second reading keeps the local bookmark without sending its times
   expect(request.headers()["content-type"]).toContain("video/");
   expect([...new URL(request.url()).searchParams.keys()]).toEqual(["want", "hint"]);
   await expect(page.getByRole("button", { name: "Replay bookmark 1" })).toBeVisible();
+});
+
+test("a stalled live offer releases both tracks and closes the call without uploading", async ({ page }) => {
+  await page.clock.install();
+  const offer = page.waitForRequest(r => r.url().endsWith("/api/live/c1") && r.method() === "POST");
+  const uploads = await live(page, true, "stalled");
+  await offer;
+  const closed = page.waitForRequest(r => r.url().endsWith("/api/live/c1") && r.method() === "DELETE", { timeout: 4000 });
+  await page.clock.fastForward(31_000);
+  await closed;
+  await expect(page.getByText(/Could not connect in 30 seconds/)).toBeVisible();
+  expect(await tracks(page)).toEqual(["ended", "ended"]);
+  expect(uploads).toEqual([]);
+});
+
+test("first-time acceptance opens capture once and a confirmed queue survives setup timeout", async ({ page }) => {
+  await page.clock.install();
+  await live(page, false, "queued");
+  expect(await page.evaluate(() => (window as any).captureRequests)).toBe(0);
+  await page.getByRole("button", { name: "I agree to both" }).click();
+  const queue = page.getByText("Waiting for a free place");
+  await expect(queue).toBeVisible();
+  await page.clock.fastForward(31_000);
+  await expect(queue).toBeVisible();
+  expect(await page.evaluate(() => (window as any).captureRequests)).toBe(1);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect.poll(() => tracks(page)).toEqual(["ended", "ended"]);
 });
